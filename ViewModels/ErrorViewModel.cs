@@ -1,4 +1,4 @@
-namespace AFHP_NewsSite.Models
+namespace AFHP_NewsSite.ViewModels
 {
     public class ErrorViewModel
     {
