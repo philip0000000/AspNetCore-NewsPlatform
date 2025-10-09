@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using AFHP_NewsSite.Models;
+using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AFHP_NewsSite.Controllers
