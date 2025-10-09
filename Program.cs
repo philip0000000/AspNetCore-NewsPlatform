@@ -22,7 +22,6 @@ namespace AFHP_NewsSite
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             builder.Services.AddControllersWithViews();
 
-            //  Also See launchSettings.json
             if (builder.Environment.IsDevelopment())
             {
                 // Do not use in production
