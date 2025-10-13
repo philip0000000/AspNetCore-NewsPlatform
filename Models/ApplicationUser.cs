@@ -16,7 +16,8 @@ namespace AFHP_NewsSite.Models
         [StringLength(100)]
         public string LastName { get; set; } = string.Empty;
 
-        public DateTime? DOB { get; set; } // (Date of Birth)
+        [DataType(DataType.Date)]
+        public DateOnly? DOB { get; set; } // (Date of Birth)
 
         public bool IsActive { get; set; }
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
