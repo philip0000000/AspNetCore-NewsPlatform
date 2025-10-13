@@ -1,13 +1,54 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using AFHP_NewsSite.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Data
 {
-    public class ApplicationDbContext : IdentityDbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
+        }
+
+        public DbSet<Article> Articles => Set<Article>();
+        public DbSet<Category> Categories => Set<Category>();
+        public DbSet<Subscription> Subscriptions => Set<Subscription>();
+        public DbSet<SubscriptionType> SubscriptionTypes => Set<SubscriptionType>();
+        public DbSet<ArticleStatus> ArticleStatuses => Set<ArticleStatus>();
+        public DbSet<WeatherForecast> WeatherForecasts => Set<WeatherForecast>();
+        public DbSet<HistoricalData> HistoricalData => Set<HistoricalData>();
+
+        protected override void OnModelCreating(ModelBuilder b)
+        {
+            base.OnModelCreating(b);
+
+            // Unique constraints and relationships
+            b.Entity<Article>()
+             .HasIndex(x => x.Slug)
+             .IsUnique();
+
+            // Category name unique
+            b.Entity<Category>()
+             .HasIndex(x => x.Name)
+             .IsUnique();
+
+            // Author FK delete behavior
+            b.Entity<Article>()
+             .HasOne<ApplicationUser>()
+             .WithMany()
+             .HasForeignKey(a => a.AuthorId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            // Seed ArticleStatus values
+            b.Entity<ArticleStatus>().HasData(
+                new ArticleStatus { Id = 1, StatusName = "Draft" },
+                new ArticleStatus { Id = 2, StatusName = "Review" },
+                new ArticleStatus { Id = 3, StatusName = "Approved" },
+                new ArticleStatus { Id = 4, StatusName = "Published" },
+                new ArticleStatus { Id = 5, StatusName = "Archived" },
+                new ArticleStatus { Id = 6, StatusName = "Rejected" }
+            );
         }
     }
 }
