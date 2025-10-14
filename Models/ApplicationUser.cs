@@ -19,6 +19,10 @@ namespace AFHP_NewsSite.Models
         [DataType(DataType.Date)]
         public DateOnly? DOB { get; set; } // (Date of Birth)
 
+        [DataType(DataType.DateTime)]
+        [Display(Name = "Registration Date")]
+        public DateTime RegistrationDate { get; set; } = DateTime.UtcNow;
+
         public bool IsActive { get; set; }
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     }
