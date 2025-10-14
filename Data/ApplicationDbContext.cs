@@ -23,17 +23,16 @@ namespace AFHP_NewsSite.Data
         {
             base.OnModelCreating(b);
 
+            // Ensure RegistrationDate defaults to current UTC in the DB
+            b.Entity<ApplicationUser>()
+             .Property(u => u.RegistrationDate)
+             .HasDefaultValueSql("SYSUTCDATETIME()") // or "GETUTCDATE()"
+             .ValueGeneratedOnAdd();
+
             // Unique constraints and relationships
-            b.Entity<Article>()
-             .HasIndex(x => x.Slug)
-             .IsUnique();
+            b.Entity<Article>().HasIndex(x => x.Slug).IsUnique();
+            b.Entity<Category>().HasIndex(x => x.Name).IsUnique();
 
-            // Category name unique
-            b.Entity<Category>()
-             .HasIndex(x => x.Name)
-             .IsUnique();
-
-            // Author FK delete behavior
             b.Entity<Article>()
              .HasOne<ApplicationUser>()
              .WithMany()
