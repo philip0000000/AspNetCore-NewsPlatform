@@ -32,10 +32,14 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         /// </summary>
         public string Username { get; set; }
 
+        public DateOnly RegistrationDate { get; set; }
+
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
+        /// 
         [TempData]
         public string StatusMessage { get; set; }
 
@@ -52,13 +56,26 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         /// </summary>
         public class InputModel
         {
-            /// <summary>
-            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-            ///     directly from your code. This API may change or be removed in future releases.
-            /// </summary>
+            // ApplicationUser
+
+            [Required]
+            [Display(Name = "First name")]
+            [StringLength(100)]
+            public string FirstName { get; set; } = string.Empty;
+
+            [Required]
+            [Display(Name = "Last name")]
+            [StringLength(100)]
+            public string LastName { get; set; } = string.Empty;
+            [DataType(DataType.Date)]
+
             [Phone]
             [Display(Name = "Phone number")]
             public string PhoneNumber { get; set; }
+
+            [AgeCheck(16)] // 16+
+            [Display(Name = "Date of birth")]
+            public DateOnly? DOB { get; set; }
         }
 
         private async Task LoadAsync(ApplicationUser user)
@@ -67,9 +84,13 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
 
             Username = userName;
+            RegistrationDate = new DateOnly(user.RegistrationDate.Year, user.RegistrationDate.Month, user.RegistrationDate.Day);
 
             Input = new InputModel
             {
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                DOB = user.DOB,
                 PhoneNumber = phoneNumber
             };
         }
@@ -109,6 +130,17 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                     StatusMessage = "Unexpected error when trying to set phone number.";
                     return RedirectToPage();
                 }
+            }
+
+            user.FirstName = Input.FirstName;
+            user.LastName = Input.LastName;
+            user.DOB = Input.DOB;
+
+            var setUserResult = await _userManager.UpdateAsync(user);
+            if (!setUserResult.Succeeded)
+            {
+                StatusMessage = "Unexpected error when trying to update profile data";
+                return RedirectToPage();
             }
 
             await _signInManager.RefreshSignInAsync(user);
