@@ -39,9 +39,41 @@ footer {
     background-color: #f8f9fa;
     padding: 1rem 0;
 }
-.logo {
-   
-    height: 60px; 
-    width: auto; 
-    object-fit: contain; 
+
+.category-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
+
+.category-accent {
+    width: 4px;
+    height: 1.5em;
+    background-color: #dc3545;
+}
+
+.category-heading {
+    font-family: 'Lora', serif;
+    font-weight: bold;
+    font-size: 1.75rem;
+    color: #212529;
+    margin: 0;
+}
+#categoryNavbar {
+    font-family: 'Lora', serif;
+    font-weight: bold;
+    font-size: 1.0rem;
+    color: #212529;
+    margin: 0;
+}
+
+
+.logo {
+  max-height: 60px;
+  height: 100%;
+  width: auto;
+}
+
+/*.navbar {
+    height: 120px; 
+}*/

@@ -4,7 +4,10 @@
     ViewBag.Title = $"{ViewBag.Category} News";
 }
 
-<h2 class="mb-4">@ViewBag.Category News</h2>
+<div class="category-title mb-4">
+    <span class="category-accent"></span>
+    <h2 class="category-heading">@ViewBag.Category News</h2>
+</div>
 
 <div class="row row-cols-1 row-cols-md-2 g-4">
     @foreach (var article in Model)
@@ -15,7 +18,7 @@
                 <div class="card-body">
                     <h5 class="card-title">@article.Headline</h5>
                     <p class="card-text">@article.ContentSummary</p>
-                    <a asp-controller="Home" asp-action="ArticleDetails" asp-route-id="@article.Id" class="btn btn-primary">Read more</a>
+                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@article.Id" class="btn btn-primary">Read more</a>
                 </div>
                 <div class="card-footer text-muted">
                     Published: @article.PublishedTime.ToShortDateString()
