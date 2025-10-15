@@ -1,0 +1,50 @@
+﻿@using AFHP_NewsSite.Models
+@model Article
+
+<style>
+
+    .article-card {
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 4px rgba(0,0,0,0.1);
+    }
+
+        .article-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+    .article-content {
+        padding: 15px;
+    }
+
+        .article-content h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+    .article-meta {
+        font-size: 13px;
+        color: #666;
+    }
+</style>
+
+
+@if (Model != null)
+{
+    <div class="article-card">
+        <img src="@Model.ImageUrl" alt="">
+        <div class="article-content">
+            <h4>Popular</h4>
+            <p class="article-meta">
+                @Model.Category?.Name | @Model.CreatedTime.ToString("g") | @Model.Views views
+            </p>
+        </div>
+    </div>
+}
+else
+{
+    <p>No editor's choice article available.</p>
+}
