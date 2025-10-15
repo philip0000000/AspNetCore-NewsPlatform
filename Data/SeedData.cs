@@ -45,6 +45,7 @@ namespace AFHP_NewsSite.Data
                 await context.Categories.AddRangeAsync(
                     new Category { Name = "Local" },
                     new Category { Name = "Sweden" },
+                    new Category { Name = "World" },
                     new Category { Name = "Economy" },
                     new Category { Name = "Sport" },
                     new Category { Name = "Weather" }
@@ -71,7 +72,7 @@ namespace AFHP_NewsSite.Data
                 // Fetch category IDs in one round-trip
                 var categoryIds = await context.Categories
                     .AsNoTracking()
-                    .Where(c => new[] { "Local", "Sweden", "Weather", "Economy", "Sport" }.Contains(c.Name))
+                    .Where(c => new[] { "Local", "Sweden", "World", "Weather", "Economy", "Sport" }.Contains(c.Name))
                     .ToDictionaryAsync(c => c.Name, c => c.Id);
 
                 // Fetch Published status ID
@@ -303,7 +304,7 @@ namespace AFHP_NewsSite.Data
                         Content = "The initiative will plant thousands of new trees and restore walking paths, enhancing community health and livability.",
                         Views = 370, Likes = 41,
                         ImageUrl = "https://fastly.picsum.photos/id/778/1200/600.jpg?hmac=je5rx-I7PiSP5anXMeTI2FAcoggubFub0mVpAi8W9lE",
-                        CategoryId = categoryIds["Local"],
+                        CategoryId = categoryIds["World"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
                     }
