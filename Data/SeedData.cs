@@ -1,0 +1,317 @@
+﻿using AFHP_NewsSite.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace AFHP_NewsSite.Data
+{
+    public static class SeedData
+    {
+        public static async Task InitializeAsync(IServiceProvider services)
+        {
+            var context = services.GetRequiredService<ApplicationDbContext>();
+            var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+            // --- Roles (minimal for authoring) ---
+            var roles = new[] { "Reader", "Writer", "Editor", "Admin" };
+            foreach (var role in roles)
+            {
+                if (!await roleManager.RoleExistsAsync(role))
+                    await roleManager.CreateAsync(new IdentityRole(role));
+            }
+
+            // --- Ensure a Writer user exists (owner of seeded articles) ---
+            var writerEmail = "writer@example.com";
+            var writer = await userManager.Users.FirstOrDefaultAsync(u => u.Email == writerEmail);
+            if (writer is null)
+            {
+                writer = new ApplicationUser
+                {
+                    UserName = writerEmail,
+                    Email = writerEmail,
+                    EmailConfirmed = true,
+                    FirstName = "Seed",
+                    LastName = "Writer",
+                    IsActive = true
+                };
+                // NOTE: dev password, keep out of appsettings or rotate for prod
+                await userManager.CreateAsync(writer, "P@ssw0rd!");
+                await userManager.AddToRoleAsync(writer, "Writer");
+            }
+
+            // --- Categories ---
+            if (!await context.Categories.AnyAsync())
+            {
+                await context.Categories.AddRangeAsync(
+                    new Category { Name = "Local" },
+                    new Category { Name = "World" },
+                    new Category { Name = "Economy" },
+                    new Category { Name = "Sports" },
+                    new Category { Name = "Weather" }
+                );
+                await context.SaveChangesAsync();
+            }
+
+            // --- Article Statuses ---
+            if (!await context.ArticleStatuses.AnyAsync())
+            {
+                await context.ArticleStatuses.AddRangeAsync(
+                    new ArticleStatus { StatusName = "Draft" },
+                    new ArticleStatus { StatusName = "Published" },
+                    new ArticleStatus { StatusName = "Archived" }
+                );
+                await context.SaveChangesAsync();
+            }
+
+            // --- Articles ---
+            if (!await context.Articles.AnyAsync())
+            {
+                var utcNow = DateTime.UtcNow;
+
+                // Fetch category IDs in one round-trip
+                var categoryIds = await context.Categories
+                    .AsNoTracking()
+                    .Where(c => new[] { "Local", "World", "Economy" }.Contains(c.Name))
+                    .ToDictionaryAsync(c => c.Name, c => c.Id);
+
+                // Fetch Published status ID
+                var publishedId = await context.ArticleStatuses
+                    .AsNoTracking()
+                    .Where(s => s.StatusName == "Published")
+                    .Select(s => s.Id)
+                    .SingleAsync();
+
+                var articles = new List<Article>
+                {
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-3),
+                        LastEditedTime = utcNow.AddDays(-2),
+                        PublishedTime = utcNow.AddDays(-2),
+                        Slug = "city-council-approves-housing-plan",
+                        Headline = "City Council Approves Ambitious Housing Plan",
+                        ContentSummary = "The council passed a package aimed at increasing affordable housing over the next five years.",
+                        Content = "Full article body… include paragraphs, quotes, and lists as needed for layout testing.",
+                        Views = 120, Likes = 14,
+                        ImageUrl = "https://fastly.picsum.photos/id/389/1200/600.jpg?hmac=K6YEDKCWfpPeduX-MV1RNid_OSIocKBRmi38pmrxn8s",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = true
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-1),
+                        LastEditedTime = utcNow,
+                        PublishedTime = utcNow.AddHours(-10),
+                        Slug = "markets-react-to-inflation-figures",
+                        Headline = "Markets React to Latest Inflation Figures",
+                        ContentSummary = "Regional markets dipped after higher-than-expected core inflation in Q3.",
+                        Content = "Full article body… charts and commentary placeholders.",
+                        Views = 260, Likes = 31,
+                        ImageUrl = "https://fastly.picsum.photos/id/377/1200/600.jpg?hmac=L2euGITjFAWOQYWmMkf2Uc-k-Nnuuj8GFuIc4WP3GkQ",
+                        CategoryId = categoryIds["Economy"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-5),
+                        LastEditedTime = utcNow.AddDays(-4),
+                        PublishedTime = utcNow.AddDays(-4),
+                        Slug = "diplomatic-talks-resume-in-capital",
+                        Headline = "Diplomatic Talks Resume in Capital",
+                        ContentSummary = "Envoys reconvened to discuss energy security and trade routes.",
+                        Content = "Full article body…",
+                        Views = 80, Likes = 9,
+                        ImageUrl = "https://fastly.picsum.photos/id/335/1200/600.jpg?hmac=2B-mg3DIIMZeUsd23BYooIIlbc79FT6gdp4AqaDx2ow",
+                        CategoryId = categoryIds["World"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-7),
+                        LastEditedTime = utcNow.AddDays(-6),
+                        PublishedTime = utcNow.AddDays(-6),
+                        Slug = "sports-championship-ends-with-surprise-victory",
+                        Headline = "Sports Championship Ends with a Surprise Victory",
+                        ContentSummary = "The underdogs triumphed after a tense final, stunning the defending champions.",
+                        Content = "Fans around the world were shocked as the unseeded team delivered an incredible performance. Analysts say this could mark a new era for the league.",
+                        Views = 540, Likes = 78,
+                        ImageUrl = "https://fastly.picsum.photos/id/301/1200/600.jpg?hmac=aPg4fX6wa9aXspE9vjlPYVGvlKXanmqJNv47bAXMl20",
+                        CategoryId = categoryIds["Sports"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-2),
+                        LastEditedTime = utcNow.AddDays(-1),
+                        PublishedTime = utcNow.AddDays(-1),
+                        Slug = "storm-warning-issued-for-northern-coast",
+                        Headline = "Storm Warning Issued for Northern Coast",
+                        ContentSummary = "Meteorologists urge residents to prepare for strong winds and heavy rainfall this weekend.",
+                        Content = "Emergency services have been put on alert, and citizens are advised to stay indoors during the peak of the storm.",
+                        Views = 870, Likes = 62,
+                        ImageUrl = "https://fastly.picsum.photos/id/907/1200/600.jpg?hmac=DIl1GudqHy5ROyw-m2uKMJeYCuSkS9H9ugGnn6TZzDM",
+                        CategoryId = categoryIds["Weather"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-8),
+                        LastEditedTime = utcNow.AddDays(-7),
+                        PublishedTime = utcNow.AddDays(-7),
+                        Slug = "local-festival-celebrates-community-spirit",
+                        Headline = "Local Festival Celebrates Community Spirit",
+                        ContentSummary = "Thousands attended this year’s cultural festival showcasing local food, crafts, and performances.",
+                        Content = "The mayor praised the event as an example of unity and inclusion. Attendees enjoyed live music and artisan stalls from across the region.",
+                        Views = 300, Likes = 25,
+                        ImageUrl = "https://fastly.picsum.photos/id/980/1200/600.jpg?hmac=yuvkJs7Kli0UBpn_D3WO-14a8AAMa9xkaRGPuIuyyZE",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-10),
+                        LastEditedTime = utcNow.AddDays(-9),
+                        PublishedTime = utcNow.AddDays(-9),
+                        Slug = "global-economy-shows-signs-of-recovery",
+                        Headline = "Global Economy Shows Signs of Recovery",
+                        ContentSummary = "International markets recorded modest growth as supply chain pressures ease.",
+                        Content = "Analysts credit reduced inflation fears and improving trade conditions. However, some regions remain cautious as energy prices fluctuate.",
+                        Views = 1550, Likes = 112,
+                        ImageUrl = "https://fastly.picsum.photos/id/1070/1200/600.jpg?hmac=MvQe1lH2C5sz8TXGRo0pMg2Pcbvri9rpG_rvoBFpqxw",
+                        CategoryId = categoryIds["Economy"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-11),
+                        LastEditedTime = utcNow.AddDays(-10),
+                        PublishedTime = utcNow.AddDays(-10),
+                        Slug = "international-summit-addresses-climate-goals",
+                        Headline = "International Summit Addresses Climate Goals",
+                        ContentSummary = "World leaders meet to discuss renewable energy, emission targets, and green investments.",
+                        Content = "The summit outlined a roadmap to phase out coal dependency by 2035, with commitments from over 40 nations.",
+                        Views = 1340, Likes = 93,
+                        ImageUrl = "https://fastly.picsum.photos/id/306/1200/600.jpg?hmac=hGR20BvErdnidcDU98ksJEWOOF8WG7F7khY9unn-tKo",
+                        CategoryId = categoryIds["World"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = true
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-9),
+                        LastEditedTime = utcNow.AddDays(-8),
+                        PublishedTime = utcNow.AddDays(-8),
+                        Slug = "youth-sports-initiative-launched-nationwide",
+                        Headline = "New Youth Sports Initiative Launched Nationwide",
+                        ContentSummary = "The program aims to increase participation and accessibility in community-level athletics.",
+                        Content = "Sports organizations are partnering with local schools to provide equipment and mentorship programs for young athletes.",
+                        Views = 610, Likes = 47,
+                        ImageUrl = "https://fastly.picsum.photos/id/328/1200/600.jpg?hmac=KevO962i44czFChQpRKyzKyL6g1I7KSr2BeWCmpjOTE",
+                        CategoryId = categoryIds["Sports"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-12),
+                        LastEditedTime = utcNow.AddDays(-11),
+                        PublishedTime = utcNow.AddDays(-11),
+                        Slug = "weather-forecast-predicts-mild-winter",
+                        Headline = "Weather Forecast Predicts Mild Winter Across Europe",
+                        ContentSummary = "Meteorologists expect above-average temperatures, reducing energy consumption needs.",
+                        Content = "Climate experts link the mild pattern to Atlantic jet stream variations and El Niño effects.",
+                        Views = 780, Likes = 65,
+                        ImageUrl = "https://fastly.picsum.photos/id/7/1200/600.jpg?hmac=9BZXw2Tg--BqxsEs_QtlArAbdjZ0i9kPoW9GM4O7LCs",
+                        CategoryId = categoryIds["Weather"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-15),
+                        LastEditedTime = utcNow.AddDays(-14),
+                        PublishedTime = utcNow.AddDays(-14),
+                        Slug = "local-businesses-join-sustainability-push",
+                        Headline = "Local Businesses Join Sustainability Push",
+                        ContentSummary = "Small and medium enterprises are adopting green policies to reduce waste and carbon output.",
+                        Content = "Incentives from the local government have encouraged over 300 companies to invest in eco-friendly operations.",
+                        Views = 420, Likes = 39,
+                        ImageUrl = "https://fastly.picsum.photos/id/519/1200/600.jpg?hmac=Zq5glrSdUAn20hC7qhMmUp7L1mPVrXPrzAHawLyytSc",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-13),
+                        LastEditedTime = utcNow.AddDays(-12),
+                        PublishedTime = utcNow.AddDays(-12),
+                        Slug = "world-leaders-respond-to-tech-advancements",
+                        Headline = "World Leaders Respond to Rapid Tech Advancements",
+                        ContentSummary = "Artificial intelligence and automation dominate discussions in new international policy summit.",
+                        Content = "Experts call for stronger digital ethics, cybersecurity frameworks, and workforce retraining to balance innovation with job protection.",
+                        Views = 980, Likes = 70,
+                        ImageUrl = "https://fastly.picsum.photos/id/219/1200/600.jpg?hmac=aTQ9PHyVp7R8bLOfdm_fsR-7Y-HumzGgSR-KhUunjEk",
+                        CategoryId = categoryIds["World"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-16),
+                        LastEditedTime = utcNow.AddDays(-15),
+                        PublishedTime = utcNow.AddDays(-15),
+                        Slug = "economic-forum-highlights-job-market-growth",
+                        Headline = "Economic Forum Highlights Job Market Growth",
+                        ContentSummary = "Data shows strong rebound in service and tech sectors following a challenging year.",
+                        Content = "The forum cited investment in green technologies and digital transformation as key factors in sustained employment gains.",
+                        Views = 1450, Likes = 120,
+                        ImageUrl = "https://fastly.picsum.photos/id/531/1200/600.jpg?hmac=faQbbfB4NAnY_z1y1Jouze00UN3qtxCQyWcsNH3l2ME",
+                        CategoryId = categoryIds["Economy"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = writer.Id,
+                        CreatedTime = utcNow.AddDays(-17),
+                        LastEditedTime = utcNow.AddDays(-16),
+                        PublishedTime = utcNow.AddDays(-16),
+                        Slug = "city-parks-receive-major-renovation-funding",
+                        Headline = "City Parks Receive Major Renovation Funding",
+                        ContentSummary = "Urban renewal projects aim to expand green spaces and improve public accessibility.",
+                        Content = "The initiative will plant thousands of new trees and restore walking paths, enhancing community health and livability.",
+                        Views = 370, Likes = 41,
+                        ImageUrl = "https://fastly.picsum.photos/id/778/1200/600.jpg?hmac=je5rx-I7PiSP5anXMeTI2FAcoggubFub0mVpAi8W9lE",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    }
+                };
+
+                await context.Articles.AddRangeAsync(articles);
+                await context.SaveChangesAsync();
+            }
+        }
+    }
+}

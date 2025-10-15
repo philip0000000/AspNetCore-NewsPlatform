@@ -7,7 +7,7 @@ namespace AFHP_NewsSite
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +50,16 @@ namespace AFHP_NewsSite
             }
 
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var db = services.GetRequiredService<ApplicationDbContext>();
+
+                // Apply migrations and seed data
+                await db.Database.MigrateAsync();
+                await SeedData.InitializeAsync(services);
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
