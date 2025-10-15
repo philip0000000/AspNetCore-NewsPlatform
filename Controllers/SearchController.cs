@@ -19,7 +19,7 @@ namespace AFHP_NewsSite.Controllers
         public async Task<IActionResult> Index(string? searchString)
         {
             IQueryable<Article> articles =
-                searchString is { Length: > 0 } s ? GetAllArticlesFilteredHeadlines(s) : GetAllArticles();
+                searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, true, true, false) : GetAllPublishedArticles();
 
             IEnumerable<Article> articleList = await articles.ToListAsync();
 
@@ -29,29 +29,30 @@ namespace AFHP_NewsSite.Controllers
         }
 
         // TODO: Move to ArticleManager or ArticleService
-        private IQueryable<Article> GetAllArticles()
+        private IQueryable<Article> GetAllPublishedArticles()
         {
             return _context.Articles
-                .Include(a => a.Category);
+                .Include(a => a.ArticleStatus)
+                .Where(a => a.ArticleStatus.StatusName == "Published")
+                .Include(a => a.Category)
+                .OrderByDescending(a => a.PublishedTime);
         }
 
         private IQueryable<Article> GetAllArticlesFilteredHeadlines(string s)
         {
-            return GetAllArticles()
+            return GetAllPublishedArticles()
                 .Where(a => a.Headline.Contains(s));
         }
-        //private IQueryable<Article> GetAllArticlesFiltered(string s)
-        //{
-        //    var articles = GetAllArticles();
 
-        //    var filtered1 = articles.
+        private IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content)
+        {
+            var articles = GetAllPublishedArticles();
 
-        //    return GetAllArticles()
-        //        .Where(a => a.Headline.Contains(s));
-        //}
-
-
-
-        // bool headline, bool summary, bool content
+            return articles
+                .Where(a => 
+                (headline && a.Headline.Contains(s)) ||
+                (summary && a.ContentSummary.Contains(s)) ||
+                (content && a.Content.Contains(s)));
+        }
     }
 }

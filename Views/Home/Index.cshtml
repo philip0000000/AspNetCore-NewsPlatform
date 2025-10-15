@@ -2,3 +2,161 @@
     ViewData["Title"] = "Home Page";
 }
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFHP News - Home</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #fafafa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            padding: 0px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .ad-banner {
+            background: #fffbcc;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+        }
+        .subscribe-box {
+            background: #00c389;
+            color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+            .subscribe-box h3 {
+                margin-bottom: 10px;
+            }
+
+            .subscribe-box input {
+                width: 100%;
+                padding: 8px;
+                border: none;
+                border-radius: 4px;
+                margin-top: 8px;
+            }
+
+            .subscribe-box button {
+                margin-top: 10px;
+                width: 100%;
+                background: #007b63;
+                color: white;
+                padding: 8px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+
+        .tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+            .tabs button {
+                background: none;
+                border: none;
+                font-weight: bold;
+                padding-bottom: 8px;
+                cursor: pointer;
+            }
+                        .tabs button.active {
+                    border-bottom: 3px solid #e53935;
+                    color: #e53935;
+                }
+
+        {
+            grid-template-columns: 1fr;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-light category-nav border-bottom px-0" data-bs-theme="light">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#categoryNavbar" aria-controls="categoryNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-center" id="categoryNavbar">
+                <ul class="navbar-nav gap-3">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="DisplayArticlesByCategory" asp-route-category="Local">Local</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Article" asp-action="DisplayArticlesByCategory" asp-route-category="Sweden">Sweden</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="DisplayArticlesByCategory" asp-route-category="World">World</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Article" asp-action="DisplayArticlesByCategory" asp-route-category="Weather">Weather</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Article" asp-action="DisplayArticlesByCategory" asp-route-category="Economy">Economy</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Article" asp-action="DisplayArticlesByCategory" asp-route-category="Sport">Sport</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <section>
+
+            <h2>Editor's choice</h2>
+            <vc:editors-choice></vc:editors-choice>
+
+            <div class="tabs">
+                <button class="active">Latest</button>
+                <button>Most Popular</button>
+            </div>
+
+            <vc:most-popular></vc:most-popular>
+        </section>
+
+        <aside class="sidebar">
+            <div class="ad-banner">
+                <p>Ads Banner</p>
+            </div>
+            <div class="subscribe-box">
+                <h3>Subscribe</h3>
+                <p>Get the latest news delivered to your inbox</p>
+                <input type="email" placeholder="Enter your email">
+                <button>Subscribe</button>
+            </div>
+        </aside>
+    </main>
+
+</body>
+</html>
