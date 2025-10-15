@@ -9,11 +9,10 @@ namespace AFHP_NewsSite.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        private readonly ApplicationDbContext _context;
-        public HomeController(ILogger<HomeController> logger, ApplicationDbContext context)
+       
+        public HomeController(ILogger<HomeController> logger)
         {
-            _logger = logger;
-            _context = context;
+            _logger = logger;           
         }
 
         public IActionResult Index()
@@ -32,23 +31,7 @@ namespace AFHP_NewsSite.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        public IActionResult DisplayArticlesByCategory(string category)
-        {
-            if (string.IsNullOrWhiteSpace(category))
-            {
-                return RedirectToAction("Index");
-            }
-
-            var articles = _context.Articles
-                .Include(a => a.Category)
-                .Include(a => a.ArticleStatus) // Optional: if you want to show status info
-                .Where(a => a.Category.Name == category)
-                .OrderByDescending(a => a.PublishedTime)
-                .ToList();
-
-            ViewBag.Category = category;
-            return View(articles);
-        }
+        
 
     }
 }

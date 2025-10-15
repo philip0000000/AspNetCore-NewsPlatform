@@ -1,0 +1,30 @@
+﻿@using AFHP_NewsSite.Models
+@model Article
+@{
+    ViewBag.Title = Model.Headline;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="article-detail">
+                <img src="@Model.ImageUrl" alt="@Model.Headline" class="img-fluid rounded mb-3" />
+
+                <h1 class="display-5 fw-bold">@Model.Headline</h1>
+
+                <div class="text-muted mb-2">
+                    <span>Published: @Model.PublishedTime.ToString("MMMM dd, yyyy")</span> |
+                    <span>Category: @Model.Category?.Name</span> |
+                    <span>Views: @Model.Views</span> |
+                    <span>Likes: @Model.Likes</span>
+                </div>
+
+                <hr />
+
+                <div class="article-content fs-5 lh-lg">
+                    @Html.Raw(Model.Content)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
