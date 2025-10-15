@@ -1,0 +1,63 @@
+﻿@using AFHP_NewsSite.Models
+@model IEnumerable<Article>
+
+
+    <style>
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .article-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 4px rgba(0,0,0,0.1);
+        }
+
+            .article-card img {
+                width: 100%;
+                height: 180px;
+                object-fit: cover;
+            }
+
+        .article-content {
+            padding: 15px;
+        }
+
+            .article-content h4 {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+
+        .article-meta {
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+
+
+@if (Model != null)
+{
+    <div class="articles-grid">
+
+        @foreach (var newsItem in Model)
+        {
+            <div class="article-card">
+                <img src="@newsItem.ImageUrl" alt="">
+                <div class="article-content">
+                    <h4>@newsItem.Headline</h4>
+                    <p class="article-meta">
+                        @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
+                    </p>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <p>No Most popular article available.</p>
+}
