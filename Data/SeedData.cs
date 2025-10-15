@@ -44,9 +44,9 @@ namespace AFHP_NewsSite.Data
             {
                 await context.Categories.AddRangeAsync(
                     new Category { Name = "Local" },
-                    new Category { Name = "World" },
+                    new Category { Name = "Sweden" },
                     new Category { Name = "Economy" },
-                    new Category { Name = "Sports" },
+                    new Category { Name = "Sport" },
                     new Category { Name = "Weather" }
                 );
                 await context.SaveChangesAsync();
@@ -71,7 +71,7 @@ namespace AFHP_NewsSite.Data
                 // Fetch category IDs in one round-trip
                 var categoryIds = await context.Categories
                     .AsNoTracking()
-                    .Where(c => new[] { "Local", "World", "Economy", "Sports", "Weather" }.Contains(c.Name))
+                    .Where(c => new[] { "Local", "Sweden", "Weather", "Economy", "Sport" }.Contains(c.Name))
                     .ToDictionaryAsync(c => c.Name, c => c.Id);
 
                 // Fetch Published status ID
@@ -127,7 +127,7 @@ namespace AFHP_NewsSite.Data
                         Content = "Full article body…",
                         Views = 80, Likes = 9,
                         ImageUrl = "https://fastly.picsum.photos/id/335/1200/600.jpg?hmac=2B-mg3DIIMZeUsd23BYooIIlbc79FT6gdp4AqaDx2ow",
-                        CategoryId = categoryIds["World"],
+                        CategoryId = categoryIds["Sweden"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
                     },
@@ -143,7 +143,7 @@ namespace AFHP_NewsSite.Data
                         Content = "Fans around the world were shocked as the unseeded team delivered an incredible performance. Analysts say this could mark a new era for the league.",
                         Views = 540, Likes = 78,
                         ImageUrl = "https://fastly.picsum.photos/id/301/1200/600.jpg?hmac=aPg4fX6wa9aXspE9vjlPYVGvlKXanmqJNv47bAXMl20",
-                        CategoryId = categoryIds["Sports"],
+                        CategoryId = categoryIds["Sport"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
                     },
@@ -203,11 +203,11 @@ namespace AFHP_NewsSite.Data
                         PublishedTime = utcNow.AddDays(-10),
                         Slug = "international-summit-addresses-climate-goals",
                         Headline = "International Summit Addresses Climate Goals",
-                        ContentSummary = "World leaders meet to discuss renewable energy, emission targets, and green investments.",
+                        ContentSummary = "Sweden leaders meet to discuss renewable energy, emission targets, and green investments.",
                         Content = "The summit outlined a roadmap to phase out coal dependency by 2035, with commitments from over 40 nations.",
                         Views = 1340, Likes = 93,
                         ImageUrl = "https://fastly.picsum.photos/id/306/1200/600.jpg?hmac=hGR20BvErdnidcDU98ksJEWOOF8WG7F7khY9unn-tKo",
-                        CategoryId = categoryIds["World"],
+                        CategoryId = categoryIds["Sweden"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = true
                     },
@@ -223,7 +223,7 @@ namespace AFHP_NewsSite.Data
                         Content = "Sports organizations are partnering with local schools to provide equipment and mentorship programs for young athletes.",
                         Views = 610, Likes = 47,
                         ImageUrl = "https://fastly.picsum.photos/id/328/1200/600.jpg?hmac=KevO962i44czFChQpRKyzKyL6g1I7KSr2BeWCmpjOTE",
-                        CategoryId = categoryIds["Sports"],
+                        CategoryId = categoryIds["Sport"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
                     },
@@ -266,12 +266,12 @@ namespace AFHP_NewsSite.Data
                         LastEditedTime = utcNow.AddDays(-12),
                         PublishedTime = utcNow.AddDays(-12),
                         Slug = "world-leaders-respond-to-tech-advancements",
-                        Headline = "World Leaders Respond to Rapid Tech Advancements",
+                        Headline = "Sweden Leaders Respond to Rapid Tech Advancements",
                         ContentSummary = "Artificial intelligence and automation dominate discussions in new international policy summit.",
                         Content = "Experts call for stronger digital ethics, cybersecurity frameworks, and workforce retraining to balance innovation with job protection.",
                         Views = 980, Likes = 70,
                         ImageUrl = "https://fastly.picsum.photos/id/219/1200/600.jpg?hmac=aTQ9PHyVp7R8bLOfdm_fsR-7Y-HumzGgSR-KhUunjEk",
-                        CategoryId = categoryIds["World"],
+                        CategoryId = categoryIds["Sweden"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
                     },
