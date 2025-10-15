@@ -37,7 +37,7 @@
     <div class="article-card">
         <img src="@Model.ImageUrl" alt="">
         <div class="article-content">
-            <h4>Popular</h4>
+            <h4>@Model.Headline</h4>
             <p class="article-meta">
                 @Model.Category?.Name | @Model.CreatedTime.ToString("g") | @Model.Views views
             </p>
