@@ -5,7 +5,8 @@
     ViewData["ActivePage"] = ManageNavPages.Index;
 }
 
-<h3>@ViewData["Title"] <small>(Created @Model.RegistrationDate)</small></h3>
+<h3>@ViewData["Title"]</h3>
+<h6>Registration date: @Model.RegistrationDate</h6>
 <partial name="_StatusMessage" for="StatusMessage" />
 <div class="row">
     <div class="col-md-6">
