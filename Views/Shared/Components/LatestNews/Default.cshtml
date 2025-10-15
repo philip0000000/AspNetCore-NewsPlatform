@@ -47,7 +47,7 @@
         <div class="article-card">
                 <img src="@newsItem.ImageUrl" alt="">
             <div class="article-content">
-                <h4>Popular</h4>
+                <h4>@newsItem.Headline</h4>
                 <p class="article-meta">
                         @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
                 </p>
