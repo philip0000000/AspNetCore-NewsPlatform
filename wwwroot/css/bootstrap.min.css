@@ -39,4 +39,9 @@ footer {
     background-color: #f8f9fa;
     padding: 1rem 0;
 }
-
+.logo {
+   
+    height: 60px; 
+    width: auto; 
+    object-fit: contain; 
+}
