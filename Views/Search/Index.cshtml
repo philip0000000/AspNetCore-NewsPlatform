@@ -1,0 +1,31 @@
+﻿@using AFHP_NewsSite.Models
+@model IEnumerable<Article>
+
+@{
+    ViewData["Title"] = "Search";
+
+    var searchString = TempData["SearchString"];
+}
+
+<div class="category-title mb-4">
+    <span class="category-accent"></span>
+    <h2 class="category-heading">Search</h2>
+</div>
+
+<div>
+    <form asp-controller="Search" asp-action="Index" method="get">
+        <p>
+            <input type="text" id="SearchString" name="searchString" value="@searchString" />
+            <input type="submit" value="Search" class="btn btn-info ms-1 mb-1" />
+        </p>
+    </form>
+</div>
+<div>
+    <ul>
+        @foreach (var article in Model)
+        {
+            <li>@article.Headline</li>
+        }
+    </ul>
+</div>
+
