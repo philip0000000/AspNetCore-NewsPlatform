@@ -71,7 +71,7 @@ namespace AFHP_NewsSite.Data
                 // Fetch category IDs in one round-trip
                 var categoryIds = await context.Categories
                     .AsNoTracking()
-                    .Where(c => new[] { "Local", "World", "Economy" }.Contains(c.Name))
+                    .Where(c => new[] { "Local", "World", "Economy", "Sports", "Weather" }.Contains(c.Name))
                     .ToDictionaryAsync(c => c.Name, c => c.Id);
 
                 // Fetch Published status ID
