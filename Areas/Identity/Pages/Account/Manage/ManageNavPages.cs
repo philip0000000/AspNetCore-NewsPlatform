@@ -61,7 +61,7 @@ namespace  AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         /// </summary>
         public static string TwoFactorAuthentication => "TwoFactorAuthentication";
 
-        public static string Subscription => "Subscription";
+        public static string Subscriptions => "Subscriptions";
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -111,7 +111,7 @@ namespace  AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         /// </summary>
         public static string TwoFactorAuthenticationNavClass(ViewContext viewContext) => PageNavClass(viewContext, TwoFactorAuthentication);
 
-        public static string SubscriptionNavClass(ViewContext viewContext) => PageNavClass(viewContext, Subscription);
+        public static string SubscriptionNavClass(ViewContext viewContext) => PageNavClass(viewContext, Subscriptions);
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
