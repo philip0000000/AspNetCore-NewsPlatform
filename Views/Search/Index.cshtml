@@ -4,7 +4,7 @@
     ViewData["Title"] = "Search";
 
     var searchString = @Model.SearchString;
-    var searchHeadlines = (bool)(@Model.SearchHeadlines ?? true);
+    var searchHeadlines = (bool)(@Model.SearchHeadlines ?? false);
     var searchSummary = (bool)(@Model.SearchSummary ?? false);
     var searchContent = (bool)(@Model.SearchContent ?? false);
     var searchArchived = (bool)(@Model.SearchArchived ?? false);
@@ -26,8 +26,6 @@
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchHeadlines" name="searchHeadlines" value="true" @(searchHeadlines ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchHeadline">Headlines</label>
-                <!-- searchHeadLines is shown twice in the url... -->
-                <input type="hidden" name="searchHeadlines" value="false" />
             </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchSummary" name="searchSummary" value="true" @(searchSummary ? "checked" : "") />
@@ -40,25 +38,31 @@
 
         </div>
 
-        <!-- Show only for Subscribed User? -->
+        <!-- TODO: Show only for Subscribed User? -->
         <div class="input-group mb-3">
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
             </div>
         </div>
-
-        <div class="input-group mb-3">
+        
+        <div class="input-group mb-3 gap-3">
             <select class="form-select" id="searchCategory" name="searchCategory"  asp-items="@Model.CategoriesSelectList">
                 <option value="">All Categories</option>
             </select>
+            <select class="form-select" id="searchDateRange" name="searchDateRange"  asp-items="@Model.DateRangeSelectList">
+                <option value="">Any Date</option>
+            </select>
         </div>
 
-        <div>
-        </div>
     </form>
 </div>
 <div class="row">
+    @if (@searchString == "")
+    {
+        <h5>Latest articles</h5>
+    }
+    else
     @if (articleCount > 0)
     {
         @if (articleCount == 1)
@@ -67,7 +71,13 @@
         }
         else
         {
-            <h5>@articleCount results found</h5>
+            if (@articleCount < @Model.ArticlesMaxCount) {
+                <h5>@articleCount results found</h5>
+            }
+            else
+            {
+                <h5>@articleCount results found (Max @Model.ArticlesMaxCount shown)</h5>
+            }
         }
     }
     else

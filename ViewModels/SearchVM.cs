@@ -13,5 +13,7 @@ namespace AFHP_NewsSite.ViewModels
         public int ArticlesMaxCount { get; set; } = 100;
         public IEnumerable<Article> Articles { get; set; } = new List<Article>();
         public List<SelectListItem> CategoriesSelectList { get; set; } = new List<SelectListItem>();
+        public List<SelectListItem> DateRangeSelectList { get; set; } = new List<SelectListItem>();
+
     }
 }
