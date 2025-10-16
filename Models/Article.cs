@@ -18,9 +18,8 @@ namespace AFHP_NewsSite.Models
         [DataType(DataType.DateTime)]
         public DateTime LastEditedTime { get; set; }
 
-        [Required]
         [DataType(DataType.DateTime)]
-        public DateTime PublishedTime { get; set; }
+        public DateTime? PublishedTime { get; set; } // Set when publish happens
 
         [Required]
         [StringLength(255)]
