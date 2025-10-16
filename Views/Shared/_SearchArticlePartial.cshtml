@@ -9,6 +9,6 @@
             <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
         </div>
         <div class="card-footer text-muted">
-            Published: @Model.PublishedTime.ToShortDateString()
+            Published: @Model.PublishedTime?.ToShortDateString()
         </div>
     </div>
