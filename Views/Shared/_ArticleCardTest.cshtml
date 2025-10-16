@@ -1,0 +1,29 @@
+﻿@using AFHP_NewsSite.Models
+@model Article
+
+
+<div class="card h-100">
+    <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
+    <div class="card-body">
+        <h5 class="card-title">@Model.Headline</h5>
+        <p class="card-text">@Model.ContentSummary</p>
+        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
+        @if (Model.IsEditorChoice)
+        {
+            <span class="badge bg-warning text-dark ms-2">Editor’s Choice</span>
+        }
+    </div>
+  
+    <div class="text-muted mb-2">
+        <span>
+            Published: @(Model.PublishedTime.HasValue
+                        ? Model.PublishedTime.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                        : "Draft")
+        </span> |
+        <span>Category: @Model.Category?.Name</span> |
+        <span>Views: @Model.Views</span> |
+        <span>Likes: @Model.Likes</span>
+    </div>
+
+    
+</div>
