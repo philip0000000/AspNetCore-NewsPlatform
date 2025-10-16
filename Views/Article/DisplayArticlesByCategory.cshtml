@@ -21,7 +21,9 @@
                     <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@article.Id" class="btn btn-primary">Read more</a>
                 </div>
                 <div class="card-footer text-muted">
-                    Published: @article.PublishedTime.ToShortDateString()
+                    Published: @(article.PublishedTime.HasValue
+                                    ? article.PublishedTime.Value.ToLocalTime().ToShortDateString()
+                                : "Draft")
                 </div>
             </div>
         </div>

@@ -13,7 +13,11 @@
                 <h1 class="display-5 fw-bold">@Model.Headline</h1>
 
                 <div class="text-muted mb-2">
-                    <span>Published: @Model.PublishedTime.ToString("MMMM dd, yyyy")</span> |
+                    <span>
+                        Published: @(Model.PublishedTime.HasValue
+                                                ? Model.PublishedTime.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                                                : "Draft")
+                    </span> |
                     <span>Category: @Model.Category?.Name</span> |
                     <span>Views: @Model.Views</span> |
                     <span>Likes: @Model.Likes</span>
