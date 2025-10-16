@@ -1,0 +1,18 @@
+﻿using AFHP_NewsSite.Models;
+
+namespace AFHP_NewsSite.Services
+{
+    public interface IArticleService
+    {
+        Task<Article?> GetArticleByIdAsync(int id);
+        Task<Article?> GetAndTrackArticleAsync(int id);
+        Task<IEnumerable<Article>> GetAllArticlesAsync();
+        Task<IEnumerable<Article>> GetArticlesByCategoryAsync(string categoryName);
+        Task CreateArticleAsync(Article article);
+        Task UpdateArticleAsync(Article article);
+        Task DeleteArticleAsync(int id);
+    }
+
+}
+
+

@@ -1,0 +1,30 @@
+﻿@using AFHP_NewsSite.Models
+@model Article
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 class="fw-bold mb-3">@Model.Headline</h1>
+ 
+            <p class="lead">@Model.Content</p>
+ 
+            <p class="text-muted small">
+                Published: @(Model.PublishedTime.HasValue
+                                ? Model.PublishedTime.Value.ToString("MMMM dd, yyyy")
+                                : "Not published")
+                Category: @Model.Category?.Name |
+                Views: @Model.Views |
+                Likes: @Model.Likes
+             </p>
+ 
+            @if (Model.IsEditorChoice)
+            {
+              <span class="badge bg-warning text-dark">Editor’s Choice</span>
+            }
+        </div>
+ 
+        <div class="col-md-4">
+            <img src="@Model.ImageUrl" alt="@Model.Headline" class="img-fluid rounded shadow-sm" />
+        </div>
+    </div>
+</div>
