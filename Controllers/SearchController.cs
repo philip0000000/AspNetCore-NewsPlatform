@@ -16,14 +16,21 @@ namespace AFHP_NewsSite.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? searchString)
+        public async Task<IActionResult> Index(string? searchString, bool? searchHeadlines, bool? searchSummary, bool? searchContent)
         {
+            bool headlines = searchHeadlines ?? true;
+            bool summary = searchSummary ?? false;
+            bool content = searchContent ?? false;
+
             IQueryable<Article> articles =
-                searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, true, true, false) : GetAllPublishedArticles();
+                searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, headlines, summary, content) : GetAllPublishedArticles();
 
             IEnumerable<Article> articleList = await articles.ToListAsync();
 
             TempData["SearchString"] = searchString;
+            TempData["SearchHeadlines"] = headlines;
+            TempData["SearchSummary"] = summary;
+            TempData["SearchContent"] = content;
 
             return View(articleList);
         }
@@ -36,12 +43,6 @@ namespace AFHP_NewsSite.Controllers
                 .Where(a => a.ArticleStatus.StatusName == "Published")
                 .Include(a => a.Category)
                 .OrderByDescending(a => a.PublishedTime);
-        }
-
-        private IQueryable<Article> GetAllArticlesFilteredHeadlines(string s)
-        {
-            return GetAllPublishedArticles()
-                .Where(a => a.Headline.Contains(s));
         }
 
         private IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content)
