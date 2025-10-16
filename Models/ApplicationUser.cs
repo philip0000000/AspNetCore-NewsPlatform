@@ -23,7 +23,7 @@ namespace AFHP_NewsSite.Models
         [Display(Name = "Registration Date")]
         public DateTime RegistrationDate { get; set; } = DateTime.UtcNow;
 
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = true;
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     }
 }
