@@ -4,27 +4,42 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Data
 {
+    // This class adds start-up data (roles, user, categories, articles) to the database.
+    // (It helps the site work right away, even before real data is added)
     public static class SeedData
     {
+        // This method runs once when the app starts.
+        // It adds start-up data only if the database tables are empty.
         public static async Task InitializeAsync(IServiceProvider services)
         {
+            // Get the database and identity services from the system (Dependency Injection(DI) container).
+            // These are needed to add users, roles, and data to the database.
             var context = services.GetRequiredService<ApplicationDbContext>();
             var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
             // --- Roles (minimal for authoring) ---
+            // Create the default user roles for the site if they do not exist yet
+            // These roles control what users can do (Reader, Writer, Editor, Admin)
             var roles = new[] { "Reader", "Writer", "Editor", "Admin" };
+            // Go through each role name and check if it exists in the database.
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))
+                {
+                    // Role not found, create the role (so all main roles always exist).
                     await roleManager.CreateAsync(new IdentityRole(role));
+                }
             }
 
             // --- Ensure a Writer user exists (owner of seeded articles) ---
             var writerEmail = "writer@example.com";
+
+            // Check if a Writer user already exists
             var writer = await userManager.Users.FirstOrDefaultAsync(u => u.Email == writerEmail);
             if (writer is null)
             {
+                // Writer user not found, create a new Writer user.
                 writer = new ApplicationUser
                 {
                     UserName = writerEmail,
@@ -34,14 +49,18 @@ namespace AFHP_NewsSite.Data
                     LastName = "Writer",
                     IsActive = true
                 };
-                // NOTE: dev password, keep out of appsettings or rotate for prod
+
+                // Create the user with a simple dev password (only for testing).
                 await userManager.CreateAsync(writer, "P@ssw0rd!");
+                // Give the user the Writer role.
                 await userManager.AddToRoleAsync(writer, "Writer");
             }
 
             // --- Categories ---
+            // Check if there are no categories in the database
             if (!await context.Categories.AnyAsync())
             {
+                // If no categories exist yet, add default categories for the news site
                 await context.Categories.AddRangeAsync(
                     new Category { Name = "Local" },
                     new Category { Name = "Sweden" },
@@ -50,38 +69,43 @@ namespace AFHP_NewsSite.Data
                     new Category { Name = "Sport" },
                     new Category { Name = "Weather" }
                 );
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(); // Save to database
             }
 
             // --- Article Statuses ---
+            // Check if there are no article statuses in the database
             if (!await context.ArticleStatuses.AnyAsync())
             {
+                // If no article statuses exist yet, add default statuses for the news site
                 await context.ArticleStatuses.AddRangeAsync(
                     new ArticleStatus { StatusName = "Draft" },
                     new ArticleStatus { StatusName = "Published" },
                     new ArticleStatus { StatusName = "Archived" }
                 );
-                await context.SaveChangesAsync();
+                await context.SaveChangesAsync(); // Save to database
             }
 
             // --- Articles ---
+            // If there are no articles yet, seed sample articles (add example articles to the database).
             if (!await context.Articles.AnyAsync())
             {
+                // Use UTC time so dates are consistent across machines/environments
                 var utcNow = DateTime.UtcNow;
 
-                // Fetch category IDs in one round-trip
+                // Get category IDs so each article can link to the correct category
                 var categoryIds = await context.Categories
-                    .AsNoTracking()
+                    .AsNoTracking() // Make the query fast, nothing else.
                     .Where(c => new[] { "Local", "Sweden", "World", "Weather", "Economy", "Sport" }.Contains(c.Name))
                     .ToDictionaryAsync(c => c.Name, c => c.Id);
 
-                // Fetch Published status ID
+                // Gets the database ID for the “Published” status.
                 var publishedId = await context.ArticleStatuses
-                    .AsNoTracking()
+                    .AsNoTracking() // Make the query fast, nothing else.
                     .Where(s => s.StatusName == "Published")
                     .Select(s => s.Id)
-                    .SingleAsync();
+                    .SingleAsync(); // Get one record only (fails if none or more than one is found).
 
+                // Add the articles.
                 var articles = new List<Article>
                 {
                     new Article
@@ -310,7 +334,10 @@ namespace AFHP_NewsSite.Data
                     }
                 };
 
+                // Adds many new articles to the database context at once, not saved yet,
+                // just prepared for saving.
                 await context.Articles.AddRangeAsync(articles);
+                // Save to database
                 await context.SaveChangesAsync();
             }
         }
