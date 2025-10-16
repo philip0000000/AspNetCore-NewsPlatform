@@ -1,14 +1,14 @@
-﻿@using AFHP_NewsSite.Models
-@model IEnumerable<Article>
+﻿@model SearchVM
 
 @{
     ViewData["Title"] = "Search";
 
-    var searchString = TempData["SearchString"];
-    var searchHeadlines = (bool) (TempData["SearchHeadlines"] ?? true);
-    var searchSummary = (bool) (TempData["SearchSummary"] ?? false);
-    var searchContent = (bool) (TempData["SearchContent"] ?? false);
-    var searchArchived = (bool) (TempData["SearchArchived"] ?? false);
+    var searchString = @Model.SearchString;
+    var searchHeadlines = (bool)(@Model.SearchHeadlines ?? true);
+    var searchSummary = (bool)(@Model.SearchSummary ?? false);
+    var searchContent = (bool)(@Model.SearchContent ?? false);
+    var searchArchived = (bool)(@Model.SearchArchived ?? false);
+    var articleCount = @Model.Articles.Count();
 }
 
 <div class="category-title mb-4">
@@ -26,6 +26,8 @@
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchHeadlines" name="searchHeadlines" value="true" @(searchHeadlines ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchHeadline">Headlines</label>
+                <!-- searchHeadLines is shown twice in the url... -->
+                <input type="hidden" name="searchHeadlines" value="false" />
             </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchSummary" name="searchSummary" value="true" @(searchSummary ? "checked" : "") />
@@ -35,7 +37,7 @@
                 <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" value="true" @(searchContent ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchContent">Content</label>
             </div>
-            <input type="hidden" name="searchHeadlines" value="false" />
+
         </div>
 
         <!-- Show only for Subscribed User? -->
@@ -45,20 +47,27 @@
                 <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
             </div>
         </div>
+
+        <div class="input-group mb-3">
+            <select class="form-select" id="searchCategory" name="searchCategory"  asp-items="@Model.CategoriesSelectList">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+
         <div>
         </div>
     </form>
 </div>
 <div class="row">
-    @if (Model.Count() > 0)
+    @if (articleCount > 0)
     {
-        @if (Model.Count() == 1)
+        @if (articleCount == 1)
         {
-            <h5>@Model.Count() result found</h5>
+            <h5>@articleCount result found</h5>
         }
         else
         {
-            <h5>@Model.Count() results found</h5>
+            <h5>@articleCount results found</h5>
         }
     }
     else
@@ -66,10 +75,10 @@
         <h5>No results found</h5>
     }
 
-    @foreach (var article in Model)
+    @foreach (var article in Model.Articles)
     {
         <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
-            @await Html.PartialAsync("_LargeArticlePartial", article)
+            @await Html.PartialAsync("_SearchArticlePartial", article)
         </div>
     }
 </div>

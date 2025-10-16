@@ -1,6 +1,8 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -8,6 +10,8 @@ namespace AFHP_NewsSite.Controllers
 {
     public class SearchController : Controller
     {
+        private const int ARTICLES_MAX_COUNT = 50;
+
         private readonly ApplicationDbContext _context;
 
         public SearchController(ApplicationDbContext context)
@@ -23,6 +27,27 @@ namespace AFHP_NewsSite.Controllers
             bool? searchContent,
             bool? searchArchived)
         {
+            var categoriesSelectList = await GetAllCategories()
+               .Select(c => new SelectListItem(c.Name, c.Id.ToString())).ToListAsync();
+
+            if (searchString == null)
+            {
+                var defaultViewModel = new SearchVM
+                {
+                    SearchString = "",
+                    SearchHeadlines = true,
+                    SearchSummary = false,
+                    SearchContent = false,
+                    SearchArchived = false,
+                    ArticlesMaxCount = ARTICLES_MAX_COUNT,
+                    Articles = GetAllPublishedArticles(false),
+
+                    CategoriesSelectList = categoriesSelectList
+                };
+
+                return View(defaultViewModel);
+            }
+
             bool headlines = searchHeadlines ?? true;
             bool summary = searchSummary ?? false;
             bool content = searchContent ?? false;
@@ -31,15 +56,23 @@ namespace AFHP_NewsSite.Controllers
             IQueryable<Article> articles =
                 searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, headlines, summary, content, archived) : GetAllPublishedArticles(false);
 
-            IEnumerable<Article> articleList = await articles.ToListAsync();
+            IEnumerable<Article> articleList = await articles.Take(ARTICLES_MAX_COUNT).ToListAsync();
 
-            TempData["SearchString"] = searchString;
-            TempData["SearchHeadlines"] = headlines;
-            TempData["SearchSummary"] = summary;
-            TempData["SearchContent"] = content;
-            TempData["SearchArchived"] = archived;
 
-            return View(articleList);
+            SearchVM viewModel = new SearchVM
+            {
+                SearchString = searchString,
+                SearchHeadlines = headlines,
+                SearchSummary = summary,
+                SearchContent = content,
+                SearchArchived = archived,
+                ArticlesMaxCount = ARTICLES_MAX_COUNT,
+                Articles = articleList,
+
+                CategoriesSelectList = categoriesSelectList
+            };
+
+            return View(viewModel);
         }
 
         // TODO: Move to ArticleManager or ArticleService
@@ -61,6 +94,11 @@ namespace AFHP_NewsSite.Controllers
                 (headline && a.Headline.Contains(s)) ||
                 (summary && a.ContentSummary.Contains(s)) ||
                 (content && a.Content.Contains(s)));
+        }
+
+        private IQueryable<Category> GetAllCategories()
+        {
+            return _context.Categories;
         }
     }
 }
