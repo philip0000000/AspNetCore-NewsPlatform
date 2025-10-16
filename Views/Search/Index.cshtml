@@ -8,6 +8,7 @@
     var searchHeadlines = (bool) (TempData["SearchHeadlines"] ?? true);
     var searchSummary = (bool) (TempData["SearchSummary"] ?? false);
     var searchContent = (bool) (TempData["SearchContent"] ?? false);
+    var searchArchived = (bool) (TempData["SearchArchived"] ?? false);
 }
 
 <div class="category-title mb-4">
@@ -15,7 +16,7 @@
     <h2 class="category-heading">Search</h2>
 </div>
 
-<div class="col-4">
+<div class="col-10 col-sm-8 col-md-6 col-lg-5">
     <form asp-controller="Search" asp-action="Index" method="get">
         <div class="input-group mb-3">
             <input type="text" class="form-control" id="searchString" name="searchString" value="@searchString" />
@@ -35,6 +36,16 @@
                 <label class="form-check-label fs-6" for="searchContent">Content</label>
             </div>
             <input type="hidden" name="searchHeadlines" value="false" />
+        </div>
+
+        <!-- Show only for Subscribed User? -->
+        <div class="input-group mb-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
+                <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
+            </div>
+        </div>
+        <div>
         </div>
     </form>
 </div>
@@ -57,7 +68,7 @@
 
     @foreach (var article in Model)
     {
-        <div class="col-3 mb-4">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-4">
             @await Html.PartialAsync("_LargeArticlePartial", article)
         </div>
     }
