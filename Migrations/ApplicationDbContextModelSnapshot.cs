@@ -156,7 +156,7 @@ namespace AFHP_NewsSite.Migrations
                     b.Property<int>("Likes")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("PublishedTime")
+                    b.Property<DateTime?>("PublishedTime")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Slug")
