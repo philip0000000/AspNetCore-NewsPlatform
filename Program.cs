@@ -51,8 +51,11 @@ namespace AFHP_NewsSite
 
             var app = builder.Build();
 
+            // Create a temporary service scope for database work
+            // (a small, private area where we can use DI services and clean them up when done)
             using (var scope = app.Services.CreateScope())
             {
+                // Get the service provider and database context from dependency injection (DI)
                 var services = scope.ServiceProvider;
                 var db = services.GetRequiredService<ApplicationDbContext>();
 
