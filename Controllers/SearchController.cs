@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Services;
 using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,10 +14,12 @@ namespace AFHP_NewsSite.Controllers
         private const int ARTICLES_MAX_COUNT = 50; // NOTE: Increase?
 
         private readonly ApplicationDbContext _context;
+        private readonly IArticleService _articleService;
 
-        public SearchController(ApplicationDbContext context)
+        public SearchController(ApplicationDbContext context, IArticleService articleService)
         {
             _context = context;
+            _articleService = articleService;
         }
 
         [HttpGet]
@@ -33,8 +36,8 @@ namespace AFHP_NewsSite.Controllers
             // TODO: Reset search button? Or x icon inside input field?
 
             string selectedCategory = (searchString == null ? "" : searchCategory) ?? ""; // If no searchString reset Category
-            var categoriesSelectList = await GetAllCategories()
-               .Select(c => new SelectListItem(c.Name, c.Id.ToString(), selectedCategory == c.Id.ToString())).ToListAsync();
+            var categoriesSelectList = GetAllCategories()
+               .Select(c => new SelectListItem(c.Name, c.Id.ToString(), selectedCategory == c.Id.ToString())).ToList();
 
             string selectedDateRange = (searchString == null ? "" : searchDateRange) ?? ""; // If no searchString reset DateRange
             var dateRangeSelectList = GetDateSelectList(selectedDateRange);
@@ -116,11 +119,11 @@ namespace AFHP_NewsSite.Controllers
 
         // TODO: Move to ArticleManager or ArticleService
 
-        private IQueryable<Article> GetAllPublishedArticles(bool archived)
+        private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
         {
-            return _context.Articles
+            return _articleService.GetAllArticles()
                 .Include(a => a.ArticleStatus)
-                .Where(a => a.ArticleStatus.StatusName == "Published" || (archived && a.ArticleStatus.StatusName == "Archived"))
+                .Where(a => a.ArticleStatus.StatusName == "Published" || (includeArchived && a.ArticleStatus.StatusName == "Archived"))
                 .Include(a => a.Category)
                 .OrderByDescending(a => a.PublishedTime);
         }
@@ -136,7 +139,9 @@ namespace AFHP_NewsSite.Controllers
                 (content && a.Content.Contains(s)));
         }
 
-        private IQueryable<Category> GetAllCategories() =>
+        // Move to CategoryManager or CategoryService
+
+        private IEnumerable<Category> GetAllCategories() =>
             _context.Categories;
 
         private async Task<bool> ExistsCategoryAsync(int id) =>
