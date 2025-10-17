@@ -43,7 +43,7 @@ namespace AFHP_NewsSite.Services
             return await _context.Articles
                 .Include(a => a.Category)
                 .ToListAsync();
-        }
+        }       
 
         public async Task<IEnumerable<Article>> GetArticlesByCategoryAsync(string categoryName)
         {
@@ -76,6 +76,12 @@ namespace AFHP_NewsSite.Services
                 _context.Articles.Remove(article);
                 await _context.SaveChangesAsync();
             }
+        }
+
+
+        public IQueryable<Article> GetAllArticles()
+        {
+            return _context.Articles;
         }
     }
 }

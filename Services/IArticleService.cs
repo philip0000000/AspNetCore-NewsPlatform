@@ -11,6 +11,8 @@ namespace AFHP_NewsSite.Services
         Task CreateArticleAsync(Article article);
         Task UpdateArticleAsync(Article article);
         Task DeleteArticleAsync(int id);
+
+        IQueryable<Article> GetAllArticles();
     }
 
 }
