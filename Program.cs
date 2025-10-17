@@ -1,7 +1,8 @@
 using AFHP_NewsSite.Data;
+using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using AFHP_NewsSite.Models;
 
 namespace AFHP_NewsSite
 {
@@ -23,6 +24,8 @@ namespace AFHP_NewsSite
                 .AddEntityFrameworkStores<ApplicationDbContext>();
 
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IArticleService, ArticleService>();
+
             builder.Services.AddRazorPages();
 
             if (builder.Environment.IsDevelopment())

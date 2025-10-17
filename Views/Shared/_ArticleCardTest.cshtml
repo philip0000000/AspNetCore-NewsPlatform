@@ -1,4 +1,4 @@
-﻿@model AFHP_NewsSite.Models.Article
+@model AFHP_NewsSite.Models.Article
 
 <div class="card h-100">
     <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
@@ -11,9 +11,16 @@
             <span class="badge bg-warning text-dark ms-2">Editor’s Choice</span>
         }
     </div>
-    <div class="card-footer text-muted">
-        Published: @Model.PublishedTime
-       @*  Published: @Model.PublishedTime.ToShortDateString()
- *@
+
+    <div class="text-muted mb-2">
+        <span>
+            Published:
+            @(Model.PublishedTime.HasValue
+                ? Model.PublishedTime.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                : "Draft")
+        </span> |
+        <span>Category: @Model.Category?.Name</span> |
+        <span>Views: @Model.Views</span> |
+        <span>Likes: @Model.Likes</span>
     </div>
 </div>
