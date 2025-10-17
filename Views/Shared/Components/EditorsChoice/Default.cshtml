@@ -11,8 +11,8 @@
     }
 
         .article-card img {
-            width: 90% !important;
-            height: 350px !important;
+            width: 100%;
+            height: 180px;
             object-fit: cover;
         }
 
@@ -39,7 +39,7 @@
         <div class="article-card">
             <img src="@newsItem.ImageUrl" alt="">
             <div class="article-content">
-                <h4>@newsItem.Headline</h4>
+                <a asp-action="Index" asp-controller="Article">@newsItem.Headline</a>
                 <p class="article-meta">
                     @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
                 </p>
