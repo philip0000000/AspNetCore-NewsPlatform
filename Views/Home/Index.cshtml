@@ -100,17 +100,20 @@
 <body>
 
     <main class="main-container">
+
         <section>
-
             <h2>Editor's choice</h2>
-            <vc:editors-choice></vc:editors-choice>
-
+            <vc:editors-choice></vc:editors-choice>           
             <div class="tabs">
-                <button class="active">Latest</button>
-                <button>Most Popular</button>
+                <button class="active tab-links" onclick="showTab('latest', this)">Latest</button>
+                <button class="tab-links" onclick="showTab('mostPopular', this)">Most Popular</button>
             </div>
-
-            <vc:most-popular></vc:most-popular>
+            <div id ="latest" class="tab-content active">
+                <vc:latest-news></vc:latest-news>
+            </div>
+            <div id="mostPopular" class="tab-content">
+                <vc:most-popular></vc:most-popular>
+            </div>
         </section>
 
         <aside class="sidebar">
@@ -128,3 +131,31 @@
 
 </body>
 </html>
+
+<script>
+
+    function showTab(tabName,button)
+    {
+        // Get all elements with class="tab-content" and hide them
+        var tabs = document.getElementsByClassName('tab-content');
+        for (i=0; i< tabs.length; i++)
+        {
+            tabs[i].style.display = "none";
+            tabs[i].classList.remove("active");
+        }
+
+        // Get all elements with class="tab-links" and remove the class "active"
+        var tablinks = document.getElementsByClassName('tab-links');
+        for (i = 0; i < tablinks.length; i++)
+            tablinks[i].classList.remove("active");
+
+        // Show the current tab, and add an "active" class to the button that opened the tab
+        var tab = document.getElementById(tabName);
+        tab.style.display = "block";
+        tab.classList.add("active");
+
+        // Add "active" to the clicked button
+        button.classList.add("active");
+    }
+
+</script>
