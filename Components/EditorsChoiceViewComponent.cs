@@ -20,12 +20,12 @@ namespace AFHP_NewsSite.Components
             return View(news);
         }
 
-        private Article GetEditorChoice()
+        private IEnumerable<Article> GetEditorChoice()
         {
             var result = _context.Articles
                 .Include(a => a.Category)
                 .Where(a => a.IsEditorChoice == true)
-                .FirstOrDefault();
+                .ToList();
             return result;
         }
     }

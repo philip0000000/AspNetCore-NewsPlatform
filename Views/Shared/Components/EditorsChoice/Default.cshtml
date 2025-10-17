@@ -1,5 +1,5 @@
 ﻿@using AFHP_NewsSite.Models
-@model Article
+@model IEnumerable<Article>
 
 <style>
 
@@ -34,15 +34,18 @@
 
 @if (Model != null)
 {
-    <div class="article-card">
-        <img src="@Model.ImageUrl" alt="">
-        <div class="article-content">
-            <h4>@Model.Headline</h4>
-            <p class="article-meta">
-                @Model.Category?.Name | @Model.CreatedTime.ToString("g") | @Model.Views views
-            </p>
+    @foreach (var newsItem in Model)
+    {
+        <div class="article-card">
+            <img src="@newsItem.ImageUrl" alt="">
+            <div class="article-content">
+                <a asp-action="Index" asp-controller="Article">@newsItem.Headline</a>
+                <p class="article-meta">
+                    @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
+                </p>
+            </div>
         </div>
-    </div>
+    }
 }
 else
 {
