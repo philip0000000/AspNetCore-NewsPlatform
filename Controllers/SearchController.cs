@@ -53,7 +53,7 @@ namespace AFHP_NewsSite.Controllers
                     SearchContent = false,
                     SearchArchived = false,
                     ArticlesMaxCount = ARTICLES_MAX_COUNT,
-                    Articles = GetAllPublishedArticles(false),
+                    // Articles = GetAllPublishedArticles(false),
 
                     CategoriesSelectList = categoriesSelectList,
                     DateRangeSelectList = dateRangeSelectList
@@ -117,7 +117,7 @@ namespace AFHP_NewsSite.Controllers
             };
         }
 
-        // TODO: Move to ArticleManager or ArticleService
+        // TODO: Move to ArticleManager or ArticleService?
 
         private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
         {

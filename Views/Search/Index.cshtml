@@ -60,7 +60,7 @@
 <div class="row">
     @if (@searchString == "")
     {
-        <h5>Latest articles</h5>
+        <h5></h5>
     }
     else
     @if (articleCount > 0)
@@ -84,6 +84,17 @@
     {
         <h5>No results found</h5>
     }
+
+    <style>
+        .search-card-title-link {
+            color: var(--bs-card-title-color);
+            text-decoration: none;
+        }
+
+        .search-card-title-link:hover {
+            text-decoration: underline;
+        }
+    </style>
 
     @foreach (var article in Model.Articles)
     {
