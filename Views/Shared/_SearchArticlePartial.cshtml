@@ -5,12 +5,11 @@
     <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
     <div class="card-body">
         <h5 class="card-title">
-            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id"
-               class="search-card-title-link">
+            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="search-card-title-link mark-text">
                 @Model.Headline
             </a>
         </h5>
-        <p class="card-text">@Model.ContentSummary</p>
+        <p class="card-text mark-text">@Model.ContentSummary</p>
         <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
     </div>
 
