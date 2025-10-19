@@ -2,10 +2,13 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.ViewModels;
+using Elfie.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Net;
+using System.Text;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -32,7 +35,6 @@ namespace AFHP_NewsSite.Controllers
             string? searchCategory,
             string? searchDateRange)
         {
-            // NOTE: If no searchString apply other filters anyway?
             // TODO: Reset search button? Or x icon inside input field?
 
             string selectedCategory = (searchString == null ? "" : searchCategory) ?? ""; // If no searchString reset Category
@@ -89,6 +91,13 @@ namespace AFHP_NewsSite.Controllers
 
             IEnumerable<Article> articleList = await articles.Take(ARTICLES_MAX_COUNT).ToListAsync();
 
+            // Highlight (<mark>) search string in Headline and Summary
+            foreach (var article in articleList)
+            {
+                article.Headline = HighlightSearchString(article.Headline, searchString);
+                article.ContentSummary = HighlightSearchString(article.ContentSummary, searchString);
+            }
+
             SearchVM viewModel = new SearchVM
             {
                 SearchString = searchString,
@@ -116,6 +125,29 @@ namespace AFHP_NewsSite.Controllers
                 new SelectListItem("Older than 180 days", "181", "181" == selected)
             };
         }
+
+        // Highlight search string using <mark></mark>
+        // Needs to be properly Html encoded since it is displayed as HtmlRaw() in _SearchArtilePartial
+        //   Also the reason regular expression is not used, to be able to search special characters
+        private string HighlightSearchString(string s, string search)
+        {
+            var result = new StringBuilder();
+            int p = 0;
+            int index = s.IndexOf(search, p, StringComparison.OrdinalIgnoreCase);
+            while (index >= 0)
+            {
+                result.Append(WebUtility.HtmlEncode(s.Substring(p, index - p)));
+                string encoded = WebUtility.HtmlEncode(s.Substring(index, search.Length));
+                result.Append($"<mark class='p-0'>{encoded}</mark>");
+                p = index + search.Length;
+                index = s.IndexOf(search, p, StringComparison.OrdinalIgnoreCase);
+            }
+            
+            result.Append(WebUtility.HtmlEncode(s.Substring(p)));
+
+            return result.ToString();
+        }
+
 
         // TODO: Move to ArticleManager or ArticleService?
 

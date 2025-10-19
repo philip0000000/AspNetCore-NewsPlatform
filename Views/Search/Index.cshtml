@@ -106,22 +106,4 @@
     }
 </div>
 
-@section Scripts {
-    <script>
-        (() => {
-            console.log("in script");
 
-            const items = document.getElementsByClassName('mark-text');
-            for (const item of items) {
-                let text = item.textContent;
-
-                console.log(text);
-
-                // Not case insensitive
-                let markedText = text.myReplace("@searchString", "<mark class='p-0'>" + "@searchString" + "</mark>");
-
-                item.innerHTML = markedText;
-            }
-        })();
-    </script>
-}
