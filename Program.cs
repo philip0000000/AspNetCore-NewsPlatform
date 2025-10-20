@@ -28,8 +28,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
 
-            builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
-            builder.Services.AddTransient<IEmailSender, EmailSender>(); // Transient creates a new instance every time
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             builder.Services.AddRazorPages();
 
