@@ -45,7 +45,7 @@ namespace AFHP_NewsSite.Controllers
             var dateRangeSelectList = GetDateSelectList(selectedDateRange);
 
             // If no searchString use default values
-            if (searchString == null)
+            if (searchString.IsNullOrEmpty())
             {
                 var defaultViewModel = new SearchVM
                 {
@@ -70,9 +70,8 @@ namespace AFHP_NewsSite.Controllers
             bool content = searchContent ?? false;
             bool archived = searchArchived ?? false;
 
-            // Get either Filtered articles or non filtered latest articles
-            IQueryable<Article> articles =
-                searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, headlines, summary, content, archived) : GetAllPublishedArticles(false);
+            // Filter by headline/summary/content/archived
+            IQueryable<Article> articles = GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
 
             // Filter by Category
             if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && await ExistsCategoryAsync(categoryId))
@@ -91,11 +90,16 @@ namespace AFHP_NewsSite.Controllers
 
             IEnumerable<Article> articleList = await articles.Take(ARTICLES_MAX_COUNT).ToListAsync();
 
-            // Highlight (<mark>) search string in Headline and Summary
-            foreach (var article in articleList)
+            // Highlight (<mark>) search string in Headline and/or Summary
+            if (headlines || summary)
             {
-                article.Headline = HighlightSearchString(article.Headline, searchString);
-                article.ContentSummary = HighlightSearchString(article.ContentSummary, searchString);
+                foreach (var article in articleList)
+                {
+                    if (headlines)
+                        article.Headline = HighlightSearchString(article.Headline, searchString!);
+                    if (summary)
+                        article.ContentSummary = HighlightSearchString(article.ContentSummary, searchString!);
+                }
             }
 
             SearchVM viewModel = new SearchVM

@@ -20,8 +20,8 @@
     <form asp-controller="Search" asp-action="Index" method="get">
         <div class="input-group mb-3">
             <input type="text" class="form-control" id="searchString" name="searchString" value="@searchString" />
-            <!-- <input asp-for="SearchString" class="form-control" id="searchString" name="searchString" /> -->
             <input type="submit" value="Search" class="btn btn-info" />
+            <button class="btn btn-info ms-1" onclick="getElementById('searchString').value=''">Clear</button>
         </div>
         <div class="input-group mb-3 gap-3">
             <div class="form-check">
@@ -40,14 +40,15 @@
 
         </div>
 
-        <!-- TODO: Show only for Subscribed User? -->
+        <!-- TODO: Show only for Subscribed User or Writer/Editor/Admin role -->
         <div class="input-group mb-3">
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
             </div>
         </div>
-        
+        }
+
         <div class="input-group mb-3 gap-3">
             <select class="form-select" id="searchCategory" name="searchCategory"  asp-items="@Model.CategoriesSelectList">
                 <option value="">All Categories</option>
