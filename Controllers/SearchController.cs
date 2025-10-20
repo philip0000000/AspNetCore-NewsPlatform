@@ -35,7 +35,7 @@ namespace AFHP_NewsSite.Controllers
             string? searchCategory,
             string? searchDateRange)
         {
-            // TODO: Reset search button? Or x icon inside input field?
+            // TODO: Clear button as an x icon inside input field?
 
             string selectedCategory = (searchString == null ? "" : searchCategory) ?? ""; // If no searchString reset Category
             var categoriesSelectList = GetAllCategories()
@@ -70,7 +70,7 @@ namespace AFHP_NewsSite.Controllers
             bool content = searchContent ?? false;
             bool archived = searchArchived ?? false;
 
-            // TODO: Only Subscribed User or in a Role can search content and archived
+            // Only Subscribed User or in a Role can search content and archived
             if (!(User.HasClaim("Subscription", "Active") ||
                  User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer")))
             {
@@ -140,7 +140,7 @@ namespace AFHP_NewsSite.Controllers
 
         // Highlight search string using <mark></mark>
         // Needs to be properly Html encoded since it is displayed as HtmlRaw() in _SearchArtilePartial
-        //   Also the reason regular expression is not used, to be able to search special characters
+        //   The reason regular expression is not used is to be able to search special characters
         private string HighlightSearchString(string s, string search)
         {
             var result = new StringBuilder();

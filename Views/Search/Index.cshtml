@@ -9,6 +9,8 @@
     var searchContent = (bool)(@Model.SearchContent ?? false);
     var searchArchived = (bool)(@Model.SearchArchived ?? false);
     var articleCount = @Model.Articles.Count();
+
+    var subscribedUser = User.HasClaim("Subscription", "Active") || User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
 }
 
 <div class="category-title mb-4">
@@ -34,25 +36,25 @@
                 <label class="form-check-label fs-6" for="searchSummary">Summary</label>
             </div>
 
-            <!-- TODO: Show only for Subscribed User or Writer/Editor/Admin role -->
-             @if (@User.IsInRole("Writer"))
+            <!-- Show only for Subscribed User -->
+             @if (subscribedUser)
              {
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" value="true" @(searchContent ? "checked" : "") />
-                <label class="form-check-label fs-6" for="searchContent">Content</label>
-            </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" value="true" @(searchContent ? "checked" : "") />
+                    <label class="form-check-label fs-6" for="searchContent">Content</label>
+                </div>
              }
         </div>
 
-        <!-- TODO: Show only for Subscribed User or Writer/Editor/Admin role -->
-        @if (@User.IsInRole("Writer"))
+        <!-- Show only for Subscribed User -->
+        @if (subscribedUser)
         { 
-        <div class="input-group mb-3">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
-                <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
+            <div class="input-group mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
+                    <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
+                </div>
             </div>
-        </div>
         }
 
         <div class="input-group mb-3 gap-3">
@@ -74,24 +76,24 @@
     else
     @if (articleCount > 0)
     {
-        @if (articleCount == 1)
+        if (articleCount == 1)
         {
-            <h5>@articleCount result found</h5>
+            <h5>1 article found</h5>
         }
         else
         {
-            if (@articleCount < @Model.ArticlesMaxCount) {
-                <h5>@articleCount results found</h5>
+            if (articleCount < @Model.ArticlesMaxCount) {
+                <h5>@articleCount articles found</h5>
             }
             else
             {
-                <h5>@articleCount results found (Max @Model.ArticlesMaxCount shown)</h5>
+                <h5>@articleCount articles found (Max @Model.ArticlesMaxCount shown)</h5>
             }
         }
     }
     else
     {
-        <h5>No results found</h5>
+        <h5>No articles found</h5>
     }
 
     <style>
