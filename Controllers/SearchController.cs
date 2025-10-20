@@ -16,13 +16,16 @@ namespace AFHP_NewsSite.Controllers
     {
         private const int ARTICLES_MAX_COUNT = 50; // NOTE: Increase?
 
-        private readonly ApplicationDbContext _context;
         private readonly IArticleService _articleService;
+        private readonly ICategoryService _categoryService;
 
-        public SearchController(ApplicationDbContext context, IArticleService articleService)
+        public SearchController(
+            IArticleService articleService,
+            ICategoryService categoryService
+            )
         {
-            _context = context;
             _articleService = articleService;
+            _categoryService = categoryService;
         }
 
         [HttpGet]
@@ -38,7 +41,7 @@ namespace AFHP_NewsSite.Controllers
             // TODO: Clear button as an x icon inside input field?
 
             string selectedCategory = (searchString == null ? "" : searchCategory) ?? ""; // If no searchString reset Category
-            var categoriesSelectList = GetAllCategories()
+            var categoriesSelectList = _categoryService.GetAllCategories()
                .Select(c => new SelectListItem(c.Name, c.Id.ToString(), selectedCategory == c.Id.ToString())).ToList();
 
             string selectedDateRange = (searchString == null ? "" : searchDateRange) ?? ""; // If no searchString reset DateRange
@@ -82,7 +85,8 @@ namespace AFHP_NewsSite.Controllers
             IQueryable<Article> articles = GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
 
             // Filter by Category
-            if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && await ExistsCategoryAsync(categoryId))
+            if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && 
+                await _categoryService.ExistsCategoryAsync(categoryId))
                     articles = articles.Where(a => a.Category.Id == categoryId);
 
             // Filter by DateRange
@@ -182,13 +186,5 @@ namespace AFHP_NewsSite.Controllers
                 (summary && a.ContentSummary.Contains(s)) ||
                 (content && a.Content.Contains(s)));
         }
-
-        // Move to CategoryManager or CategoryService
-
-        private IEnumerable<Category> GetAllCategories() =>
-            _context.Categories;
-
-        private async Task<bool> ExistsCategoryAsync(int id) =>
-           await _context.Categories.AnyAsync(c => c.Id == id);
     }
 }
