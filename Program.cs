@@ -25,6 +25,7 @@ namespace AFHP_NewsSite
 
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IArticleService, ArticleService>();
+            builder.Services.AddScoped<ICategoryService, CategoryService>();
 
             builder.Services.AddRazorPages();
 
