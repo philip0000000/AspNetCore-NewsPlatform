@@ -2,10 +2,13 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.ViewModels;
+using Elfie.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Net;
+using System.Text;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -32,8 +35,7 @@ namespace AFHP_NewsSite.Controllers
             string? searchCategory,
             string? searchDateRange)
         {
-            // NOTE: If no searchString apply other filters anyway?
-            // TODO: Reset search button? Or x icon inside input field?
+            // TODO: Clear button as an x icon inside input field?
 
             string selectedCategory = (searchString == null ? "" : searchCategory) ?? ""; // If no searchString reset Category
             var categoriesSelectList = GetAllCategories()
@@ -43,7 +45,7 @@ namespace AFHP_NewsSite.Controllers
             var dateRangeSelectList = GetDateSelectList(selectedDateRange);
 
             // If no searchString use default values
-            if (searchString == null)
+            if (searchString.IsNullOrEmpty())
             {
                 var defaultViewModel = new SearchVM
                 {
@@ -53,7 +55,7 @@ namespace AFHP_NewsSite.Controllers
                     SearchContent = false,
                     SearchArchived = false,
                     ArticlesMaxCount = ARTICLES_MAX_COUNT,
-                    Articles = GetAllPublishedArticles(false),
+                    // Articles = GetAllPublishedArticles(false),
 
                     CategoriesSelectList = categoriesSelectList,
                     DateRangeSelectList = dateRangeSelectList
@@ -68,9 +70,16 @@ namespace AFHP_NewsSite.Controllers
             bool content = searchContent ?? false;
             bool archived = searchArchived ?? false;
 
-            // Get either Filtered articles or non filtered latest articles
-            IQueryable<Article> articles =
-                searchString is { Length: > 0 } s ? GetAllArticlesFiltered(s, headlines, summary, content, archived) : GetAllPublishedArticles(false);
+            // Only Subscribed User or in a Role can search content and archived
+            if (!(User.HasClaim("Subscription", "Active") ||
+                 User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer")))
+            {
+                content = false;
+                archived = false;
+            }
+
+            // Filter by headline/summary/content/archived
+            IQueryable<Article> articles = GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
 
             // Filter by Category
             if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && await ExistsCategoryAsync(categoryId))
@@ -88,6 +97,18 @@ namespace AFHP_NewsSite.Controllers
             }
 
             IEnumerable<Article> articleList = await articles.Take(ARTICLES_MAX_COUNT).ToListAsync();
+
+            // Highlight (<mark>) search string in Headline and/or Summary
+            if (headlines || summary)
+            {
+                foreach (var article in articleList)
+                {
+                    if (headlines)
+                        article.Headline = HighlightSearchString(article.Headline, searchString!);
+                    if (summary)
+                        article.ContentSummary = HighlightSearchString(article.ContentSummary, searchString!);
+                }
+            }
 
             SearchVM viewModel = new SearchVM
             {
@@ -117,7 +138,30 @@ namespace AFHP_NewsSite.Controllers
             };
         }
 
-        // TODO: Move to ArticleManager or ArticleService
+        // Highlight search string using <mark></mark>
+        // Needs to be properly Html encoded since it is displayed as HtmlRaw() in _SearchArtilePartial
+        //   The reason regular expression is not used is to be able to search special characters
+        private string HighlightSearchString(string s, string search)
+        {
+            var result = new StringBuilder();
+            int p = 0;
+            int index = s.IndexOf(search, p, StringComparison.OrdinalIgnoreCase);
+            while (index >= 0)
+            {
+                result.Append(WebUtility.HtmlEncode(s.Substring(p, index - p)));
+                string encoded = WebUtility.HtmlEncode(s.Substring(index, search.Length));
+                result.Append($"<mark class='p-0'>{encoded}</mark>");
+                p = index + search.Length;
+                index = s.IndexOf(search, p, StringComparison.OrdinalIgnoreCase);
+            }
+            
+            result.Append(WebUtility.HtmlEncode(s.Substring(p)));
+
+            return result.ToString();
+        }
+
+
+        // TODO: Move to ArticleManager or ArticleService?
 
         private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
         {

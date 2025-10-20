@@ -1,14 +1,23 @@
 ﻿@using AFHP_NewsSite.Models
 @model Article
 
-    <div class="card h-100">
-        <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
-        <div class="card-body">
-            <h5 class="card-title">@Model.Headline</h5>
-            <p class="card-text">@Model.ContentSummary</p>
-            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
-        </div>
-        <div class="card-footer text-muted">
-            Published: @Model.PublishedTime?.ToShortDateString()
-        </div>
+<div class="card h-100">
+    <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
+    <div class="card-body">
+        <h5 class="card-title">
+            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="search-card-title-link">
+                @Html.Raw(@Model.Headline)
+            </a>
+        </h5>
+        <p class="card-text">@Html.Raw(@Model.ContentSummary)</p>
+        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
     </div>
+
+    <div class="card-footer text-muted">
+        <span>Published: @Model.PublishedTime?.ToShortDateString()</span>
+        @if (@Model.ArticleStatus.StatusName == "Archived")
+        {
+            <span class="float-end text-warning">Archived</span>
+        }
+    </div>
+</div>
