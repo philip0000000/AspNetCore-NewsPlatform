@@ -33,14 +33,20 @@
                 <input class="form-check-input" type="checkbox" id="searchSummary" name="searchSummary" value="true" @(searchSummary ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchSummary">Summary</label>
             </div>
+
+            <!-- TODO: Show only for Subscribed User or Writer/Editor/Admin role -->
+             @if (@User.IsInRole("Writer"))
+             {
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" value="true" @(searchContent ? "checked" : "") />
                 <label class="form-check-label fs-6" for="searchContent">Content</label>
             </div>
-
+             }
         </div>
 
         <!-- TODO: Show only for Subscribed User or Writer/Editor/Admin role -->
+        @if (@User.IsInRole("Writer"))
+        { 
         <div class="input-group mb-3">
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />

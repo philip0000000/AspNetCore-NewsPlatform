@@ -70,6 +70,14 @@ namespace AFHP_NewsSite.Controllers
             bool content = searchContent ?? false;
             bool archived = searchArchived ?? false;
 
+            // TODO: Only Subscribed User or in a Role can search content and archived
+            if (!(User.HasClaim("Subscription", "Active") ||
+                 User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer")))
+            {
+                content = false;
+                archived = false;
+            }
+
             // Filter by headline/summary/content/archived
             IQueryable<Article> articles = GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
 
