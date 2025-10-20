@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Subscribe to Premium Plan";
+}
+
+<div class="container py-5">
+    <h1 class="text-center">Subscribe to AFHP News</h1>
+    <div class="text-center mt-4 text-muted small">
+        <p>Get unlimited access to quality journalism. <strong>Cancel anytime.</strong></p>
+    </div>
+
+    <div class="row justify-content-center g-4 text-center mt-4">
+     
+        <div class="col-md-5 d-flex flex-column">
+            <div class="card h-100 border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="my-0">Premium</h4>
+                </div>
+                <div class="card-body">
+                    <h1 class="card-title pricing-card-title">99 SEK <small class="text-muted">/ month</small></h1>
+                    <ul class="list-unstyled mt-3 mb-4">
+                        <li>✔ Unlimited article access</li>
+                        <li>✔ Ad-free experience</li>
+                        <li>✔ Exclusive premium content</li>
+                        <li>✔ Personalized newsletter</li>
+                        <li>✔ Priority breaking news</li>
+                    </ul>
+                  
+                    <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger" style="z-index: 1;">
+                        Popular
+                    </span>
+                </div>
+            </div>
+        </div>
+
+
+      
+        <div class="col-md-5 d-flex flex-column">
+            @Html.Partial("_PaymentForm")
+        </div>
+        <div class="text-center mt-4">
+            <a href="/Subscribtion/Index" class="btn btn-primary">
+                ← Back to Subscription Options
+            </a>
+        </div>
+
+    </div>
+</div>
+
