@@ -1,4 +1,16 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using AFHP_NewsSite.Models
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+
+@{
+    var user = UserManager.GetUserAsync(User).Result;
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+    var userRoles = isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var hasSubscription = user?.HasSubscription ?? false; // Replace with your actual logic
+    var showSubscribeButton = !userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer") && !hasSubscription;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -29,9 +41,15 @@
                                 <i class="bi bi-search"></i>
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="btn btn-secondary mx-2" asp-controller="Subscribe" asp-action="Index">Subscribe</a>
-                        </li>
+
+                        @if (showSubscribeButton)
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-secondary mx-2" asp-controller="Subscription" asp-action="Index">Subscribe</a>
+                            </li>
+                        }
+
+                        
                         <li class="nav-item">
                             <partial name="_LoginPartial" />
                         </li>
