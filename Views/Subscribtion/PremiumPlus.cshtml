@@ -5,41 +5,53 @@
 <div class="container py-5">
     <h1 class="text-center">Subscribe to AFHP News</h1>
     <div class="text-center mt-4 text-muted small">
-        <p>Unlock full access to archives, analysis, and events. <strong>Cancel anytime.</strong></p>
+        <p>Unlock full access to archives, analysis, and events. <strong>No commitment period.</strong></p>
     </div>
 
-    <div class="row justify-content-center g-4 text-center mt-4">
+    <div class="row justify-content-center g-4 mt-4">
         
         <div class="col-md-5 d-flex flex-column">
-            <div class="card h-100 border-success">
+            <div class="card border-success d-flex flex-column h-100">
                 <div class="card-header bg-success text-white">
                     <h4 class="my-0">Premium Plus</h4>
                 </div>
-                <div class="card-body">
-                    <h1 class="card-title pricing-card-title">149 SEK <small class="text-muted">/ month</small></h1>
-                    <ul class="list-unstyled mt-3 mb-4">
+                <div class="card-body d-flex flex-column">
+                    <h2 class="card-title pricing-card-title fs-4 mb-3">
+                        149 SEK <small class="text-muted">/ month</small>
+                    </h2>
+                    <p class="text-muted small mb-3">
+                        Ongoing subscription. No commitment period.
+                    </p>
+                    <ul class="list-unstyled mb-4 small">
                         <li>✔ Everything in Premium</li>
                         <li>✔ Access to archives</li>
                         <li>✔ Weekly deep-dive analysis</li>
                         <li>✔ Exclusive video content</li>
                         <li>✔ VIP events access</li>
                     </ul>
-                    
+                    <div class="text-center mt-4">
+                        <a href="/Subscribtion/" class="btn btn-success">
+                            ← Back to Subscription Options
+                        </a>
+                    </div>
                 </div>
-
             </div>
         </div>
 
         
         <div class="col-md-5 d-flex flex-column">
-            @Html.Partial("_PaymentForm")
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Information</h5>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <p class="mb-3">To continue, please log in or create an account.</p>
+                    <a href="/Identity/Account/Login?ReturnUrl=/Subscribtion/PremiumPlus/PremiumPlusLoggedIn" class="btn btn-outline-success w-100">
+                        Log in or create an account
+                    </a>
+                </div>
+            </div>           
         </div>
-        <div class="text-center mt-4">
-            <a href="/Subscribtion/Index" class="btn btn-success">
-                ← Back to Subscription Options
-            </a>
-        </div>
-
     </div>
 </div>
 

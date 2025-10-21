@@ -1,0 +1,52 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using AFHP_NewsSite.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Subscribe to Bas Plan";
+    var user = await UserManager.GetUserAsync(User);
+}
+
+<div class="container py-5">
+    <h1 class="text-center">Subscribe to AFHP News</h1>
+    <div class="text-center mt-4 text-muted small">
+        <p>You're logged in. Here's our introductory offer for the Bas plan. <strong>No commitment period.</strong></p>
+    </div>
+
+    <div class="row justify-content-center g-4 mt-4 align-items-start">
+        <div class="col-md-5">
+            <div class="card border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="my-0">Bas</h4>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title pricing-card-title fs-4 mb-3">
+                        1 SEK <small class="text-muted">/ first month</small>
+                    </h2>
+                    <p class="text-muted small mb-2">
+                        Then <strong>79 SEK/month</strong> for 6 months<br>
+                        (Ord. price <strong>149 SEK/month</strong>)
+                    </p>
+                    <p class="text-muted small mb-3">
+                        Ongoing subscription. No commitment period.
+                    </p>
+                    <ul class="list-unstyled mb-4 small">
+                        <li>✔ Read all articles on AFHP.se and in the app</li>
+                        <li>✔ Access to Customer Club Mera with discounts and offers</li>
+                    </ul>
+                    <div class="text-center mt-4">
+                        <a href="/Subscribtion/Index" class="btn btn-secondary">
+                            ← Back to Subscription Options
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            @Html.Partial("_PaymentOptions", user)
+
+            
+        </div>
+
+    </div>
+</div>
