@@ -27,7 +27,7 @@ namespace AFHP_NewsSite.Models
         public bool IsActive { get; set; } = true;
 
         [NotMapped]
-        public bool HasSubscribtion { get; set; } = false;
+        public bool HasSubscription { get; set; } = false;
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     }
 }
