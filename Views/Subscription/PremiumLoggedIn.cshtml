@@ -5,6 +5,7 @@
 @{
     ViewData["Title"] = "Subscribe to Premium Plan";
     var user = await UserManager.GetUserAsync(User);
+    var paymentVM = new PaymentVM { User = user!, Type = "Premium" };
 }
 
 <div class="container py-5">
@@ -45,9 +46,8 @@
 
         <!-- Payment Section -->
         <div class="col-md-5">
-            @Html.Partial("_PaymentOptions", user)
-
-            
+            @Html.Partial("_StripePaymentOptions", paymentVM)
         </div>
     </div>
 </div>
+

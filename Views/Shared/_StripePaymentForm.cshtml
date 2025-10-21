@@ -1,0 +1,101 @@
+﻿@model PaymentVM
+
+<div class="card shadow-sm h-100">
+    <div class="card-header bg-light py-2">
+        <h5 class="mb-0">Stripe Payment Information</h5>
+    </div>
+    <div class="card-body py-3">
+        <form id="subscription-form">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" name="name" id="name" value="@Model.User.FirstName @Model.User.LastName" disabled />
+                <label for="name" class="form-label">Name</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="email" class="form-control" name="email" id="email" value="@Model.User.Email" disabled />
+                <label for="name" class="form-label">Email</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" name="address" id="address" />
+                <label for="address" class="form-label">Address</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" name="city" id="city" />
+                <label for="city" class="form-label">City</label>
+            </div>
+            <div class="row">
+                <div class="form-floating col-md-6 mb-3">
+                    <input type="text" class="form-control" name="postal_code" id="postal_code" />
+                    <label for="postal_code" class="form-label">Postal Code</label>
+                </div>
+                <div class=" form-floating col-md-6 mb-3">
+                    <input type="text" class="form-control" name="country" id="country" />
+                    <label for="country" class="form-label">Country</label>
+                </div>
+            </div>
+
+            <div id="stripe-card-element"></div>
+            <p id="stripe-card-errors"></p>
+
+            <button id="submit-button" type="submit" class="btn btn-primary w-100">Purchase</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe('pk_test_51SKe6zHkcUBqNoASL1XbawFgZTL0mxhTjU3P39ccNwxZLEzuEdtMgNCmcwYvAS7klpkUiHuQBTJJniHLNQr2fllV00dl2I8jYr');
+
+    const elements = stripe.elements();
+    const card = elements.create('card');
+    card.mount('#stripe-card-element');
+
+    // Handle validation errors
+    card.on('change', function(event) {
+        const displayError = document.getElementById('stripe-card-errors');
+
+        if (event.error)
+            displayError.textContent = event.error.message;
+        else
+            displayError.textContent = '';
+    });
+
+    // Handle form submission
+    const form = document.getElementById('subscription-form');
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+
+        const { paymentMethod, error } = await stripe.createPaymentMethod({
+            type: 'card',
+            card: card
+        });
+
+        if (error) {
+            document.getElementById('stripe-card-errors').textContent = error.message;
+        } else {
+            const response = await fetch('/Subscription/Create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': '@ViewData["RequestVerificationToken"]'
+                },
+                body: JSON.stringify({
+                    paymentMethodId: paymentMethod.id,
+                    plan: '@Model.Type',
+                    address: {
+                        line1: document.getElementById('address').value,
+                        city: document.getElementById('city').value,
+                        postalCode: document.getElementById('postal_code').value,
+                        country: document.getElementById('country').value
+                    }
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success)
+                window.location.href = '/Subscription/Success';
+            else
+                document.getElementById('stripe-card-errors').textContent = result.message;
+        }
+    });
+</script>
