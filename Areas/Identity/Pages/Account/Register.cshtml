@@ -1,5 +1,7 @@
 ﻿@page
 @model RegisterModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+
 @{
     ViewData["Title"] = "Register";
 }
@@ -46,6 +48,16 @@
                 <label asp-for="Input.DOB" class="form-label"></label>
                 <span asp-validation-for="Input.DOB" class="text-danger"></span>
             </div>
+
+            @if (Environment.IsDevelopment())
+            {
+                <div class="checkbox mb-3" style="color: red">
+                    <label asp-for="Input.OptOutEmail" class="form-label">
+                    <input class="form-check-input" asp-for="Input.OptOutEmail" />
+                        @Html.DisplayNameFor(m => m.Input.OptOutEmail)
+                    </label>
+                </div>
+            }
 
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
         </form>
