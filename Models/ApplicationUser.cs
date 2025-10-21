@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AFHP_NewsSite.Models
 {
@@ -24,6 +25,9 @@ namespace AFHP_NewsSite.Models
         public DateTime RegistrationDate { get; set; } = DateTime.UtcNow;
 
         public bool IsActive { get; set; } = true;
+
+        [NotMapped]
+        public bool HasSubscribtion { get; set; } = false;
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     }
 }
