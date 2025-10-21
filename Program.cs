@@ -4,6 +4,7 @@ using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+using Stripe;
 
 namespace AFHP_NewsSite
 {
@@ -29,6 +30,9 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ICategoryService, CategoryService>();
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
+
+            var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
+            StripeConfiguration.ApiKey = stripeSecretKey;
 
             builder.Services.AddRazorPages();
 
