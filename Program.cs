@@ -2,6 +2,7 @@ using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite
@@ -26,6 +27,8 @@ namespace AFHP_NewsSite
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             builder.Services.AddRazorPages();
 
