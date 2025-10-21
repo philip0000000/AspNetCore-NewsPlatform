@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using AFHP_NewsSite.Models;
 
-public class SubscribtionController : Controller
+public class SubscriptionController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public SubscribtionController(UserManager<ApplicationUser> userManager)
+    public SubscriptionController(UserManager<ApplicationUser> userManager)
     {
         _userManager = userManager;
     }
@@ -42,7 +42,7 @@ public class SubscribtionController : Controller
 
         var user = await _userManager.GetUserAsync(User);
         var roles = await _userManager.GetRolesAsync(user);
-        var hasSubscription = user?.HasSubscribtion ?? false; //HasSubscribtions == IsActive
+        var hasSubscription = user?.HasSubscription ?? false; //HasSubscriptions == IsActive
 
         if (roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer") || hasSubscription)
             return defaultView;

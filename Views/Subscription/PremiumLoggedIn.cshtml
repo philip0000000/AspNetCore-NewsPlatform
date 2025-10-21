@@ -3,39 +3,39 @@
 @inject UserManager<ApplicationUser> UserManager
 
 @{
-    ViewData["Title"] = "Subscribe to Premium Plus Plan";
+    ViewData["Title"] = "Subscribe to Premium Plan";
     var user = await UserManager.GetUserAsync(User);
 }
 
 <div class="container py-5">
     <h1 class="text-center">Subscribe to AFHP News</h1>
     <div class="text-center mt-4 text-muted small">
-        <p>You're logged in. Here's your Premium Plus plan offer. <strong>No commitment period.</strong></p>
+        <p>You're logged in. Here's your Premium plan offer. <strong>No commitment period.</strong></p>
     </div>
 
     <div class="row justify-content-center g-4 mt-4 align-items-start">
-        <!-- Premium Plus Plan Card -->
+        <!-- Premium Plan Card -->
         <div class="col-md-5">
-            <div class="card border-success">
-                <div class="card-header bg-success text-white">
-                    <h4 class="my-0">Premium Plus</h4>
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="my-0">Premium</h4>
                 </div>
                 <div class="card-body">
-                    <h2 class="card-title pricing-card-title fs-4 mb-3">
-                        149 SEK <small class="text-muted">/ month</small>
-                    </h2>
+                    <h3 class="card-title pricing-card-title fs-4 mb-3">
+                        99 SEK <small class="text-muted">/ month</small>
+                    </h3>
                     <p class="text-muted small mb-3">
                         Ongoing subscription. No commitment period.
                     </p>
                     <ul class="list-unstyled mb-4 small">
-                        <li>✔ Everything in Premium</li>
-                        <li>✔ Access to archives</li>
-                        <li>✔ Weekly deep-dive analysis</li>
-                        <li>✔ Exclusive video content</li>
-                        <li>✔ VIP events access</li>
+                        <li>✔ Unlimited article access</li>
+                        <li>✔ Ad-free experience</li>
+                        <li>✔ Exclusive premium content</li>
+                        <li>✔ Personalized newsletter</li>
+                        <li>✔ Priority breaking news</li>
                     </ul>
                     <div class="text-center mt-4">
-                        <a href="/Subscribtion/Index" class="btn btn-success">
+                        <a href="/Subscription/Index" class="btn btn-primary">
                             ← Back to Subscription Options
                         </a>
                     </div>
