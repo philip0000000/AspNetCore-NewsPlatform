@@ -13,8 +13,10 @@ namespace AFHP_NewsSite.Services
         Task DeleteArticleAsync(int id);
 
         IQueryable<Article> GetAllArticles();
-    }
 
+        // Get all articles for one writer (used by WriterController)
+        Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId);
+    }
 }
 
 

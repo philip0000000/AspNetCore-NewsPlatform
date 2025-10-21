@@ -51,7 +51,14 @@ namespace AFHP_NewsSite.Data
                 };
 
                 // Create the user with a simple dev password (only for testing).
-                await userManager.CreateAsync(writer, "P@ssw0rd!");
+                //await userManager.CreateAsync(writer, "P@ssw0rd!");
+
+                // This is for one-time seeding only. Otherwise, passwords must follow the default rules:
+                // 6 characters, 1 uppercase, 1 lowercase, 1 digit, and 1 non-alphanumeric character
+                var hasher = new PasswordHasher<ApplicationUser>();
+                writer.PasswordHash = hasher.HashPassword(writer, "123");
+                await userManager.CreateAsync(writer);
+
                 // Give the user the Writer role.
                 await userManager.AddToRoleAsync(writer, "Writer");
             }

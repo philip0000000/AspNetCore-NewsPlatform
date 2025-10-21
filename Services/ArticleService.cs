@@ -83,5 +83,19 @@ namespace AFHP_NewsSite.Services
         {
             return _context.Articles;
         }
+
+        // Get all articles written by one user (Writer)
+        public async Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId)
+        {
+            // Include related data for category and status
+            return await _context.Articles
+                .Include(a => a.Category)
+                .Include(a => a.ArticleStatus)
+                // Only articles made by this writer
+                .Where(a => a.AuthorId == userId)
+                // Newest first
+                .OrderByDescending(a => a.CreatedTime)
+                .ToListAsync();
+        }
     }
 }

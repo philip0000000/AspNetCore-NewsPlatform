@@ -1,0 +1,151 @@
+﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
+@{
+    ViewData["Title"] = "Writer Dashboard";
+}
+
+<!-- Hidden form used by JS to send the delete POST -->
+<form id="deleteForm" asp-action="Delete" method="post" class="d-none">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteId" />
+</form>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold">@ViewData["Title"]</h2>
+        <!-- Go to create page (stub for now) -->
+        <a asp-action="Create" class="btn btn-dark">
+            <i class="bi bi-plus-circle"></i> Create Article
+        </a>
+    </div>
+
+    <!-- Show one-time messages -->
+    @if (TempData["Msg"] is string ok && !string.IsNullOrWhiteSpace(ok))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @ok
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Err"] is string err && !string.IsNullOrWhiteSpace(err))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @err
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3">My Articles</h4>
+            <p class="text-muted">Manage your articles and submit them for review.</p>
+
+            <!-- Table shows only user articles -->
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var a in Model)
+                        {
+                            <tr>
+                                <!-- Link to public details page -->
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@a.Id">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
+                                <td>@a.Views</td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td class="text-end">
+                                    <!-- Edit goes to stub for now -->
+                                    <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary me-2">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <!-- JS will open confirm modal -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger btn-delete"
+                                            data-id="@a.Id"
+                                            data-title="@a.Headline">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No articles found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap confirm modal (JS shows/hides it) -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Are you sure?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Small text to warn user -->
+                <p class="text-muted mb-0">This action cannot be undone. This will permanently delete the article.</p>
+                <p class="mt-2"><strong id="deleteTitle"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- JS to handle delete with modal -->
+    <script>
+        // Store id to delete (set when user clicks the trash icon)
+        let selectedId = null;
+
+        // When user clicks delete button in the table
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', function () {
+                // Save the article id
+                selectedId = this.getAttribute('data-id');
+
+                // Show article title in the modal (for info)
+                document.getElementById('deleteTitle').textContent = this.getAttribute('data-title') ?? '';
+
+                // Open the Bootstrap modal
+                const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+                modal.show();
+            });
+        });
+
+        // When user confirms delete in the modal
+        document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+            if (!selectedId) return;
+
+            // Put id into hidden form field
+            document.getElementById('deleteId').value = selectedId;
+
+            // Submit POST to /Writer/Delete with antiforgery token
+            document.getElementById('deleteForm').submit();
+        });
+    </script>
+}
