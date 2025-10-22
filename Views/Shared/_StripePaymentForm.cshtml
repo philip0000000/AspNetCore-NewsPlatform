@@ -36,7 +36,11 @@
             <div id="stripe-card-element"></div>
             <p id="stripe-card-errors"></p>
 
-            <button id="submit-button" type="submit" class="btn btn-primary w-100">Purchase</button>
+            <button id="submit-button" type="submit" class="btn btn-primary w-100">Purchase @Model.Type Subscription</button>
+
+            <p class="text-muted small mt-2 text-center">
+                By subscribing, you agree to our <a href="#">terms and conditions</a>.
+            </p>
         </form>
     </div>
 </div>
@@ -62,6 +66,7 @@
     // Handle form submission
     const form = document.getElementById('subscription-form');
     form.addEventListener('submit', async function(event) {
+        this.querySelector('#submit-button').disabled = true;
         event.preventDefault();
 
         const { paymentMethod, error } = await stripe.createPaymentMethod({
@@ -71,6 +76,7 @@
 
         if (error) {
             document.getElementById('stripe-card-errors').textContent = error.message;
+            this.querySelector('#submit-button').disabled = false;
         } else {
             const response = await fetch('/Subscription/Create', {
                 method: 'POST',
@@ -93,9 +99,11 @@
             const result = await response.json();
 
             if (result.success)
-                window.location.href = '/Subscription/Success';
-            else
+                window.location.href = '/Subscription/SubscriptionConfirmationEmail';
+            else {
                 document.getElementById('stripe-card-errors').textContent = result.message;
+                 this.querySelector('#submit-button').disabled = false;
+            }
         }
     });
 </script>

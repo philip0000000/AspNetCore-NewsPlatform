@@ -1,14 +1,10 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
-using Azure.Core;
-using Microsoft.AspNetCore.Authorization;
-using AFHP_NewsSite.Models;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
-using Microsoft.EntityFrameworkCore;
 
 public class SubscriptionController : Controller
 {
@@ -18,16 +14,17 @@ public class SubscriptionController : Controller
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
 
-    public SubscriptionController(UserManager<ApplicationUser> userManager, 
-        IEmailSender emailSender, ApplicationDbContext context, ILogger<SubscriptionController> logger)
     public SubscriptionController(
-        UserManager<ApplicationUser> userManager,
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager, 
+        ILogger<SubscriptionController> logger,
+        IEmailSender emailSender,
         IAntiforgery antiforgery)
     {
-        _userManager = userManager;
-        _emailSender = emailSender;
         _context = context;
+        _userManager = userManager;
         _logger = logger;
+        _emailSender = emailSender;
         _antiforgery = antiforgery;
     }
 
@@ -60,10 +57,11 @@ public class SubscriptionController : Controller
         return View();
     }
 
-
-
     public async Task<IActionResult> Free()
     {
+        var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+        ViewData["RequestVerificationToken"] = tokens.RequestToken;
+
         var viewName = await GetViewForUser("FreeLoggedIn", "Free");
         return View(viewName);
     }
@@ -79,6 +77,9 @@ public class SubscriptionController : Controller
 
     public async Task<IActionResult> PremiumPlus()
     {
+        var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+        ViewData["RequestVerificationToken"] = tokens.RequestToken;
+
         var viewName = await GetViewForUser("PremiumPlusLoggedIn", "PremiumPlus");
         return View(viewName);
     }
@@ -103,21 +104,22 @@ public class SubscriptionController : Controller
     public async Task<IActionResult> Create([FromBody] PaymentInfo paymentInfo)
     {
         if (!User.Identity.IsAuthenticated)
-            return Json(new { success = false, message = "You must be logged in to subscribe" });
+            return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
         var user = await _userManager.GetUserAsync(User);
 
         // TODO: If User is a first time subscriber: switch from Basic to BasicFirstMonth etc
-        //  Must manually use "webhooks" to switch back after a month to Basic etc?
+        //  Must manually use "webhooks" to switch back after a month to Basic?
+        //  What happens if User upgrades or downgrades?
 
         var priceId = paymentInfo.plan switch
         {
-            "BasicFirstMonth" => "price_1SKelnHkcUBqNoASr1MRLXlB",
+            "Basic FirstMonth" => "price_1SKelnHkcUBqNoASr1MRLXlB",
             "Basic" => "price_1SKeTiHkcUBqNoASBc2lZC6w",
-            "PremiumFirstMonth" => "price_1SKembHkcUBqNoASR3IRGTDW",
+            "Premium FirstMonth" => "price_1SKembHkcUBqNoASR3IRGTDW",
             "Premium" => "price_1SKecWHkcUBqNoASMayKP40O",
-            "PremiumPlusFirstMonth" => "price_1SKenXHkcUBqNoAS73pZoPA9",
-            "PremiumPlus" => "price_1SKedKHkcUBqNoASaEKiX4Md",
+            "Premium Plus FirstMonth" => "price_1SKenXHkcUBqNoAS73pZoPA9",
+            "Premium Plus" => "price_1SKedKHkcUBqNoASaEKiX4Md",
             _ => ""
         };
 
@@ -148,6 +150,8 @@ public class SubscriptionController : Controller
 
             var customer = await customerService.CreateAsync(customerOptions);
 
+            _logger.LogInformation("Created Stripe Customer with id {CustomerId}", customer.Id);
+
             var subscriptionOptions = new SubscriptionCreateOptions
             {
                 Customer = customer.Id,
@@ -161,20 +165,28 @@ public class SubscriptionController : Controller
             var subscriptionService = new SubscriptionService();
             var subscription = await subscriptionService.CreateAsync(subscriptionOptions);
 
-            // TODO: Store customer.Id & subscription.Id
+            _logger.LogInformation("Created Stripe Subscription with id {SubscriptionId}", subscription.Id);
+
+            // TODO: Store customer.Id & subscription.Id and associate them with ApplicationUser.Id
 
             return Json(new { success = true });
         }
         catch (StripeException ex)
         {
+            var message = ex.StripeError?.Message ?? ex.Message;
+
+            _logger.LogError("StripeException: {Message}", message);
+
             return Json(new
             {
                 success = false,
-                message = $"Stripe error: {ex.StripeError?.Message ?? ex.Message}"
+                message = $"Stripe error: {message}"
             });
         }
         catch (Exception ex)
         {
+            _logger.LogError("Payment exception: {Message}", ex.Message);
+
             return Json(new
             {
                 success = false,
@@ -192,10 +204,10 @@ public class SubscriptionController : Controller
 
     public record AddressInfo
     {
-        public string line1 { get; set; } = string.Empty;
-        public string city { get; set; } = string.Empty;
-        public string postalCode { get; set; } = string.Empty;
-        public string country { get; set; } = string.Empty;
+        public string line1 { get; set; }
+        public string city { get; set; }
+        public string postalCode { get; set; }
+        public string country { get; set; }
     }
 }
 
@@ -214,18 +226,11 @@ public class SubscriptionController : Controller
 //};
 //await customerService.UpdateAsync(user.StripeCustomerId, updateOptions);
 
-    //public async Task<IActionResult> MySubscriptions()
-    //{
-    //    var user = await _userManager.GetUserAsync(User);
-    //    var subscription = _context.Subscriptions
-    //        .Include(s => s.SubscriptionType)
-    //        .FirstOrDefault(s => s.UserId == user.Id);
-
-    //    return View(subscription);
-    //}
-
-
-
-
-
-}
+//public async Task<IActionResult> MySubscriptions()
+//{
+//    var user = await _userManager.GetUserAsync(User);
+//    var subscription = _context.Subscriptions
+//        .Include(s => s.SubscriptionType)
+//        .FirstOrDefault(s => s.UserId == user.Id);
+//    return View(subscription);
+//}

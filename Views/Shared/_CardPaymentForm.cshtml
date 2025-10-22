@@ -1,10 +1,11 @@
-﻿<div class="card shadow-sm h-100">
+﻿@model PaymentVM
+
+<div class="card shadow-sm h-100">
     <div class="card-header bg-light py-2">
         <h5 class="mb-0">Payment Information</h5>
     </div>
     <div class="card-body py-3">
         <form asp-action="SubscriptionConfirmationEmail" method="post">
-            
             <div class="mb-3">
                 <label for="cardNumber" class="form-label">Card Number</label>
                 <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" required>
