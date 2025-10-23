@@ -33,20 +33,20 @@ namespace AFHP_NewsSite.Data
             }
 
             // --- Ensure a Writer user exists (owner of seeded articles) ---
-            var writerEmail = "writer@example.com";
-
-            // Check if a Writer user already exists
-            var writer = await userManager.Users.FirstOrDefaultAsync(u => u.Email == writerEmail);
-            if (writer is null)
+            async Task<ApplicationUser> EnsureWriterAsync(string email, string first, string last)
             {
+                // Check if a Writer user already exists
+                var u = await userManager.Users.FirstOrDefaultAsync(x => x.Email == email);
+                if (u != null) return u;
+
                 // Writer user not found, create a new Writer user.
-                writer = new ApplicationUser
+                u = new ApplicationUser
                 {
-                    UserName = writerEmail,
-                    Email = writerEmail,
+                    UserName = email,
+                    Email = email,
                     EmailConfirmed = true,
-                    FirstName = "Seed",
-                    LastName = "Writer",
+                    FirstName = first,
+                    LastName = last,
                     IsActive = true
                 };
 
@@ -56,11 +56,132 @@ namespace AFHP_NewsSite.Data
                 // This is for one-time seeding only. Otherwise, passwords must follow the default rules:
                 // 6 characters, 1 uppercase, 1 lowercase, 1 digit, and 1 non-alphanumeric character
                 var hasher = new PasswordHasher<ApplicationUser>();
-                writer.PasswordHash = hasher.HashPassword(writer, "123");
-                await userManager.CreateAsync(writer);
+                u.PasswordHash = hasher.HashPassword(u, "123");
+                await userManager.CreateAsync(u);
 
                 // Give the user the Writer role.
-                await userManager.AddToRoleAsync(writer, "Writer");
+                await userManager.AddToRoleAsync(u, "Writer");
+
+                return u;
+            }
+
+            // Create 3 writers (instead of 1)
+            var w1 = await EnsureWriterAsync("writer@example.com", "Seed", "Writer");
+            var w2 = await EnsureWriterAsync("writer2@example.com", "Alex", "Writer");
+            var w3 = await EnsureWriterAsync("writer3@example.com", "Maya", "Writer");
+
+            // --- Subscription Types ---
+            if (!await context.SubscriptionTypes.AnyAsync())
+            {
+                await context.SubscriptionTypes.AddRangeAsync(
+                    new SubscriptionType { TypeName = "Basic", Description = "Basic plan", Price = 1m },
+                    new SubscriptionType { TypeName = "Premium", Description = "Premium plan", Price = 99m },
+                    new SubscriptionType { TypeName = "Premium Plus", Description = "Premium plus plan", Price = 149m }
+                );
+                await context.SaveChangesAsync();
+            }
+
+            var basic = await context.SubscriptionTypes.SingleAsync(t => t.TypeName == "Basic");
+            var premium = await context.SubscriptionTypes.SingleAsync(t => t.TypeName == "Premium");
+            var premiumPlus = await context.SubscriptionTypes.SingleAsync(t => t.TypeName == "Premium Plus");
+
+            // helper to ensure a user exists
+            async Task<ApplicationUser> EnsureUserAsync(string email, string fn, string ln)
+            {
+                var u = await userManager.Users.FirstOrDefaultAsync(x => x.Email == email);
+                if (u != null) return u;
+
+                u = new ApplicationUser
+                {
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = true,
+                    FirstName = fn,
+                    LastName = ln,
+                    IsActive = true
+                };
+
+                var hasher = new PasswordHasher<ApplicationUser>();
+                u.PasswordHash = hasher.HashPassword(u, "123"); // dev only
+                await userManager.CreateAsync(u);
+                await userManager.AddToRoleAsync(u, "Reader");
+                return u;
+            }
+
+            // demo readers
+            var uAlice = await EnsureUserAsync("alice@example.com", "Alice", "Reader");
+            var uBob = await EnsureUserAsync("bob@example.com", "Bob", "Reader");
+            var uCara = await EnsureUserAsync("cara@example.com", "Cara", "Reader");
+
+            // --- Subscriptions ---
+            // only seed if table is empty (keeps idempotent)
+            if (!await context.Subscriptions.AnyAsync())
+            {
+                var now = DateTime.UtcNow;
+
+                // Alice: active Premium
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uAlice.Id,
+                    SubscriptionTypeId = premium.Id,
+                    Price = premium.Price,
+                    Created = now.AddDays(-5),
+                    Expires = now.AddDays(25),
+                    IsPayed = true,
+                    IsActive = true
+                });
+
+                // Bob: expired Premium Plus
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uBob.Id,
+                    SubscriptionTypeId = premiumPlus.Id,
+                    Price = premiumPlus.Price,
+                    Created = now.AddMonths(-2),
+                    Expires = now.AddDays(-10), // expired
+                    IsPayed = true,
+                    IsActive = false
+                });
+
+                // Cara: no subscription (tests HasSubscription = false)
+
+                // one more Basic active
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uCara.Id,
+                    SubscriptionTypeId = basic.Id,
+                    Price = basic.Price,
+                    Created = now,
+                    Expires = now.AddDays(30),
+                    IsPayed = true,
+                    IsActive = true
+                });
+
+                // Alice gets one expired in the past
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uAlice.Id,
+                    SubscriptionTypeId = basic.Id,
+                    Price = basic.Price,
+                    Created = now.AddMonths(-6),
+                    Expires = now.AddMonths(-5),       // expired
+                    IsPayed = true,
+                    IsActive = false
+                });
+
+                // Bob gets a new active Monthly (overlaps for test)
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uBob.Id,
+                    SubscriptionTypeId = basic.Id,
+                    Price = basic.Price,
+                    Created = now.AddDays(-1),
+                    Expires = now.AddDays(29),
+                    IsPayed = true,
+                    IsActive = true
+                });
+
+                await context.SaveChangesAsync();
             }
 
             // --- Categories ---
@@ -105,19 +226,36 @@ namespace AFHP_NewsSite.Data
                     .Where(c => new[] { "Local", "Sweden", "World", "Weather", "Economy", "Sport" }.Contains(c.Name))
                     .ToDictionaryAsync(c => c.Name, c => c.Id);
 
-                // Gets the database ID for the “Published” status.
+                // Gets the database IDs for statuses.
+                var draftId = await context.ArticleStatuses
+                    .AsNoTracking()
+                    .Where(s => s.StatusName == "Draft")
+                    .Select(s => s.Id)
+                    .SingleAsync();
+
                 var publishedId = await context.ArticleStatuses
                     .AsNoTracking() // Make the query fast, nothing else.
                     .Where(s => s.StatusName == "Published")
                     .Select(s => s.Id)
                     .SingleAsync(); // Get one record only (fails if none or more than one is found).
 
+                var archivedId = await context.ArticleStatuses
+                    .AsNoTracking()
+                    .Where(s => s.StatusName == "Archived")
+                    .Select(s => s.Id)
+                    .SingleAsync();
+
+                // Round-robin helper: rotate authors between 3 writers
+                var authors = new[] { w1.Id, w2.Id, w3.Id };
+                int authorIdx = 0;
+                string NextAuthor() => authors[(authorIdx++) % authors.Length];
+
                 // Add the articles.
                 var articles = new List<Article>
                 {
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-3),
                         LastEditedTime = utcNow.AddDays(-2),
                         PublishedTime = utcNow.AddDays(-2),
@@ -133,7 +271,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-1),
                         LastEditedTime = utcNow,
                         PublishedTime = utcNow.AddHours(-10),
@@ -144,12 +282,12 @@ namespace AFHP_NewsSite.Data
                         Views = 260, Likes = 31,
                         ImageUrl = "https://fastly.picsum.photos/id/377/1200/600.jpg?hmac=L2euGITjFAWOQYWmMkf2Uc-k-Nnuuj8GFuIc4WP3GkQ",
                         CategoryId = categoryIds["Economy"],
-                        ArticleStatusId = publishedId,
+                        ArticleStatusId = draftId,       // set as Draft
                         IsEditorChoice = false
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-5),
                         LastEditedTime = utcNow.AddDays(-4),
                         PublishedTime = utcNow.AddDays(-4),
@@ -165,7 +303,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-7),
                         LastEditedTime = utcNow.AddDays(-6),
                         PublishedTime = utcNow.AddDays(-6),
@@ -181,7 +319,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-2),
                         LastEditedTime = utcNow.AddDays(-1),
                         PublishedTime = utcNow.AddDays(-1),
@@ -197,7 +335,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-8),
                         LastEditedTime = utcNow.AddDays(-7),
                         PublishedTime = utcNow.AddDays(-7),
@@ -213,7 +351,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-10),
                         LastEditedTime = utcNow.AddDays(-9),
                         PublishedTime = utcNow.AddDays(-9),
@@ -224,12 +362,12 @@ namespace AFHP_NewsSite.Data
                         Views = 1550, Likes = 112,
                         ImageUrl = "https://fastly.picsum.photos/id/1070/1200/600.jpg?hmac=MvQe1lH2C5sz8TXGRo0pMg2Pcbvri9rpG_rvoBFpqxw",
                         CategoryId = categoryIds["Economy"],
-                        ArticleStatusId = publishedId,
+                        ArticleStatusId = archivedId,    // set as Archived
                         IsEditorChoice = false
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-11),
                         LastEditedTime = utcNow.AddDays(-10),
                         PublishedTime = utcNow.AddDays(-10),
@@ -245,7 +383,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-9),
                         LastEditedTime = utcNow.AddDays(-8),
                         PublishedTime = utcNow.AddDays(-8),
@@ -261,7 +399,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-12),
                         LastEditedTime = utcNow.AddDays(-11),
                         PublishedTime = utcNow.AddDays(-11),
@@ -277,7 +415,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-15),
                         LastEditedTime = utcNow.AddDays(-14),
                         PublishedTime = utcNow.AddDays(-14),
@@ -293,7 +431,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-13),
                         LastEditedTime = utcNow.AddDays(-12),
                         PublishedTime = utcNow.AddDays(-12),
@@ -309,7 +447,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-16),
                         LastEditedTime = utcNow.AddDays(-15),
                         PublishedTime = utcNow.AddDays(-15),
@@ -325,7 +463,7 @@ namespace AFHP_NewsSite.Data
                     },
                     new Article
                     {
-                        AuthorId = writer.Id,
+                        AuthorId = NextAuthor(),
                         CreatedTime = utcNow.AddDays(-17),
                         LastEditedTime = utcNow.AddDays(-16),
                         PublishedTime = utcNow.AddDays(-16),
@@ -338,7 +476,39 @@ namespace AFHP_NewsSite.Data
                         CategoryId = categoryIds["World"],
                         ArticleStatusId = publishedId,
                         IsEditorChoice = false
-                    }
+                    },
+                    new Article
+                    {
+                        AuthorId = NextAuthor(),
+                        CreatedTime = utcNow.AddDays(-6),
+                        LastEditedTime = utcNow.AddDays(-5),
+                        PublishedTime = utcNow.AddDays(-5),
+                        Slug = "tech-startup-opens-new-hub",
+                        Headline = "Tech Startup Opens New Hub in Gothenburg",
+                        ContentSummary = "The hub will focus on AI and green energy solutions.",
+                        Content = "Full article body… about innovation, collaboration, and sustainability.",
+                        Views = 210, Likes = 19,
+                        ImageUrl = "https://fastly.picsum.photos/id/12/1200/600.jpg?hmac=0UCMNVQzMiLFu8kYxu-imMRlUm_I-z1IkEa2ir2f0iY",
+                        CategoryId = categoryIds["Economy"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = NextAuthor(),
+                        CreatedTime = utcNow.AddDays(-4),
+                        LastEditedTime = utcNow.AddDays(-3),
+                        PublishedTime = utcNow.AddDays(-3),
+                        Slug = "community-garden-project-expands",
+                        Headline = "Community Garden Project Expands to Three Districts",
+                        ContentSummary = "Volunteers grow fresh food and teach children about nature and sustainability.",
+                        Content = "Full article body… including local interviews and community impact stories.",
+                        Views = 190, Likes = 21,
+                        ImageUrl = "https://fastly.picsum.photos/id/816/1200/600.jpg?hmac=VK3PTo5SlSWGEaOGnJQjICZCfqy2ybC_KYFQa011QFU",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
                 };
 
                 // Adds many new articles to the database context at once, not saved yet,

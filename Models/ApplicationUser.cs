@@ -26,8 +26,16 @@ namespace AFHP_NewsSite.Models
 
         public bool IsActive { get; set; } = true;
 
+        // Not stored in DB. We compute it when needed.
+        // True if the user has at least one valid sub right now.
+        // We check: paid, marked active, and not expired.
         [NotMapped]
-        public bool HasSubscription { get; set; } = false;
+        public bool HasSubscription =>
+            Subscriptions?.Any(s =>
+                s.IsPayed &&                            // payment done
+                s.IsActive &&                           // still active
+                s.Expires > DateTime.UtcNow) == true;   // end date in the future
+
         public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
     }
 }
