@@ -12,6 +12,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account
             minAge = age;
         }
 
+        // TODO: Fix null reference warnings
         protected override ValidationResult IsValid(object value, ValidationContext validationContext)
         {
             var dob = value as DateOnly?;

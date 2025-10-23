@@ -57,12 +57,12 @@ public class SubscriptionController : Controller
         return View();
     }
 
-    public async Task<IActionResult> Free()
+    public async Task<IActionResult> Basic()
     {
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
-        var viewName = await GetViewForUser("FreeLoggedIn", "Free");
+        var viewName = await GetViewForUser("BasicLoggedIn", "Basic");
         return View(viewName);
     }
 
