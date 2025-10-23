@@ -38,7 +38,7 @@ namespace AFHP_NewsSite.Models
         public string Content { get; set; } = string.Empty;
 
         [DataType(DataType.MultilineText)]
-        public string? FeedbackNote {  get; set; };
+        public string? FeedbackNote {  get; set; }
 
         public int Views { get; set; } = 0;
 
