@@ -97,5 +97,16 @@ namespace AFHP_NewsSite.Services
                 .OrderByDescending(a => a.CreatedTime)
                 .ToListAsync();
         }
+
+        public async Task<Article?> GetAndTrackArticleBySlugAndIdAsync(string slug, int id)
+        {
+            if(string.IsNullOrWhiteSpace(slug) || id <= 0)
+                return null;
+
+            return await _context.Articles
+                .Include(a => a.Category)
+                .FirstOrDefaultAsync(a => a.Id == id && 
+                a.Slug.ToLower() == slug.ToLower());
+        }
     }
 }

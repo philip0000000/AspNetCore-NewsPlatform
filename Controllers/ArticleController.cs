@@ -13,7 +13,7 @@ namespace AFHP_NewsSite.Controllers
             _articleService = articleService;
         }
 
-        // Home or landing view
+        // List of all articles
         public async Task<IActionResult> Index()
         {
             var articles = await _articleService.GetAllArticlesAsync();
@@ -21,6 +21,8 @@ namespace AFHP_NewsSite.Controllers
         }
 
         // Display articles filtered by category
+
+        [HttpGet("in/{category}")] //Adding route attribute for SEO-friendly URLs
         public async Task<IActionResult> DisplayArticlesByCategory(string category)
         {
             var articles = await _articleService.GetArticlesByCategoryAsync(category);
@@ -29,22 +31,25 @@ namespace AFHP_NewsSite.Controllers
         }
 
         // Show full or preview article based on subscription
-        public async Task<IActionResult> ArticleDetails(int id)
+        
+        [HttpGet("article/{slug}/{id:int}")] // Added SEO-friendly URL
+        public async Task<IActionResult> ArticleDetails(string slug, int id)
         {
-            var article = await _articleService.GetAndTrackArticleAsync(id);
+            if (string.IsNullOrWhiteSpace(slug) || id <= 0)
+                return BadRequest("Missing or invalid article slug or ID.");
+
+            var article = await _articleService.GetAndTrackArticleBySlugAndIdAsync(slug, id);
             if (article == null)
                 return NotFound();
 
             if (!User.Identity.IsAuthenticated)
-            {
                 return View("PreviewArticle", article);
-            }
 
-            if (User.HasClaim("Subscription", "Active") ||
-                User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer"))
-            {
+            bool hasSubscription = User.HasClaim("Subscription", "Active");
+            bool hasPrivilegedRole = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
+
+            if (hasSubscription || hasPrivilegedRole)
                 return View("FullArticle", article);
-            }
 
             return View("PreviewArticle", article);
         }

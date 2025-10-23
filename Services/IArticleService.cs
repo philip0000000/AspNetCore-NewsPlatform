@@ -16,6 +16,7 @@ namespace AFHP_NewsSite.Services
 
         // Get all articles for one writer (used by WriterController)
         Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId);
+        Task<Article?> GetAndTrackArticleBySlugAndIdAsync(string slug, int id);
     }
 }
 

@@ -6,10 +6,14 @@
     <div class="card-body">
         <h5 class="card-title">@Model.Headline</h5>
         <p class="card-text">@Model.ContentSummary</p>
-        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
+        <a asp-controller="Article"
+           asp-action="ArticleDetails"
+           asp-route-slug="@Model.Slug"
+           asp-route-id="@Model.Id"
+           class="btn btn-primary">Read more</a>
+
         @if (Model.IsEditorChoice)
         {
-
             <span class="badge rounded-pill bg-warning">Editor’s Choice</span>
         }
     </div>
