@@ -54,25 +54,6 @@ namespace AFHP_NewsSite.Controllers
             return View("PreviewArticle", article);
         }
 
-        // CREATE: Show form
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // CREATE: Handle form submission
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Article article)
-        {
-            if (ModelState.IsValid)
-            {
-                await _articleService.CreateArticleAsync(article);
-                return RedirectToAction(nameof(Index));
-            }
-            return View(article);
-        }
-
         // EDIT: Show form
         public async Task<IActionResult> Edit(int id)
         {

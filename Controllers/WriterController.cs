@@ -3,6 +3,8 @@ using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Stripe;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -11,12 +13,14 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IArticleService _articles;
         private readonly UserManager<ApplicationUser> _users;
+        private readonly ICategoryService _categories;
         private string CurrentUserId => _users.GetUserId(User); // Get logged-in user ID
 
-        public WriterController(IArticleService articles, UserManager<ApplicationUser> users)
+        public WriterController(IArticleService articles, UserManager<ApplicationUser> users, ICategoryService categories)
         {
             _articles = articles;
             _users = users;
+            _categories = categories;
         }
 
         // Show user articles in a table
@@ -55,13 +59,48 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // STUBS
         [HttpGet]
         public IActionResult Create()
         {
-            // TODO
-            return Content("This feature is not yet implemented.");
+            return View(new CreateArticleDto());
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreateArticleDto dto, string redirectTo = "list")
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(dto);
+            }
+
+            try
+            {
+                var article = new Article
+                {
+                    Headline = dto.Headline,
+                    ContentSummary = dto.ContentSummary,
+                    Content = dto.Content,
+                    ImageUrl = dto.ImageUrl, // optional, can be null or empty
+                    CategoryId = dto.CategoryId,
+                    AuthorId = CurrentUserId
+                };
+
+                await _articles.CreateArticleAsync(article);
+
+                TempData["successMessage"] = "Article created successfully";
+
+                return redirectTo == "new"
+                    ? RedirectToAction("Create", "Writer")
+                    : RedirectToAction("Index", "Writer");
+            }
+            catch (Exception)
+            {
+                TempData["errorMessage"] = "An error occurred while saving the article.";
+                return View(dto);
+            }
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
