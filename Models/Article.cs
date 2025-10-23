@@ -37,6 +37,9 @@ namespace AFHP_NewsSite.Models
         [DataType(DataType.MultilineText)] // lets EF Core create the column as nvarchar(max) in SQL Server, meaning no hard limit
         public string Content { get; set; } = string.Empty;
 
+        [DataType(DataType.MultilineText)]
+        public string? FeedbackNote {  get; set; } = string.Empty;
+
         public int Views { get; set; } = 0;
 
         public int Likes { get; set; } = 0;
