@@ -138,6 +138,9 @@ namespace AFHP_NewsSite.Migrations
                     b.Property<DateTime>("CreatedTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FeedbackNote")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Headline")
                         .IsRequired()
                         .HasMaxLength(255)
