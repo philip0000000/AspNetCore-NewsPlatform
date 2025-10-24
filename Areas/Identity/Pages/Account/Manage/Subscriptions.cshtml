@@ -1,14 +1,78 @@
 ﻿@page
-@model AFHP_NewsSite.Areas.Identity.Pages.Account.Manage.SubscriptionModel
+@model SubscriptionModel
 @{
     ViewData["Title"] = "Subscriptions";
     ViewData["ActivePage"] = ManageNavPages.Subscriptions;
 }
 <h3>Manage @ViewData["Title"]</h3>
+
 <partial name="_StatusMessage" for="StatusMessage" />
 
 <div class="row">
-    <div class="col-md-6">
-        TODO - Subscriptions management here
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3">My Subscriptions</h4>
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Started</th>
+                        <th>Type</th>
+                        <th>Price/month</th>
+                        <th>Paid</th>
+                        <th>Last Payment</th>
+                        <th>Ends/Ended</th>
+                        <th>Active</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sub in Model.Subscriptions) {
+                        <tr>
+                            <td>
+                                @sub.Created.ToLocalTime().ToShortDateString()
+                            </td>
+                            <td>
+                                <span class="badge bg-info text-capitalize">@sub.SubscriptionType.TypeName</span>
+                            </td>
+                            <td>
+                                @sub.Price.ToString("C")
+                            </td>
+                            <td>
+                                @if (sub.IsPayed)
+                                {
+                                    <i class= "bi bi-check-circle-fill text-success" ></i>
+                                } else
+                                {
+                                    <i class="bi bi-dash-circle-fill text-secondary"></i>
+                                }
+                            </td>
+                            <td>
+                                ...
+                            </td>
+                            <td>
+                                @sub.Expires.ToLocalTime().ToShortDateString()
+                            </td>
+                            <td>
+                                @if (sub.IsActive)
+                                {
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-dash-circle-fill text-secondary"></i>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (sub.IsActive)
+                                {
+                                    <button class="btn btn-sm btn-danger">Cancel</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
