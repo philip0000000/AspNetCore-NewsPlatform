@@ -31,7 +31,7 @@ namespace AFHP_NewsSite.Controllers
         }
 
         // Show full or preview article based on subscription
-        
+
         [HttpGet("article/{slug}/{id:int}")] // Added SEO-friendly URL
         public async Task<IActionResult> ArticleDetails(string slug, int id)
         {
@@ -53,6 +53,7 @@ namespace AFHP_NewsSite.Controllers
 
             return View("PreviewArticle", article);
         }
+       
 
         // EDIT: Show form
         public async Task<IActionResult> Edit(int id)
