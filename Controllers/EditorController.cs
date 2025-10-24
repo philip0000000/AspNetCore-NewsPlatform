@@ -1,11 +1,11 @@
-﻿using AFHP_NewsSite.Services;
+﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AFHP_NewsSite.Controllers
 {
-
-    //[Authorize(Roles = "Editor")]  //test
+    [Authorize(Roles = $"{Roles.Editor},{Roles.Admin}")]
     public class EditorController : Controller
     {
         private IArticleService _articleService;
