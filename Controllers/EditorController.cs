@@ -15,7 +15,7 @@ namespace AFHP_NewsSite.Controllers
         }
         public async Task<IActionResult> Index()
         {
-            var articles = await _articleService.GetArticlesByStatusAsync("Review");
+            var articles = await _articleService.GetAllArticlesAsync();
             return View(articles);
         }
 

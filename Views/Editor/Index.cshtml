@@ -45,39 +45,94 @@
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td class="text-end">
                                     <div class="d-flex justify-content-end gap-1 flex-wrap">
-                                        <a asp-controller="Editor" asp-action="ReviewArticle" asp-route-id="@a.Id"
-                                           class="btn btn-primary btn-xs p-0 px-1 py-0"
-                                           style="font-size: 0.75rem;"
-                                           title="Review this article">
-                                            <i class="bi bi-eye" style="font-size: 0.8rem;"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Review")
+                                        {
+                                            <a asp-controller="Editor" asp-action="ReviewArticle" asp-route-id="@a.Id"
+                                               class="btn btn-primary btn-xs p-0 px-1 py-0"
+                                               style="font-size: 0.75rem;"
+                                               title="Review this article">
+                                                <i class="bi bi-eye" style="font-size: 0.8rem;"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-primary btn-xs p-0 px-1 py-0" style="font-size: 0.75rem;" title="Review this article (disabled)" disabled>
+                                                <i class="bi bi-eye"></i>
+                                            </button>    
+                                        }
 
-                                        <a asp-controller="Editor" asp-action="ApproveArticle" asp-route-id="@a.Id"
-                                           class="btn btn-success btn-sm px-2 py-1" title="Approve">
-                                            <i class="bi bi-check-circle"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Review")
+                                        {
+                                            <a asp-controller="Editor" asp-action="ApproveArticle" asp-route-id="@a.Id"
+                                               class="btn btn-success btn-sm px-2 py-1" title="Approve">
+                                                <i class="bi bi-check-circle"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-success btn-sm px-2 py-1" title="Approve (disabled)" disabled>
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        }
 
-                                        <a asp-controller="Editor" asp-action="RejectArticle" asp-route-id="@a.Id"
-                                           class="btn btn-danger btn-sm px-2 py-1" title="Reject">
-                                            <i class="bi bi-x-circle"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Review")
+                                        {
+                                            <a asp-controller="Editor" asp-action="RejectArticle" asp-route-id="@a.Id"
+                                               class="btn btn-danger btn-sm px-2 py-1" title="Reject">
+                                                <i class="bi bi-x-circle"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-danger btn-sm px-2 py-1" title="Reject (disabled)" disabled>
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        }
 
-                                        <a asp-controller="Editor" asp-action="PublishArticle" asp-route-id="@a.Id"
-                                           class="btn btn-info btn-sm px-2 py-1" title="Publish">
-                                            <i class="bi bi-upload"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Approved")
+                                        {
+                                            <a asp-controller="Editor" asp-action="PublishArticle" asp-route-id="@a.Id"
+                                               class="btn btn-info btn-sm px-2 py-1" title="Publish">
+                                                <i class="bi bi-upload"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-info btn-sm px-2 py-1" title="Publish (disabled)" disabled>
+                                                <i class="bi bi-upload"></i>
+                                            </button>
+                                        }
 
-                                        <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
-                                           class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
-                                            <i class="bi bi-star-fill"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Published" || a.ArticleStatus?.StatusName == "Approved")
+                                        {
+                                            <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
+                                            class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
+                                                <i class="bi bi-star-fill"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-info btn-sm px-2 py-1" title="Editor's choice (disabled)" disabled>
+                                                <i class="bi bi-star-fill"></i>
+                                            </button>
+                                        }
 
-                                        <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
-                                           class="btn btn-danger btn-sm px-2 py-1"
-                                           title="Delete this article"
-                                           onclick="return confirm('Are you sure you want to delete this article?');">
-                                            <i class="bi bi-trash"></i>
-                                        </a>
+                                        @if (a.ArticleStatus?.StatusName == "Published" || a.ArticleStatus?.StatusName == "Approved")
+                                        {
+                                            <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
+                                            class="btn btn-danger btn-sm px-2 py-1"
+                                            title="Delete this article"
+                                            onclick="return confirm('Are you sure you want to delete this article?');">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-danger btn-sm px-2 py-1" title="Delete article (disabled)" disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+
                                     </div>
                                 </td>
                             </tr>
