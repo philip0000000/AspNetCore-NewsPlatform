@@ -1,0 +1,60 @@
+﻿@model CreateArticleDto
+
+@{
+    ViewData["Title"] = "Add Article";
+}
+
+<div class="container mt-4" style="max-width: 800px;">
+    <h2 class="mb-4">Create New Article</h2>
+
+    <a asp-action="Index" asp-controller="Writer" class="btn btn-secondary mb-3">← Back to Writer Dashboard</a>
+
+    <form asp-action="Create" asp-controller="Writer" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Headline" class="form-label">Headline*</label>
+            <input asp-for="Headline" class="form-control" />
+            <span asp-validation-for="Headline" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ContentSummary" class="form-label">Content Summary*</label>
+            <input asp-for="ContentSummary" class="form-control" />
+            <span asp-validation-for="ContentSummary" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label">Content*</label>
+            <textarea id="tiny" asp-for="Content" class="form-control" rows="6"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+        <div class="my-2"> 
+            <label>Image URL*</label> <input type="text" class="form-control" asp-for="ImageUrl" />
+
+            <span asp-validation-for="ImageUrl" class="text-danger"></span> 
+        </div> 
+        <div class="my-2"> 
+            <label>Upload Image (optional)</label> 
+            <input type="file" class="form-control" asp-for="ImageFile" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Category ID*</label>
+            <input asp-for="CategoryId" class="form-control" type="number" min="1" />
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary">Submit Article</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

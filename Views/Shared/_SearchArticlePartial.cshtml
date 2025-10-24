@@ -5,12 +5,12 @@
     <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
     <div class="card-body">
         <h5 class="card-title">
-            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="search-card-title-link">
+            <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@Model.Slug" asp-route-id="@Model.Id" class="search-card-title-link">@* Added asp-route-slug="@Model.Slug" *@
                 @Html.Raw(@Model.Headline)
             </a>
         </h5>
         <p class="card-text">@Html.Raw(@Model.ContentSummary)</p>
-        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>
+        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@Model.Slug" asp-route-id="@Model.Id" class="btn btn-primary">Read more</a>@* Added asp-route-slug="@Model.Slug" *@
     </div>
 
     <div class="card-footer text-muted">
@@ -21,3 +21,4 @@
         }
     </div>
 </div>
+

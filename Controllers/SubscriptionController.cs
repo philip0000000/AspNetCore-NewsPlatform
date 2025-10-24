@@ -57,12 +57,12 @@ public class SubscriptionController : Controller
         return View();
     }
 
-    public async Task<IActionResult> Free()
+    public async Task<IActionResult> Basic()
     {
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
-        var viewName = await GetViewForUser("FreeLoggedIn", "Free");
+        var viewName = await GetViewForUser("BasicLoggedIn", "Basic");
         return View(viewName);
     }
 
@@ -103,10 +103,12 @@ public class SubscriptionController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([FromBody] PaymentInfo paymentInfo)
     {
-        if (!User.Identity.IsAuthenticated)
+        if (User?.Identity?.IsAuthenticated != true)
             return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
         var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return Json(new { success = false, message = "Can't find that user" });
 
         // TODO: If User is a first time subscriber: switch from Basic to BasicFirstMonth etc
         //  Must manually use "webhooks" to switch back after a month to Basic?
@@ -197,17 +199,17 @@ public class SubscriptionController : Controller
 
     public record PaymentInfo
     {
-        public string paymentMethodId { get; set; }
-        public string plan { get; set; }
-        public AddressInfo address { get; set; }
+        public required string paymentMethodId { get; set; }
+        public required string plan { get; set; }
+        public required AddressInfo address { get; set; }
     }
 
     public record AddressInfo
     {
-        public string line1 { get; set; }
-        public string city { get; set; }
-        public string postalCode { get; set; }
-        public string country { get; set; }
+        public string? line1 { get; set; }
+        public string? city { get; set; }
+        public string? postalCode { get; set; }
+        public string? country { get; set; }
     }
 }
 
