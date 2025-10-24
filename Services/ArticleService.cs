@@ -2,6 +2,7 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Policy;
 
 
 namespace AFHP_NewsSite.Services
@@ -42,32 +43,88 @@ namespace AFHP_NewsSite.Services
         {
             return await _context.Articles
                 .Include(a => a.Category)
+                .Include(a => a.ArticleStatus)
+                .OrderByDescending(a=> a.CreatedTime)
                 .ToListAsync();
-        }       
+        }
 
         public async Task<IEnumerable<Article>> GetArticlesByCategoryAsync(string categoryName)
         {
             return await _context.Articles
                 .Include(a => a.Category)
+                .Include(a => a.ArticleStatus)
                 .Where(a => a.Category.Name == categoryName)
+                .OrderByDescending(a=> a.CreatedTime)
                 .ToListAsync();
         }
 
-        
+        public async Task<IEnumerable<Article>> GetArticlesByStatusAsync(string status)
+        {
+            return await _context.Articles
+                .Include(a => a.ArticleStatus)
+                .Include(a=>a.Category)
+                .Where(a => a.ArticleStatus.StatusName== status)
+                .OrderByDescending(a => a.CreatedTime)
+                .ToListAsync();
+        }
+
+
         public async Task CreateArticleAsync(Article article)
         {
             _context.Articles.Add(article);
             await _context.SaveChangesAsync();
         }
+        public async Task UpdateArticleStatusAsync(Article article, int status)
+        {
+            article.ArticleStatusId = status;
+            _context.Articles.Update(article);
+            await _context.SaveChangesAsync();
+        }
 
-        
+        public async Task ApproveArticleAsync(int id)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article != null)
+                await UpdateArticleStatusAsync(article, 3);
+        }
+
+        public async Task RejectArticleAsync(int id, string? note = null)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article == null) throw new Exception("Article not found");
+
+            article.FeedbackNote = note;
+            await UpdateArticleStatusAsync(article, 6);
+        }
+
         public async Task UpdateArticleAsync(Article article)
         {
             _context.Articles.Update(article);
             await _context.SaveChangesAsync();
         }
 
-      
+        public async Task AddFeedbackAsync(int id, string note)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article == null) return;
+            
+            article.FeedbackNote = note;
+            await _context.SaveChangesAsync();
+        }
+        public async Task PublishArticleAsync(int id)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article != null)
+                await UpdateArticleStatusAsync(article, 4);
+        }
+
+        public async Task ArchiveArticleAsync(int id)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article != null)  //(article.ArticleStatus.StatusName == "published" || article.ArticleStatus.StatusName == "Approved"))
+                await UpdateArticleStatusAsync(article, 5);
+        }
+
         public async Task DeleteArticleAsync(int id)
         {
             var article = await _context.Articles.FindAsync(id);
@@ -78,6 +135,18 @@ namespace AFHP_NewsSite.Services
             }
         }
 
+        public async Task ToggleEditorsChoiceAsync(int id)
+        {
+            var article = await GetArticleByIdAsync(id);
+            if (article == null) return;
+
+            if (article.IsEditorChoice == true)
+                article.IsEditorChoice =false;
+            else
+                article.IsEditorChoice = true;
+            await _context.SaveChangesAsync();
+        }
+  
 
         public IQueryable<Article> GetAllArticles()
         {

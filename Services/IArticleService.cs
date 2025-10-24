@@ -8,9 +8,17 @@ namespace AFHP_NewsSite.Services
         Task<Article?> GetAndTrackArticleAsync(int id);
         Task<IEnumerable<Article>> GetAllArticlesAsync();
         Task<IEnumerable<Article>> GetArticlesByCategoryAsync(string categoryName);
+        Task<IEnumerable<Article>> GetArticlesByStatusAsync(string status);
+        Task PublishArticleAsync(int id);
+        Task UpdateArticleStatusAsync(Article article, int status);
+        Task ApproveArticleAsync(int id);
+        Task RejectArticleAsync(int id, string? note = null);
+        Task AddFeedbackAsync(int id, string note);
+        Task ArchiveArticleAsync(int id);
+        Task DeleteArticleAsync(int id);
+        Task ToggleEditorsChoiceAsync(int id);
         Task CreateArticleAsync(Article article);
         Task UpdateArticleAsync(Article article);
-        Task DeleteArticleAsync(int id);
 
         IQueryable<Article> GetAllArticles();
 
