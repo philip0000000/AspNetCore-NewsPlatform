@@ -79,18 +79,18 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account
             // ApplicationUser
 
             [Required]
-            [Display(Name = "First name")]
+            [Display(Name = "First Name")]
             [StringLength(100)]
             public string FirstName { get; set; } = string.Empty;
 
             [Required]
-            [Display(Name = "Last name")]
+            [Display(Name = "Last Name")]
             [StringLength(100)]
             public string LastName { get; set; } = string.Empty;
             [DataType(DataType.Date)]
 
             [AgeCheck(16)] // 16+
-            [Display(Name = "Date of birth")]
+            [Display(Name = "Date of Birth")]
             public DateOnly? DOB { get; set; }
 
             [Display(Name = "Dev: Do not send confirmation email")]
