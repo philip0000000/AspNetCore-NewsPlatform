@@ -44,12 +44,12 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             // ApplicationUser
 
             [Required]
-            [Display(Name = "First name")]
+            [Display(Name = "First Name")]
             [StringLength(100)]
             public string FirstName { get; set; } = string.Empty;
 
             [Required]
-            [Display(Name = "Last name")]
+            [Display(Name = "Last Name")]
             [StringLength(100)]
             public string LastName { get; set; } = string.Empty;
             [DataType(DataType.Date)]
@@ -59,7 +59,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             public string PhoneNumber { get; set; }
 
             [AgeCheck(16)] // 16+
-            [Display(Name = "Date of birth")]
+            [Display(Name = "Date of Birth")]
             public DateOnly? DOB { get; set; }
         }
 
