@@ -73,7 +73,6 @@ namespace AFHP_NewsSite
                 // Apply migrations and seed data
                 await db.Database.MigrateAsync();
                 await SeedData.InitializeAsync(services);
-                Console.WriteLine(">>> Seeding complete!");
             }
 
             // Configure the HTTP request pipeline.
