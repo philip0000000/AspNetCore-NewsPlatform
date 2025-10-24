@@ -38,12 +38,14 @@
     {
         <div class="article-card">
             <img src="@newsItem.ImageUrl" alt="">
+
             <div class="article-content">
-                <a asp-action="ArticleDetails" asp-controller="Article" asp-route-id="@newsItem.Id" style="text-decoration: none;">@newsItem.Headline</a>
+                <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@newsItem.Slug" asp-route-id="@newsItem.Id" style="text-decoration: none;">@newsItem.Headline</a>
                 <p class="article-meta">
                     @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
                 </p>
             </div>
+
         </div>
     }
 }
