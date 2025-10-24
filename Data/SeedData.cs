@@ -21,7 +21,7 @@ namespace AFHP_NewsSite.Data
             // --- Roles (minimal for authoring) ---
             // Create the default user roles for the site if they do not exist yet
             // These roles control what users can do (Reader, Writer, Editor, Admin)
-            var roles = new[] { "Reader", "Writer", "Editor", "Admin" };
+            var roles = new[] { Roles.Reader, Roles.Writer, Roles.Editor, Roles.Admin };
             // Go through each role name and check if it exists in the database.
             foreach (var role in roles)
             {
@@ -60,15 +60,48 @@ namespace AFHP_NewsSite.Data
                 await userManager.CreateAsync(u);
 
                 // Give the user the Writer role.
-                await userManager.AddToRoleAsync(u, "Writer");
+                await userManager.AddToRoleAsync(u, Roles.Writer);
 
                 return u;
             }
 
-            // Create 3 writers (instead of 1)
+            // Create 3 writers
             var w1 = await EnsureWriterAsync("writer@example.com", "Seed", "Writer");
             var w2 = await EnsureWriterAsync("writer2@example.com", "Alex", "Writer");
             var w3 = await EnsureWriterAsync("writer3@example.com", "Maya", "Writer");
+
+            // --- Ensure staff users (Editor/Admin) ---
+            async Task<ApplicationUser> EnsureStaffAsync(string email, string first, string last, string role)
+            {
+                var u = await userManager.Users.FirstOrDefaultAsync(x => x.Email == email);
+                if (u == null)
+                {
+                    u = new ApplicationUser
+                    {
+                        UserName = email,
+                        Email = email,
+                        EmailConfirmed = true,
+                        FirstName = first,
+                        LastName = last,
+                        IsActive = true
+                    };
+
+                    // dev-only password
+                    var hasher = new PasswordHasher<ApplicationUser>();
+                    u.PasswordHash = hasher.HashPassword(u, "123");
+                    await userManager.CreateAsync(u);
+                }
+
+                // make sure role assignment exists (idempotent)
+                if (!await userManager.IsInRoleAsync(u, role))
+                    await userManager.AddToRoleAsync(u, role);
+
+                return u;
+            }
+
+            // seed one Editor and one Admin
+            var editor = await EnsureStaffAsync("editor@example.com", "Eda", "Editor", Roles.Editor);
+            var admin = await EnsureStaffAsync("admin@example.com", "Adam", "Admin", Roles.Admin);
 
             // --- Subscription Types ---
             if (!await context.SubscriptionTypes.AnyAsync())
@@ -104,7 +137,7 @@ namespace AFHP_NewsSite.Data
                 var hasher = new PasswordHasher<ApplicationUser>();
                 u.PasswordHash = hasher.HashPassword(u, "123"); // dev only
                 await userManager.CreateAsync(u);
-                await userManager.AddToRoleAsync(u, "Reader");
+                await userManager.AddToRoleAsync(u, Roles.Reader);
                 return u;
             }
 
@@ -207,10 +240,19 @@ namespace AFHP_NewsSite.Data
                 // If no article statuses exist yet, add default statuses for the news site
                 await context.ArticleStatuses.AddRangeAsync(
                     new ArticleStatus { StatusName = "Draft" },
+                    new ArticleStatus { StatusName = "Review" },
                     new ArticleStatus { StatusName = "Published" },
                     new ArticleStatus { StatusName = "Archived" }
                 );
                 await context.SaveChangesAsync(); // Save to database
+            }
+
+            // Makes sure the “Review” status exists even if the database already had other statuses.
+            // (Can prevents crashes when Editor dashboard loads.)
+            if (!await context.ArticleStatuses.AnyAsync(s => s.StatusName == "Review"))
+            {
+                context.ArticleStatuses.Add(new ArticleStatus { StatusName = "Review" });
+                await context.SaveChangesAsync();
             }
 
             // --- Articles ---
@@ -230,6 +272,11 @@ namespace AFHP_NewsSite.Data
                 var draftId = await context.ArticleStatuses
                     .AsNoTracking()
                     .Where(s => s.StatusName == "Draft")
+                    .Select(s => s.Id)
+                    .SingleAsync();
+
+                var reviewId = await context.ArticleStatuses
+                    .Where(s => s.StatusName == "Review")
                     .Select(s => s.Id)
                     .SingleAsync();
 
@@ -272,9 +319,9 @@ namespace AFHP_NewsSite.Data
                     new Article
                     {
                         AuthorId = NextAuthor(),
-                        CreatedTime = utcNow.AddDays(-1),
-                        LastEditedTime = utcNow,
-                        PublishedTime = utcNow.AddHours(-10),
+                        CreatedTime = utcNow.AddDays(-3),
+                        LastEditedTime = utcNow.AddDays(-1),
+                        //PublishedTime = null,                   // draft so not published
                         Slug = "markets-react-to-inflation-figures",
                         Headline = "Markets React to Latest Inflation Figures",
                         ContentSummary = "Regional markets dipped after higher-than-expected core inflation in Q3.",
@@ -507,6 +554,57 @@ namespace AFHP_NewsSite.Data
                         ImageUrl = "https://fastly.picsum.photos/id/816/1200/600.jpg?hmac=VK3PTo5SlSWGEaOGnJQjICZCfqy2ybC_KYFQa011QFU",
                         CategoryId = categoryIds["Local"],
                         ArticleStatusId = publishedId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = NextAuthor(),
+                        CreatedTime = utcNow.AddHours(-12),
+                        LastEditedTime = utcNow.AddHours(-11),
+                        //PublishedTime = null,                   // review so not published
+                        Slug = "community-event-awaits-review",
+                        Headline = "Community Event Story Awaiting Review",
+                        ContentSummary = "This article is waiting for an editor to review and approve it.",
+                        Content = "Full article body text for testing review workflow.",
+                        Views = 0,
+                        Likes = 0,
+                        ImageUrl = "https://fastly.picsum.photos/id/458/1200/600.jpg?hmac=jywv0Ogcqy2BCKTNNfcY5skVI-Mn7ucieMlg3NQPbt8",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = reviewId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = NextAuthor(),
+                        CreatedTime = utcNow.AddHours(-10),
+                        LastEditedTime = utcNow.AddHours(-9),
+                        //PublishedTime = null,                   // review so not published
+                        Slug = "local-library-renovation-awaits-review",
+                        Headline = "Library Renovation Story Awaiting Review",
+                        ContentSummary = "A short article waiting for editor approval.",
+                        Content = "Short placeholder text for review workflow testing.",
+                        Views = 0,
+                        Likes = 0,
+                        ImageUrl = "https://fastly.picsum.photos/id/839/1200/600.jpg?hmac=4uHS7kgm6Tcl7FaTtSmz82H70iLZQHY0i1hU27t_KuQ",
+                        CategoryId = categoryIds["Local"],
+                        ArticleStatusId = reviewId,
+                        IsEditorChoice = false
+                    },
+                    new Article
+                    {
+                        AuthorId = NextAuthor(),
+                        CreatedTime = utcNow.AddHours(-6),
+                        LastEditedTime = utcNow.AddHours(-5),
+                        //PublishedTime = null,                   // review so not published
+                        Slug = "sports-coach-interview-awaits-review",
+                        Headline = "Interview With Local Sports Coach Awaiting Review",
+                        ContentSummary = "An interview draft submitted for editor review.",
+                        Content = "Short text for editor test use. No full formatting needed.",
+                        Views = 0,
+                        Likes = 0,
+                        ImageUrl = "https://fastly.picsum.photos/id/804/1200/600.jpg?hmac=PaD2WoJM25SQueO6HFeYpep0s_GqV0W_QoZzoutbB7g",
+                        CategoryId = categoryIds["Sport"],
+                        ArticleStatusId = reviewId,
                         IsEditorChoice = false
                     },
                 };
