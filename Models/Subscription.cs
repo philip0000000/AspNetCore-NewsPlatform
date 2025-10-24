@@ -27,7 +27,7 @@ namespace AFHP_NewsSite.Models
         public virtual SubscriptionType SubscriptionType { get; set; }
 
         [Required]
-        public bool IsPayed { get; set; }
+        public bool IsPaid { get; set; }
 
         [Required]
         public bool IsActive { get; set; }
