@@ -160,7 +160,7 @@ namespace AFHP_NewsSite.Data
                     Price = premium.Price,
                     Created = now.AddDays(-5),
                     Expires = now.AddDays(25),
-                    IsPayed = true,
+                    IsPaid = true,
                     IsActive = true
                 });
 
@@ -172,7 +172,7 @@ namespace AFHP_NewsSite.Data
                     Price = premiumPlus.Price,
                     Created = now.AddMonths(-2),
                     Expires = now.AddDays(-10), // expired
-                    IsPayed = true,
+                    IsPaid = true,
                     IsActive = false
                 });
 
@@ -186,7 +186,7 @@ namespace AFHP_NewsSite.Data
                     Price = basic.Price,
                     Created = now,
                     Expires = now.AddDays(30),
-                    IsPayed = true,
+                    IsPaid = true,
                     IsActive = true
                 });
 
@@ -198,7 +198,7 @@ namespace AFHP_NewsSite.Data
                     Price = basic.Price,
                     Created = now.AddMonths(-6),
                     Expires = now.AddMonths(-5),       // expired
-                    IsPayed = true,
+                    IsPaid = true,
                     IsActive = false
                 });
 
@@ -210,7 +210,7 @@ namespace AFHP_NewsSite.Data
                     Price = basic.Price,
                     Created = now.AddDays(-1),
                     Expires = now.AddDays(29),
-                    IsPayed = true,
+                    IsPaid = true,
                     IsActive = true
                 });
 

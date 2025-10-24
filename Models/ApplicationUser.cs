@@ -32,7 +32,7 @@ namespace AFHP_NewsSite.Models
         [NotMapped]
         public bool HasSubscription =>
             Subscriptions?.Any(s =>
-                s.IsPayed &&                            // payment done
+                s.IsPaid &&                            // payment done
                 s.IsActive &&                           // still active
                 s.Expires > DateTime.UtcNow) == true;   // end date in the future
 
