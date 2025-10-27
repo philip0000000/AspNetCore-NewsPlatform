@@ -2,3 +2,18 @@
 <h2>🎉 Subscription Confirmed</h2>
 <p>Confirmation email sent to your inbox.</p>
 <a href="/Identity/Account/Manage/Subscriptions" class="btn btn-primary mt-3">Go to My Subscriptions</a>
+ 
+
+@* @if (ViewBag.IsSuccess as bool? ?? false)
+{
+    <h2>🎉 Subscription Confirmed</h2>
+    <p>Confirmation email sent to your inbox.</p>
+    <a href="/Identity/Account/Manage/Subscriptions" class="btn btn-primary mt-3">Go to My Subscriptions</a>
+}
+else
+{
+    <h2 class="text-danger">⚠️ Subscription Failed</h2>
+    <p>We couldn't process your subscription. Please check your payment details and try again.</p>
+    <a href="javascript:history.back()" class="btn btn-outline-danger mt-3">Try Again</a>
+}
+ *@
