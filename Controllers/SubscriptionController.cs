@@ -89,7 +89,7 @@ public class SubscriptionController : Controller
         if (!User.Identity.IsAuthenticated)
             return defaultView;
 
-        var user = await _userManager.GetUserAsync(User);
+        var user = await _userManager.GetUserAsync(User); //Problem 
         var roles = await _userManager.GetRolesAsync(user);
         var hasSubscription = user?.HasSubscription ?? false; //HasSubscriptions == IsActive
 
