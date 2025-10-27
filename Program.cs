@@ -31,6 +31,8 @@ namespace AFHP_NewsSite
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
 
+            builder.Services.AddSingleton<PaymentProcessor>();
+
             var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
             StripeConfiguration.ApiKey = stripeSecretKey;
             builder.Services.AddSingleton<IPaymentManager, StripeManager>();

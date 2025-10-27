@@ -34,12 +34,19 @@ namespace AFHP_NewsSite.Services
             return customer.Id;
         }
 
-        public async Task<Subscription> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
+        public async Task<Subscription?> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
         {
 
             var subscription = await _subscriptionService.CreateAsync(subscriptionOptions);
 
             return subscription;
+        }
+
+        public async Task<Customer> UpdateCustomer(string customerId, CustomerUpdateOptions customerOptions)
+        {
+            var customer = await _customerService.UpdateAsync(customerId, customerOptions);
+
+            return customer;
         }
     }
 }

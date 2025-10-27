@@ -41,6 +41,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             return await _context.Subscriptions
                 .Where(s => s.UserId == id)
                 .Include(s => s.SubscriptionType)
+                .Include(s => s.Payment)
                 .OrderByDescending(s => s.Created)
                 .ToListAsync();
         }

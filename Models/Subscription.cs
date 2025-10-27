@@ -32,5 +32,7 @@ namespace AFHP_NewsSite.Models
         [Required]
         public bool IsActive { get; set; }
 
+        public int PaymentId { get; set; }
+        public virtual Payment Payment { get; set; }
     }
 }

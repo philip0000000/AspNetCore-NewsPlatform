@@ -34,7 +34,7 @@ namespace AFHP_NewsSite.Services
 
         /////////////////////////////////////////////
 
-        public string PriceId(string plan)
+        public string GetPriceId(string plan)
         {
             return plan switch
             {
@@ -63,6 +63,7 @@ namespace AFHP_NewsSite.Services
                 throw;
             }
         }
+
         public async Task<Subscription> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
         {
             try
@@ -71,6 +72,28 @@ namespace AFHP_NewsSite.Services
                 _logger.LogInformation("Created Stripe Subscription with id {SubscriptionId}", subscription.Id);
 
                 return subscription;
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError("StripeException: {Message}", ex.StripeError?.Message ?? ex.Message);
+                throw;
+            }
+        }
+
+        public async Task<string?> UpdateCustomer(string customerId, CustomerUpdateOptions customerOptions)
+        {
+            try
+            {
+                var customer = await _stripeService.UpdateCustomer(customerId, customerOptions);
+                _logger.LogInformation("Updated Stripe Customer with id {CustomerId}", customerId);
+
+                return customer.Id;
+            }
+            catch (StripeException ex) when (ex.HttpStatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                // Customer not found
+                _logger.LogError("StripeException: {Message}", ex.StripeError?.Message ?? ex.Message);
+                return null;
             }
             catch (StripeException ex)
             {
