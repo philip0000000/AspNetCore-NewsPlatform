@@ -33,6 +33,7 @@ namespace AFHP_NewsSite
 
             var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
             StripeConfiguration.ApiKey = stripeSecretKey;
+            builder.Services.AddSingleton<IPaymentManager, StripeManager>();
 
             builder.Services.AddRazorPages();
 
