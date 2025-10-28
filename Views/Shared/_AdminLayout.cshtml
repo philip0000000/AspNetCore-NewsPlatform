@@ -4,35 +4,64 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard</title>
-
-    <!-- Bootstrap CSS -->
+  
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
           rel="stylesheet"
           integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
           crossorigin="anonymous" />
 
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet" />
-
-    <!-- Custom Admin Styles -->
+ 
     <link href="@Url.Content("~/css/adminlayout.css")" rel="stylesheet" />
 </head>
 <body>
     <div class="main-container d-flex">
-        <!-- Sidebar Navigation -->
-        <aside class="sidenav">
-            <a class="navigation-link" href="/Home/Index"><i class="bi bi-house-door"></i> Home</a>
-            <a class="navigation-link" href="/AdminOperations/AllOrders"><i class="bi bi-receipt"></i> Orders</a>
-            <a class="navigation-link" href="/Stock/Index"><i class="bi bi-archive"></i> Stock</a>
-            <a class="navigation-link" href="/Genre/Index"><i class="bi bi-collection"></i> Genre</a>
-            <a class="navigation-link" href="/Book/Index"><i class="bi bi-book"></i> Books</a>
-            <a class="navigation-link" href="/Reports/TopFiveSellingBooks"><i class="bi bi-bar-chart"></i> Top Selling Items</a>
-        </aside>
+       
+        <aside class="sidenav" style="height: 100vh;">
+            <a class="navigation-link" href="/Home/Index">
+                <i class="bi bi-house"></i> Home
+            </a>
 
-        <!-- Main Content Panel -->
+            <div class="sidebar-section">
+                <h6 class="sidebar-heading">User Management</h6>
+                <a class="navigation-link" href="/AdminOperations/Users">
+                    <i class="bi bi-people"></i> Users & Roles
+                </a>
+                <a class="navigation-link" href="/AdminOperations/AddEmployee">
+                    <i class="bi bi-person-plus"></i> Add Employee
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <h6 class="sidebar-heading">Analytics</h6>
+                <a class="navigation-link" href="/AdminOperations/SubscriptionStats">
+                    <i class="bi bi-graph-up"></i> Subscription Stats
+                </a>
+                <a class="navigation-link" href="/AdminOperations/SiteAnalytics">
+                    <i class="bi bi-pie-chart"></i> Site Analytics
+                </a>
+                <a class="navigation-link" href="/Article/Index">
+                    <i class="bi bi-file-earmark-text"></i> Articles
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <h6 class="sidebar-heading">Azure Tasks</h6>
+                <a class="navigation-link" href="/AdminOperations/TriggerNewsletter">
+                    <i class="bi bi-envelope-paper"></i> Send Newsletter
+                </a>
+                <a class="navigation-link" href="/AdminOperations/TriggerArchive">
+                    <i class="bi bi-archive"></i> Archive Articles
+                </a>
+                <a class="navigation-link" href="/AdminOperations/TriggerResize">
+                    <i class="bi bi-image"></i> Resize Images
+                </a>
+            </div>
+        </aside>
+        
         <div class="right-panel flex-grow-1">
-            <!-- Top Navigation Bar -->
+          
             <nav class="nav-bar d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
                 <div class="nav-heading fw-bold">Welcome @User.Identity?.Name</div>
                 <div class="nav-actions d-flex gap-3">
@@ -59,8 +88,7 @@
             </main>
         </div>
     </div>
-
-    <!-- Bootstrap JS Bundle -->
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
             crossorigin="anonymous"></script>
