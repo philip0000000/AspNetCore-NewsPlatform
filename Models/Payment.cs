@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AFHP_NewsSite.Models
 {
@@ -20,11 +21,13 @@ namespace AFHP_NewsSite.Models
         [StringLength(255)]
         public string PriceId { get; set; } = string.Empty;
 
-        public DateTime PaidUntil { get; set; }
+        public DateTime PaidUntilUtc { get; set; }
 
-        public DateTime? NextBilling { get; set; }
+        public DateTime? NextBillingUtc { get; set; }
 
-        public bool Expired => DateTime.UtcNow > PaidUntil;
-        public bool Cancelled => NextBilling == null;
+        [NotMapped]
+        public bool Expired => DateTime.UtcNow > PaidUntilUtc;
+        [NotMapped]
+        public bool Cancelled => NextBillingUtc == null;
     }
 }

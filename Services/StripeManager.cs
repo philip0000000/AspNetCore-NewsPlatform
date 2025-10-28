@@ -1,5 +1,6 @@
 ﻿using Stripe;
 using Stripe.TestHelpers;
+using static SubscriptionController;
 
 namespace AFHP_NewsSite.Services
 {
@@ -84,8 +85,32 @@ namespace AFHP_NewsSite.Services
         {
             try
             {
+                var paymentMethodId = customerOptions.InvoiceSettings.DefaultPaymentMethod;
+
+                // Extra step needed to attach Payment Method to Customer
+                // TODO: Maybe there is a better way to update CC info
+                var attachOptions = new PaymentMethodAttachOptions
+                {
+                    Customer = customerId
+                };
+
+                await _stripeService.AttachPaymentMethod(paymentMethodId, attachOptions);
+
                 var customer = await _stripeService.UpdateCustomer(customerId, customerOptions);
                 _logger.LogInformation("Updated Stripe Customer with id {CustomerId}", customerId);
+
+                // Extra step to delete old payment methods
+                // Maybe not really necessary
+                var existingMethods = await _stripeService.GetPaymentMethods(new PaymentMethodListOptions
+                {
+                    Customer = customerId,
+                    Type = "card"
+                });
+                foreach (var method in existingMethods)
+                {
+                    if (method.Id != paymentMethodId)
+                        await _stripeService.DetachPaymentMethod(method.Id);
+                }
 
                 return customer.Id;
             }

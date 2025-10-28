@@ -1,14 +1,12 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
-using System.Text.RegularExpressions;
 
 public class SubscriptionController : Controller
 {
@@ -124,8 +122,12 @@ public class SubscriptionController : Controller
         if (user == null)
             return Json(new { success = false, message = "Could not find that user" });
 
+        // NOTE: Should check here if User really can Subscribe
+
+
         // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
-        //  Must manually use "webhooks" to switch back after a month to Basic? (Sprint 3))
+        //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
+        //    Or use daily timer triggered function
 
         StripeManager paymentManager = (StripeManager) _paymentProcessor.GetPaymentManager("Stripe");
 
@@ -212,14 +214,14 @@ public class SubscriptionController : Controller
                 CustomerId = stripeCustomerId,
                 SubscriptionId = stripeSubscription.Id,
                 PriceId = stripePriceId,
-                PaidUntil = currentPeriodEnd,
-                NextBilling = currentPeriodEnd // Stripe bill right after current period ends
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd // Stripe bill right after current period ends
             };
 
             var isPaid = stripeSubscription.LatestInvoice?.Status == "paid";
 
             //TODO: If isPaid is false here
-            //   Schedule some function call to update flags later?
+            //   Schedule Azure Function to update flags later?
             //   Easier: Display a Refresh button to the user?
 
             var typeName = paymentInfo.plan.Replace(" FirstMonth", ""); // TODO: Handle this better
@@ -228,7 +230,7 @@ public class SubscriptionController : Controller
                 User = user,
                 SubscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName),
                 Price = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 0,
-                Expires = payment.PaidUntil.AddDays(GRACE_PERIOD), // Add Grace Period
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
                 IsPaid = isPaid,
                 IsActive = isPaid,
                 Payment = payment
