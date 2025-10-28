@@ -1,0 +1,65 @@
+﻿@using AFHP_NewsSite.Models.DTOs
+@model List<UserSummaryDto>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">User Management</h2>
+
+   
+
+    <table class="table table-hover table-bordered table-striped">
+        <thead class="table-primary text-center">
+            <tr>
+                <th>#</th>
+                <th>Email</th>
+                <th>Full Name</th>
+                <th>Roles</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var user = Model[i];
+                <tr>
+                    <td class="text-center">@((i + 1))</td>
+                    <td>@user.Email</td>
+                    <td>@user.FullName</td>
+                    <td>
+                        @foreach (var role in user.Roles)
+                        {
+                            <span class="badge bg-info text-light me-1">@role</span>
+                        }
+                    </td>
+                    <td>
+                        <span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">
+                            @(user.IsActive ? "Active" : "Not Active")
+                        </span>
+                    </td>
+
+                    <td class="text-center">
+                        <a asp-action="EditUserRole" asp-route-userId="@user.Id" class="btn btn-sm btn-outline-primary me-1">
+                            <i class="bi bi-pencil-square"></i> Edit Role
+                        </a>
+                        <form asp-action="ToggleUserStatus" asp-route-userId="@user.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-warning me-1">
+                                <i class="bi bi-person-x"></i> Change Status
+                            </button>
+                        </form>
+                        
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="text-center mt-4">
+        <a asp-controller="AdminOperations" asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+        </a>
+    </div>
+
+</div>

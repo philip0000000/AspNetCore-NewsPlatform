@@ -1,0 +1,42 @@
+﻿@model EditUserRoleVM
+
+@{
+    ViewData["Title"] = "Edit User Role";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">Edit Role for @Model.FullName</h2>
+
+    <form asp-action="EditUserRole" method="post" class="w-50 mx-auto">
+        <input type="hidden" asp-for="UserId" />
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CurrentRole" class="form-label">Current Role</label>
+            <input asp-for="CurrentRole" class="form-control" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="NewRole" class="form-label">Select New Role</label>
+            <select asp-for="NewRole" class="form-select">
+                @foreach (var role in Model.AvailableRoles)
+                {
+                    <option value="@role">@role</option>
+                }
+            </select>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Update Role
+            </button>
+            <a asp-action="Users" class="btn btn-secondary ms-2">
+                <i class="bi bi-arrow-left"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>

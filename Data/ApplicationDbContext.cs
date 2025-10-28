@@ -1,6 +1,7 @@
 ﻿using AFHP_NewsSite.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using AFHP_NewsSite.Models.DTOs;
 
 namespace AFHP_NewsSite.Data
 {
@@ -49,5 +50,6 @@ namespace AFHP_NewsSite.Data
                 new ArticleStatus { Id = 6, StatusName = "Rejected" }
             );
         }
+        public DbSet<AFHP_NewsSite.Models.DTOs.UserSummaryDto> UserSummaryDto { get; set; } = default!;
     }
 }

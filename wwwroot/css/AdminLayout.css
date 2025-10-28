@@ -88,3 +88,14 @@
 .content {
     padding: 20px;
 }
+
+.sidebar-heading {
+    text-align: center;
+    font-weight: 300; 
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    color: whitesmoke; 
+    text-transform: uppercase;
+}
+
