@@ -167,8 +167,8 @@ namespace AFHP_NewsSite.Data
                     Payment = new Payment
                     {
                         ProcessorName = "Stripe",
-                        PaidUntil = now.AddDays(22),
-                        NextBilling = now.AddDays(22)
+                        PaidUntilUtc = now.AddDays(22),
+                        NextBillingUtc = now.AddDays(22)
                     }
                 });
 
@@ -187,8 +187,8 @@ namespace AFHP_NewsSite.Data
                     Payment = new Payment
                     {
                         ProcessorName = "Card",
-                        PaidUntil = now.AddDays(-13),
-                        NextBilling = null
+                        PaidUntilUtc = now.AddDays(-13),
+                        NextBillingUtc = null
                     }
                 });
 
@@ -207,8 +207,8 @@ namespace AFHP_NewsSite.Data
                     Payment = new Payment
                     {
                         ProcessorName = "Card",
-                        PaidUntil = now.AddDays(-1),
-                        NextBilling = now.AddDays(-1)
+                        PaidUntilUtc = now.AddDays(-1),
+                        NextBillingUtc = now.AddDays(-1)
                     }
                 });
 
@@ -225,8 +225,8 @@ namespace AFHP_NewsSite.Data
                     Payment = new Payment
                     {
                         ProcessorName = "Card",
-                        PaidUntil = now.AddMonths(-5).AddDays(-3),
-                        NextBilling = null
+                        PaidUntilUtc = now.AddMonths(-5).AddDays(-3),
+                        NextBillingUtc = null
                     }
                 });
 
