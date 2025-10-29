@@ -1,4 +1,5 @@
-﻿using Stripe;
+﻿using AFHP_NewsSite.Enums;
+using Stripe;
 using Stripe.TestHelpers;
 using static SubscriptionController;
 
@@ -17,7 +18,8 @@ namespace AFHP_NewsSite.Services
         }
 
         // IPaymentManager
-        public string ProcessorName => "Stripe";
+
+        public PaymentProcessor PaymentProcessor => PaymentProcessor.Stripe;
 
         public async Task<bool> SetCancelAtPeriodEnd(string subscriptionId, bool cancel)
         {

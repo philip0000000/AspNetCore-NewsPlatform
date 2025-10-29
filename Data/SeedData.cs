@@ -1,4 +1,5 @@
-﻿using AFHP_NewsSite.Models;
+﻿using AFHP_NewsSite.Enums;
+using AFHP_NewsSite.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -166,7 +167,7 @@ namespace AFHP_NewsSite.Data
                     IsActive = true,
                     Payment = new Payment
                     {
-                        ProcessorName = "Stripe",
+                        PaymentProcessor = PaymentProcessor.Card,
                         PaidUntilUtc = now.AddDays(22),
                         NextBillingUtc = now.AddDays(22)
                     }
@@ -186,7 +187,7 @@ namespace AFHP_NewsSite.Data
                     IsActive = false,
                     Payment = new Payment
                     {
-                        ProcessorName = "Card",
+                        PaymentProcessor = PaymentProcessor.Card,
                         PaidUntilUtc = now.AddDays(-13),
                         NextBillingUtc = null
                     }
@@ -206,7 +207,7 @@ namespace AFHP_NewsSite.Data
                     IsActive = true,
                     Payment = new Payment
                     {
-                        ProcessorName = "Card",
+                        PaymentProcessor = PaymentProcessor.Card,
                         PaidUntilUtc = now.AddDays(-1),
                         NextBillingUtc = now.AddDays(-1)
                     }
@@ -224,7 +225,7 @@ namespace AFHP_NewsSite.Data
                     IsActive = false,
                     Payment = new Payment
                     {
-                        ProcessorName = "Card",
+                        PaymentProcessor = PaymentProcessor.Card,
                         PaidUntilUtc = now.AddMonths(-5).AddDays(-3),
                         NextBillingUtc = null
                     }

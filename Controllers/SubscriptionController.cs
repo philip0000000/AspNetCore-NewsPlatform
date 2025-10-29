@@ -1,4 +1,5 @@
 ﻿using AFHP_NewsSite.Data;
+using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Antiforgery;
@@ -17,7 +18,7 @@ public class SubscriptionController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
-    private readonly PaymentProcessor _paymentProcessor;
+    private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
         ApplicationDbContext context,
@@ -25,14 +26,14 @@ public class SubscriptionController : Controller
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
         IAntiforgery antiforgery,
-        PaymentProcessor paymentProcessor)
+        PaymentProcessorHandler paymentProcessorHandler)
     {
         _context = context;
         _userManager = userManager;
         _logger = logger;
         _emailSender = emailSender;
         _antiforgery = antiforgery;
-        _paymentProcessor = paymentProcessor;
+        _paymentProcessorHandler = paymentProcessorHandler;
     }
 
     public IActionResult Index()
@@ -127,13 +128,15 @@ public class SubscriptionController : Controller
 
         // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
         //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
-        //    Or use daily timer triggered function
+        //    Or use daily cron function
 
-        StripeManager paymentManager = (StripeManager) _paymentProcessor.GetPaymentManager("Stripe");
+        var paymentProcessor = PaymentProcessor.Stripe;
+        StripeManager paymentManager = (StripeManager) _paymentProcessorHandler.GetPaymentManager(paymentProcessor);
 
         try
         {
             // TODO: Should sanitize the User input
+            //   Or at least add string length to these in the form?
             var address = new AddressOptions
             {
                 Line1 = paymentInfo.address.line1,
@@ -203,14 +206,15 @@ public class SubscriptionController : Controller
             var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
 
 
-            // NOTE: There is a chance that creating Stripe customer/subscription succeeds but storing it below in the database fails
+            // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
+            // but storing it below in the database fails
 
             // Create Payment and Models.Subscription
 
             var currentPeriodEnd = stripeSubscription.Items.Data[0].CurrentPeriodEnd;
             var payment = new Payment
             {
-                ProcessorName = "Stripe",
+                PaymentProcessor = paymentProcessor,
                 CustomerId = stripeCustomerId,
                 SubscriptionId = stripeSubscription.Id,
                 PriceId = stripePriceId,
@@ -250,6 +254,7 @@ public class SubscriptionController : Controller
         }
         catch (StripeException ex)
         {
+            // Should already have been logged in StripeManager
             var message = ex.StripeError?.Message ?? ex.Message;
 
             return Json(new
@@ -260,7 +265,7 @@ public class SubscriptionController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError("Payment exception: {Message}", ex.Message);
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
 
             return Json(new
             {
@@ -276,7 +281,6 @@ public class SubscriptionController : Controller
         public required string plan { get; set; }
         public required AddressInfo address { get; set; }
     }
-
     public record AddressInfo
     {
         public string? line1 { get; set; }

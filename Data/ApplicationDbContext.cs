@@ -2,6 +2,7 @@
 using AFHP_NewsSite.Models.DTOs;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Stripe.Climate;
 using System.Reflection.Emit;
 
 namespace AFHP_NewsSite.Data
@@ -56,6 +57,10 @@ namespace AFHP_NewsSite.Data
                 new ArticleStatus { Id = 5, StatusName = "Archived" },
                 new ArticleStatus { Id = 6, StatusName = "Rejected" }
             );
+
+            b.Entity<Payment>()
+                .Property(p => p.PaymentProcessor)
+                .HasConversion<string>();
         }
         public DbSet<AFHP_NewsSite.Models.DTOs.UserSummaryDto> UserSummaryDto { get; set; } = default!;
     }
