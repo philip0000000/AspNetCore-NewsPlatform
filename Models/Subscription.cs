@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using AFHP_NewsSite.ViewModels;
+using System.ComponentModel.DataAnnotations;
 
 namespace AFHP_NewsSite.Models
 {
@@ -32,5 +33,7 @@ namespace AFHP_NewsSite.Models
         [Required]
         public bool IsActive { get; set; }
 
+        public int PaymentId { get; set; }
+        public virtual Payment Payment { get; set; }
     }
 }
