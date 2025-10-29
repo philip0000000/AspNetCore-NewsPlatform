@@ -257,15 +257,15 @@ namespace AFHP_NewsSite.Migrations
 
             modelBuilder.Entity("AFHP_NewsSite.Models.DTOs.UserSummaryDto", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Id")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
@@ -275,9 +275,9 @@ namespace AFHP_NewsSite.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.ToTable((string)null);
 
-                    b.ToTable("UserSummaryDto");
+                    b.ToView(null, (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.HistoricalData", b =>
@@ -320,10 +320,10 @@ namespace AFHP_NewsSite.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
-                    b.Property<DateTime?>("NextBilling")
+                    b.Property<DateTime?>("NextBillingUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("PaidUntil")
+                    b.Property<DateTime>("PaidUntilUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("PriceId")
