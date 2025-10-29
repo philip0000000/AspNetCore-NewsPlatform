@@ -1,19 +1,104 @@
 ﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
 
+<style>
+    .dashboard-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        /* Consistent column widths across ALL tables */
+        .dashboard-table th:nth-child(1),
+        .dashboard-table td:nth-child(1) {
+            width: 40%;
+        }
+
+        .dashboard-table th:nth-child(2),
+        .dashboard-table td:nth-child(2) {
+            width: 20%;
+        }
+
+        .dashboard-table th:nth-child(3),
+        .dashboard-table td:nth-child(3) {
+            width: 10%;
+        }
+
+        .dashboard-table th:nth-child(4),
+        .dashboard-table td:nth-child(4) {
+            width: 10%;
+        }
+
+        .dashboard-table th:nth-child(5),
+        .dashboard-table td:nth-child(5) {
+            width: 20%;
+        }
+
+    /* Optional: prevent long titles from breaking the layout */
+    .truncate-text {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+        .dashboard-table2 {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        /* Consistent column widths across ALL tables */
+        .dashboard-table2 th:nth-child(1),
+        .dashboard-table2 td:nth-child(1) {
+            width: 35%;
+        }
+
+        .dashboard-table2 th:nth-child(2),
+        .dashboard-table2 td:nth-child(2) {
+            width: 20%;
+        }
+
+        .dashboard-table2 th:nth-child(3),
+        .dashboard-table2 td:nth-child(3) {
+            width: 10%;
+        }
+
+        .dashboard-table2 th:nth-child(4),
+        .dashboard-table2 td:nth-child(4) {
+            width: 10%;
+        }
+
+        .dashboard-table2 th:nth-child(4),
+        .dashboard-table2 td:nth-child(4) {
+            width: 10%;
+        }
+
+        .dashboard-table2 th:nth-child(5),
+        .dashboard-table2 td:nth-child(5) {
+            width: 15%;
+        }
+
+    /* Optional: prevent long titles from breaking the layout */
+    .truncate-text {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-body">
             <h1 class="mb-3">Editor's Dashboard</h1>
-            <p class="text-muted">Manage the articles (Review/Publish/Reject or Delete an article)</p>
-
+            <p class="text-muted">Manage the articles (Review/Approve/Reject/Publish/Delete/Archive an article)</p>
+            <h4  class="mt-5">Pending Review Articles</h4>
             <!-- Table shows only user articles -->
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle dashboard-table">
                 <thead class="table-light">
                     <tr>
                         <th>Title</th>
                         <th>Author ID</th>
                         <th>Status</th>
-                        <th>Editor's choice</th>
                         <th>Created</th>
                         <th class="text-end">Actions</th>
                     </tr>
@@ -21,17 +106,79 @@
                 <tbody>
                     @if (Model != null && Model.Any())
                     {
-                        foreach (var a in Model)
+                        foreach (var a in Model.Where(a =>a.ArticleStatus.StatusName == "Review"))
                         {
                             <tr>
                                 <!-- Link to public details page -->
                                 <td>
-                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id">
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id" style="text-decoration: none;">
                                         @a.Headline
                                     </a>
                                 </td>
                                 <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                        <a asp-controller="Editor" asp-action="ReviewArticle" asp-route-id="@a.Id"
+                                            class="btn btn-primary btn-xs p-0 px-1 py-0"
+                                            style="font-size: 0.75rem;"
+                                            title="Review this article">
+                                            <i class="bi bi-eye" style="font-size: 0.8rem;"></i>
+                                        </a>
+
+                                        <a asp-controller="Editor" asp-action="ApproveArticle" asp-route-id="@a.Id"
+                                            class="btn btn-success btn-sm px-2 py-1" title="Approve">
+                                            <i class="bi bi-check-circle"></i>
+                                        </a>
+
+                                        <a asp-controller="Editor" asp-action="RejectArticle" asp-route-id="@a.Id"
+                                            class="btn btn-danger btn-sm px-2 py-1" title="Reject">
+                                            <i class="bi bi-x-circle"></i>
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No articles found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <h4 class="mt-5">Approved Articles (Ready to Publish)</h4>
+            <!-- Table shows only user articles -->
+            <table class="table table-hover align-middle dashboard-table2">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author ID</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Editor's choice</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var a in Model.Where(a => a.ArticleStatus.StatusName == "Approved"))
+                                {
+                            <tr>
+                                <!-- Link to public details page -->
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id" style="text-decoration: none;">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td>
                                     @if (a.IsEditorChoice)
                                     {
@@ -42,97 +189,86 @@
                                         <span class="badge bg-secondary">No</span>
                                     }
                                 </td>
-                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td class="text-end">
                                     <div class="d-flex justify-content-end gap-1 flex-wrap">
-                                        @if (a.ArticleStatus?.StatusName == "Review")
-                                        {
-                                            <a asp-controller="Editor" asp-action="ReviewArticle" asp-route-id="@a.Id"
-                                               class="btn btn-primary btn-xs p-0 px-1 py-0"
-                                               style="font-size: 0.75rem;"
-                                               title="Review this article">
-                                                <i class="bi bi-eye" style="font-size: 0.8rem;"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-primary btn-xs p-0 px-1 py-0" style="font-size: 0.75rem;" title="Review this article (disabled)" disabled>
-                                                <i class="bi bi-eye"></i>
-                                            </button>    
-                                        }
-
-                                        @if (a.ArticleStatus?.StatusName == "Review")
-                                        {
-                                            <a asp-controller="Editor" asp-action="ApproveArticle" asp-route-id="@a.Id"
-                                               class="btn btn-success btn-sm px-2 py-1" title="Approve">
-                                                <i class="bi bi-check-circle"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-success btn-sm px-2 py-1" title="Approve (disabled)" disabled>
-                                                <i class="bi bi-check-circle"></i>
-                                            </button>
-                                        }
-
-                                        @if (a.ArticleStatus?.StatusName == "Review")
-                                        {
-                                            <a asp-controller="Editor" asp-action="RejectArticle" asp-route-id="@a.Id"
-                                               class="btn btn-danger btn-sm px-2 py-1" title="Reject">
-                                                <i class="bi bi-x-circle"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-danger btn-sm px-2 py-1" title="Reject (disabled)" disabled>
-                                                <i class="bi bi-x-circle"></i>
-                                            </button>
-                                        }
-
-                                        @if (a.ArticleStatus?.StatusName == "Approved")
-                                        {
-                                            <a asp-controller="Editor" asp-action="PublishArticle" asp-route-id="@a.Id"
-                                               class="btn btn-info btn-sm px-2 py-1" title="Publish">
-                                                <i class="bi bi-upload"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-info btn-sm px-2 py-1" title="Publish (disabled)" disabled>
-                                                <i class="bi bi-upload"></i>
-                                            </button>
-                                        }
-
-                                        @if (a.ArticleStatus?.StatusName == "Published" || a.ArticleStatus?.StatusName == "Approved")
-                                        {
-                                            <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
+                                        <a asp-controller="Editor" asp-action="PublishArticle" asp-route-id="@a.Id"
+                                            class="btn btn-info btn-sm px-2 py-1" title="Publish">
+                                            <i class="bi bi-upload"></i>
+                                        </a>
+                                        <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
                                             class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
-                                                <i class="bi bi-star-fill"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-info btn-sm px-2 py-1" title="Editor's choice (disabled)" disabled>
-                                                <i class="bi bi-star-fill"></i>
-                                            </button>
-                                        }
+                                            <i class="bi bi-star-fill"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No articles found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
 
-                                        @if (a.ArticleStatus?.StatusName == "Published" || a.ArticleStatus?.StatusName == "Approved")
-                                        {
-                                            <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
-                                            class="btn btn-danger btn-sm px-2 py-1"
-                                            title="Delete this article"
-                                            onclick="return confirm('Are you sure you want to delete this article?');">
-                                                <i class="bi bi-trash"></i>
-                                            </a>
-                                        }
-                                        else
-                                        {
-                                            <button class="btn btn-danger btn-sm px-2 py-1" title="Delete article (disabled)" disabled>
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        }
-
+            <h4 class="mt-5">Published Articles</h4>
+            <!-- Table shows only user articles -->
+            <table class="table table-hover align-middle dashboard-table2">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author ID</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Editor's choice</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var a in Model.Where(a => a.ArticleStatus.StatusName == "Published"))
+                        {
+                            <tr>
+                                <!-- Link to public details page -->
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id" style="text-decoration: none;">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td>
+                                    @if (a.IsEditorChoice)
+                                    {
+                                        <span class="badge bg-success">Yes</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">No</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                        <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
+                                           class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
+                                            <i class="bi bi-star-fill"></i>
+                                        </a>
+                                        <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
+                                           class="btn btn-danger btn-sm px-2 py-1"
+                                           title="Delete this article"
+                                           onclick="return confirm('Are you sure you want to delete this article?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                        <a asp-controller="Editor" asp-action="ArchiveArticle" asp-route-id="@a.Id"
+                                           class="btn btn-warning btn-sm px-2 py-1"
+                                           title="Archive this article"
+                                           onclick="return confirm('Are you sure you want to archive this article?');">
+                                            <i class="bi bi-archive"></i>
+                                        </a>
                                     </div>
                                 </td>
                             </tr>
