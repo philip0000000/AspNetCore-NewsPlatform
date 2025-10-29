@@ -255,6 +255,31 @@ namespace AFHP_NewsSite.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("AFHP_NewsSite.Models.DTOs.UserSummaryDto", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Roles")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserSummaryDto");
+                });
+
             modelBuilder.Entity("AFHP_NewsSite.Models.HistoricalData", b =>
                 {
                     b.Property<int>("Id")
@@ -282,6 +307,45 @@ namespace AFHP_NewsSite.Migrations
                     b.ToTable("HistoricalData");
                 });
 
+            modelBuilder.Entity("AFHP_NewsSite.Models.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("NextBilling")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("PaidUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PriceId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("ProcessorName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SubscriptionId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Payment");
+                });
+
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -302,6 +366,9 @@ namespace AFHP_NewsSite.Migrations
                     b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -313,6 +380,8 @@ namespace AFHP_NewsSite.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PaymentId");
 
                     b.HasIndex("SubscriptionTypeId");
 
@@ -558,6 +627,12 @@ namespace AFHP_NewsSite.Migrations
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
                 {
+                    b.HasOne("AFHP_NewsSite.Models.Payment", "Payment")
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("AFHP_NewsSite.Models.SubscriptionType", "SubscriptionType")
                         .WithMany()
                         .HasForeignKey("SubscriptionTypeId")
@@ -569,6 +644,8 @@ namespace AFHP_NewsSite.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Payment");
 
                     b.Navigation("SubscriptionType");
 
