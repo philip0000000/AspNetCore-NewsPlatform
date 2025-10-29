@@ -255,6 +255,31 @@ namespace AFHP_NewsSite.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("AFHP_NewsSite.Models.DTOs.UserSummaryDto", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Roles")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserSummaryDto");
+                });
+
             modelBuilder.Entity("AFHP_NewsSite.Models.HistoricalData", b =>
                 {
                     b.Property<int>("Id")
@@ -539,7 +564,7 @@ namespace AFHP_NewsSite.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AFHP_NewsSite.Models.ApplicationUser", null)
+                    b.HasOne("AFHP_NewsSite.Models.ApplicationUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -552,6 +577,8 @@ namespace AFHP_NewsSite.Migrations
                         .IsRequired();
 
                     b.Navigation("ArticleStatus");
+
+                    b.Navigation("Author");
 
                     b.Navigation("Category");
                 });

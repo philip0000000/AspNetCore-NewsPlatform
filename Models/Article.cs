@@ -7,8 +7,13 @@ namespace AFHP_NewsSite.Models
     {
         [Key]
         public int Id { get; set; }
+
         [Required]
         public string AuthorId { get; set; }
+
+        [ForeignKey(nameof(AuthorId))]
+        public ApplicationUser Author { get; set; }
+
 
         [Required]
         [DataType(DataType.DateTime)]
