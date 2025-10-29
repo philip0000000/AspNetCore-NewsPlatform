@@ -14,12 +14,12 @@
 
         .dashboard-table th:nth-child(2),
         .dashboard-table td:nth-child(2) {
-            width: 20%;
+            width: 10%;
         }
 
         .dashboard-table th:nth-child(3),
         .dashboard-table td:nth-child(3) {
-            width: 10%;
+            width: 20%;
         }
 
         .dashboard-table th:nth-child(4),
@@ -48,17 +48,17 @@
         /* Consistent column widths across ALL tables */
         .dashboard-table2 th:nth-child(1),
         .dashboard-table2 td:nth-child(1) {
-            width: 35%;
+            width: 40%;
         }
 
         .dashboard-table2 th:nth-child(2),
         .dashboard-table2 td:nth-child(2) {
-            width: 20%;
+            width: 10%;
         }
 
         .dashboard-table2 th:nth-child(3),
         .dashboard-table2 td:nth-child(3) {
-            width: 10%;
+            width: 15%;
         }
 
         .dashboard-table2 th:nth-child(4),
@@ -97,7 +97,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Title</th>
-                        <th>Author ID</th>
+                        <th>Author Name</th>
                         <th>Status</th>
                         <th>Created</th>
                         <th class="text-end">Actions</th>
@@ -115,7 +115,7 @@
                                         @a.Headline
                                     </a>
                                 </td>
-                                <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td class="text-end">
@@ -157,7 +157,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Title</th>
-                        <th>Author ID</th>
+                        <th>Author Name</th>
                         <th>Status</th>
                         <th>Created</th>
                         <th>Editor's choice</th>
@@ -176,7 +176,7 @@
                                         @a.Headline
                                     </a>
                                 </td>
-                                <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td>
@@ -219,7 +219,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Title</th>
-                        <th>Author ID</th>
+                        <th>Author Name</th>
                         <th>Status</th>
                         <th>Created</th>
                         <th>Editor's choice</th>
@@ -238,7 +238,7 @@
                                         @a.Headline
                                     </a>
                                 </td>
-                                <td><span class="badge bg-secondary text-capitalize">@a.AuthorId</span></td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td>

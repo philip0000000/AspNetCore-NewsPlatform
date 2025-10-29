@@ -102,6 +102,7 @@ namespace AFHP_NewsSite
             app.UseAuthorization();
 
             app.MapControllerRoute(
+
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();

@@ -150,6 +150,27 @@ public class AdminOperationsService : IAdminOperationsService
     //    };
     //}
 
+    //public async Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false)
+    //{
+    //    var articles = await _context.Articles
+    //        .Where(a => includeArchived || !a.ArticleStatus.StatusName.Equals("Archived"))
+    //        .Include(a => a.Category)
+    //        .Include(a => a.ArticleStatus)
+    //        .OrderByDescending(a => a.CreatedTime)
+    //        .ToListAsync();
+
+    //    return articles.Select(a => new ArticleDto
+    //    {
+    //        Id = a.Id,
+    //        Headline = a.Headline,
+    //        Category = a.Category?.Name ?? "Uncategorized",
+    //        Status = a.ArticleStatus?.StatusName ?? "Unknown",
+    //        Created = a.CreatedTime,
+    //        Published = a.PublishedTime,
+    //        IsEditorChoice = a.IsEditorChoice
+    //    }).ToList();
+    //}
+
     public async Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false)
     {
         var articles = await _context.Articles
@@ -157,17 +178,20 @@ public class AdminOperationsService : IAdminOperationsService
             .Include(a => a.Category)
             .Include(a => a.ArticleStatus)
             .OrderByDescending(a => a.CreatedTime)
+            .Select(a => new ArticleDto
+            {
+                Id = a.Id,
+                Headline = a.Headline,
+                Category = a.Category != null ? a.Category.Name : "Uncategorized",
+                Status = a.ArticleStatus != null ? a.ArticleStatus.StatusName : "Unknown",
+                Created = a.CreatedTime,
+                Published = a.PublishedTime,
+                IsEditorChoice = a.IsEditorChoice,
+                AuthorId = a.AuthorId 
+            })
             .ToListAsync();
 
-        return articles.Select(a => new ArticleDto
-        {
-            Id = a.Id,
-            Headline = a.Headline,
-            Category = a.Category?.Name ?? "Uncategorized",
-            Status = a.ArticleStatus?.StatusName ?? "Unknown",
-            Created = a.CreatedTime,
-            Published = a.PublishedTime,
-            IsEditorChoice = a.IsEditorChoice
-        }).ToList();
+        return articles;
     }
+
 }

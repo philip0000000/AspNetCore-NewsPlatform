@@ -152,6 +152,8 @@ namespace AFHP_NewsSite.Data
             {
                 var now = DateTime.UtcNow;
 
+                // Alice has an active subscription
+
                 // Alice: active Premium
                 context.Subscriptions.Add(new Subscription
                 {
@@ -161,8 +163,16 @@ namespace AFHP_NewsSite.Data
                     Created = now.AddDays(-5),
                     Expires = now.AddDays(25),
                     IsPaid = true,
-                    IsActive = true
+                    IsActive = true,
+                    Payment = new Payment
+                    {
+                        ProcessorName = "Stripe",
+                        PaidUntilUtc = now.AddDays(22),
+                        NextBillingUtc = now.AddDays(22)
+                    }
                 });
+
+                // Bob will have one subscription in the past but no active one
 
                 // Bob: expired Premium Plus
                 context.Subscriptions.Add(new Subscription
@@ -173,10 +183,16 @@ namespace AFHP_NewsSite.Data
                     Created = now.AddMonths(-2),
                     Expires = now.AddDays(-10), // expired
                     IsPaid = true,
-                    IsActive = false
+                    IsActive = false,
+                    Payment = new Payment
+                    {
+                        ProcessorName = "Card",
+                        PaidUntilUtc = now.AddDays(-13),
+                        NextBillingUtc = null
+                    }
                 });
 
-                // Cara: no subscription (tests HasSubscription = false)
+                // Cara has subscription in (extra long) Grace period, waiting for payment to go through
 
                 // one more Basic active
                 context.Subscriptions.Add(new Subscription
@@ -184,10 +200,16 @@ namespace AFHP_NewsSite.Data
                     UserId = uCara.Id,
                     SubscriptionTypeId = basic.Id,
                     Price = basic.Price,
-                    Created = now,
-                    Expires = now.AddDays(30),
-                    IsPaid = true,
-                    IsActive = true
+                    Created = now.AddDays(-10),
+                    Expires = now.AddDays(15),
+                    IsPaid = false,
+                    IsActive = true,
+                    Payment = new Payment
+                    {
+                        ProcessorName = "Card",
+                        PaidUntilUtc = now.AddDays(-1),
+                        NextBillingUtc = now.AddDays(-1)
+                    }
                 });
 
                 // Alice gets one expired in the past
@@ -199,20 +221,33 @@ namespace AFHP_NewsSite.Data
                     Created = now.AddMonths(-6),
                     Expires = now.AddMonths(-5),       // expired
                     IsPaid = true,
-                    IsActive = false
+                    IsActive = false,
+                    Payment = new Payment
+                    {
+                        ProcessorName = "Card",
+                        PaidUntilUtc = now.AddMonths(-5).AddDays(-3),
+                        NextBillingUtc = null
+                    }
                 });
 
                 // Bob gets a new active Monthly (overlaps for test)
-                context.Subscriptions.Add(new Subscription
-                {
-                    UserId = uBob.Id,
-                    SubscriptionTypeId = basic.Id,
-                    Price = basic.Price,
-                    Created = now.AddDays(-1),
-                    Expires = now.AddDays(29),
-                    IsPaid = true,
-                    IsActive = true
-                });
+                //context.Subscriptions.Add(new Subscription
+                //{
+                //    UserId = uBob.Id,
+                //    SubscriptionTypeId = basic.Id,
+                //    Price = basic.Price,
+                //    Created = now.AddDays(-1),
+                //    Expires = now.AddDays(29),
+                //    IsPaid = true,
+                //    IsActive = true,
+                //    Payment = new Payment
+                //    {
+                //        ProcessorName = "Paypal",
+                //        PaidUntil = now.AddDays(26),
+                //        NextBilling = now.AddDays(25)
+                //    }
+                //});
+
 
                 await context.SaveChangesAsync();
             }

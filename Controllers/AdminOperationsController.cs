@@ -121,10 +121,10 @@ namespace AFHP_NewsSite.Controllers
             return View(stats);
         }
 
-        public async Task<IActionResult> Articles(bool includeArchived = false)
+        public async Task<IActionResult> GetAllArticles(bool includeArchived = false)
         {
             var articles = await _adminService.GetAllArticlesAsync(includeArchived);
-            return View(articles);
+            return View("Index", "Article");
         }
 
         //public async Task<IActionResult> SiteAnalytics()
