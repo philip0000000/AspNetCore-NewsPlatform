@@ -1,5 +1,5 @@
-﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
-
+﻿@* @model IEnumerable<AFHP_NewsSite.Models.Article> *@
+@* 
 @{
     ViewData["Title"] = "Index";
 }
@@ -111,3 +111,102 @@
 }
     </tbody>
 </table>
+ *@
+
+@model IEnumerable<AFHP_NewsSite.Models.Article>
+@{
+    ViewBag.Title = "Admin: Article Overview";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isAdmin = User.IsInRole("Admin") || User.IsInRole("Editor");
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">Article Management</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <table class="table table-bordered table-hover table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Headline</th>
+                    <th>Author ID</th>
+                    <th>Status</th>
+                    <th>Category</th>
+                    <th>Created</th>
+                    <th>Last Edited</th>
+                    <th>Published</th>
+                    <th>Views</th>
+                    <th>Likes</th>
+                    <th>Editor's Choice</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var article in Model)
+                {
+                    string trimmedAuthorId = string.IsNullOrEmpty(article.AuthorId) || article.AuthorId.Length < 5
+                    ? article.AuthorId
+                    : article.AuthorId.Substring(0, 5);
+
+                    <tr>
+                        <td>
+                            <a asp-controller="Article"
+                               asp-action="ArticleDetails"
+                               asp-route-id="@article.Id"
+                               asp-route-slug="@article.Slug"
+                               style="text-decoration: none;">
+                                @article.Headline
+                            </a>
+                        </td>
+                        <td>@trimmedAuthorId</td>
+                        <td>@article.ArticleStatus?.StatusName</td>
+                        <td>@article.Category?.Name</td>
+                        <td>@article.CreatedTime.ToString("dd MMM yyyy")</td>
+                        <td>@article.LastEditedTime.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @(article.PublishedTime.HasValue
+                                                ? article.PublishedTime.Value.ToString("dd MMM yyyy")
+                                                : "—")
+                </td>
+                <td>@article.Views</td>
+                <td>@article.Likes</td>
+                <td>
+                    @if (article.IsEditorChoice)
+                            {
+                                <span class="badge bg-warning text-dark">Yes</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No</span>
+                            }
+                        </td>
+                        <td>
+                            @if (isAdmin)
+                            {
+                                <div class="d-flex gap-2">
+                                    <a asp-controller="Article"
+                                       asp-action="ArticleDetails"
+                                       asp-route-id="@article.Id"
+                                       asp-route-slug="@article.Slug"
+                                       class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-eye"></i> View Details
+                                    </a>
+                                    @* <a asp-controller="Article"
+                                       asp-action="Hide"
+                                       asp-route-id="@article.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye-slash"></i> Hide
+                                    </a> *@
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">No articles available.</div>
+    }
+</div>
