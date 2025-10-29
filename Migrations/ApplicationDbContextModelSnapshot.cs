@@ -608,7 +608,7 @@ namespace AFHP_NewsSite.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("AFHP_NewsSite.Models.ApplicationUser", null)
+                    b.HasOne("AFHP_NewsSite.Models.ApplicationUser", "Author")
                         .WithMany()
                         .HasForeignKey("AuthorId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -621,6 +621,8 @@ namespace AFHP_NewsSite.Migrations
                         .IsRequired();
 
                     b.Navigation("ArticleStatus");
+
+                    b.Navigation("Author");
 
                     b.Navigation("Category");
                 });

@@ -1,7 +1,8 @@
 ﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.DTOs;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using AFHP_NewsSite.Models.DTOs;
+using System.Reflection.Emit;
 
 namespace AFHP_NewsSite.Data
 {
@@ -39,6 +40,12 @@ namespace AFHP_NewsSite.Data
              .WithMany()
              .HasForeignKey(a => a.AuthorId)
              .OnDelete(DeleteBehavior.Restrict);
+
+             b.Entity<Article>()
+            .HasOne(a => a.Author)
+            .WithMany()
+            .HasForeignKey(a => a.AuthorId)
+            .OnDelete(DeleteBehavior.Restrict);
 
             // Seed ArticleStatus values
             b.Entity<ArticleStatus>().HasData(
