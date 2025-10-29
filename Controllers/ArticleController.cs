@@ -12,8 +12,8 @@ namespace AFHP_NewsSite.Controllers
         {
             _articleService = articleService;
         }
-
-        // List of all articles
+        //TO DO
+        // List of all articles 
         public async Task<IActionResult> Index()
         {
             var articles = await _articleService.GetAllArticlesAsync();

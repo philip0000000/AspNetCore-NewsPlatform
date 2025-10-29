@@ -29,4 +29,8 @@
     <Folder Include="Views\Shared\Components\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="wwwroot\css\AdminLayout.css" />
+  </ItemGroup>
+
 </Project>

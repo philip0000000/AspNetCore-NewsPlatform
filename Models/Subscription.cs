@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using AFHP_NewsSite.ViewModels;
+using System.ComponentModel.DataAnnotations;
 
 namespace AFHP_NewsSite.Models
 {

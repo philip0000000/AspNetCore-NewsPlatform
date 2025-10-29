@@ -1,6 +1,8 @@
 ﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.DTOs;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Emit;
 
 namespace AFHP_NewsSite.Data
 {
@@ -39,6 +41,12 @@ namespace AFHP_NewsSite.Data
              .HasForeignKey(a => a.AuthorId)
              .OnDelete(DeleteBehavior.Restrict);
 
+             b.Entity<Article>()
+            .HasOne(a => a.Author)
+            .WithMany()
+            .HasForeignKey(a => a.AuthorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
             // Seed ArticleStatus values
             b.Entity<ArticleStatus>().HasData(
                 new ArticleStatus { Id = 1, StatusName = "Draft" },
@@ -49,5 +57,6 @@ namespace AFHP_NewsSite.Data
                 new ArticleStatus { Id = 6, StatusName = "Rejected" }
             );
         }
+        public DbSet<AFHP_NewsSite.Models.DTOs.UserSummaryDto> UserSummaryDto { get; set; } = default!;
     }
 }

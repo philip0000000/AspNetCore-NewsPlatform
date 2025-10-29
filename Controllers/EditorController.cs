@@ -92,5 +92,12 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        public async Task<IActionResult> ArchiveArticle(int id)
+        {
+            await _articleService.ArchiveArticleAsync(id);
+            TempData["SuccessMessage"] = "Article archived successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+
     }
 }

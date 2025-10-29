@@ -1,6 +1,8 @@
 using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +30,10 @@ namespace AFHP_NewsSite
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
+            builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+
+            builder.Services.AddHttpClient();//Required for AdminOperationsService
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
 
@@ -99,6 +105,7 @@ namespace AFHP_NewsSite
             app.UseAuthorization();
 
             app.MapControllerRoute(
+
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();
