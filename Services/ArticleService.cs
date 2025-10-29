@@ -15,7 +15,6 @@ namespace AFHP_NewsSite.Services
         {
             _context = context;
         }
-
        
         public async Task<Article?> GetArticleByIdAsync(int id)
         {
@@ -67,7 +66,6 @@ namespace AFHP_NewsSite.Services
                 .OrderByDescending(a => a.CreatedTime)
                 .ToListAsync();
         }
-
 
         public async Task CreateArticleAsync(Article article)
         {
@@ -146,7 +144,6 @@ namespace AFHP_NewsSite.Services
                 article.IsEditorChoice = true;
             await _context.SaveChangesAsync();
         }
-  
 
         public IQueryable<Article> GetAllArticles()
         {
