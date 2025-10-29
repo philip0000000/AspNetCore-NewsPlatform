@@ -99,22 +99,23 @@ public class AdminOperationsService : IAdminOperationsService
         return result.Succeeded;
     }
 
-    public async Task<bool> CreateEmployeeAsync(string email, string password, string role, string firstName, string lastName)
+    public async Task<bool> CreateUserAsync(string email, string password, string role, string firstName, string lastName)
     {
-        var newUser = new ApplicationUser
+        var user = new ApplicationUser
         {
             UserName = email,
             Email = email,
             FirstName = firstName,
             LastName = lastName,
-            IsActive = true
+            IsActive = true,
+            RegistrationDate = DateTime.UtcNow
         };
 
-        var result = await _userManager.CreateAsync(newUser, password);
+        var result = await _userManager.CreateAsync(user, password);
         if (!result.Succeeded) return false;
 
-        await _userManager.AddToRoleAsync(newUser, role);
-        return true;
+        var roleResult = await _userManager.AddToRoleAsync(user, role);
+        return roleResult.Succeeded;
     }
 
     public async Task<SubscriptionStatsDto> GetSubscriptionStatsAsync()
@@ -148,24 +149,6 @@ public class AdminOperationsService : IAdminOperationsService
     //        LikesToday = likesToday
     //    };
     //}
-
-    public async Task TriggerNewsletterAsync()
-    {
-        var client = _httpClientFactory.CreateClient();
-        await client.PostAsync("https://your-function-url/api/newsletter", null);
-    }
-
-    public async Task TriggerArchiveAsync()
-    {
-        var client = _httpClientFactory.CreateClient();
-        await client.PostAsync("https://your-function-url/api/archive", null);
-    }
-
-    public async Task TriggerImageResizeAsync()
-    {
-        var client = _httpClientFactory.CreateClient();
-        await client.PostAsync("https://your-function-url/api/resize", null);
-    }
 
     public async Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false)
     {

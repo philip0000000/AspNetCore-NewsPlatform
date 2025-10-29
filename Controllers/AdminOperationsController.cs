@@ -80,8 +80,7 @@ namespace AFHP_NewsSite.Controllers
         }
 
 
-
-
+        //Not used currently
         [HttpPost]
         public async Task<IActionResult> DeleteUser(string userId)
         {
@@ -94,13 +93,13 @@ namespace AFHP_NewsSite.Controllers
         }
 
         [HttpGet]
-        public IActionResult AddEmployee()
+        public IActionResult AddNewUser()
         {
             return View();
         }
 
         [HttpPost]
-        public async Task<IActionResult> AddEmployee(string email, string password, string role, string firstName, string lastName)
+        public async Task<IActionResult> AddNewUser(string email, string password, string role, string firstName, string lastName)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password) || string.IsNullOrWhiteSpace(role))
             {
@@ -108,7 +107,7 @@ namespace AFHP_NewsSite.Controllers
                 return View();
             }
 
-            var success = await _adminService.CreateEmployeeAsync(email, password, role, firstName, lastName);
+            var success = await _adminService.CreateUserAsync(email, password, role, firstName, lastName);
             TempData[success ? "Success" : "Error"] = success
                 ? "Employee created successfully."
                 : "Failed to create employee.";
@@ -134,28 +133,6 @@ namespace AFHP_NewsSite.Controllers
         //    return View(analytics);
         //}
 
-        [HttpPost]
-        public async Task<IActionResult> TriggerNewsletter()
-        {
-            await _adminService.TriggerNewsletterAsync();
-            TempData["Success"] = "Newsletter function triggered.";
-            return RedirectToAction("Index");
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> TriggerArchive()
-        {
-            await _adminService.TriggerArchiveAsync();
-            TempData["Success"] = "Archive function triggered.";
-            return RedirectToAction("Index");
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> TriggerResize()
-        {
-            await _adminService.TriggerImageResizeAsync();
-            TempData["Success"] = "Image resize function triggered.";
-            return RedirectToAction("Index");
-        }
+        
     }
 }
