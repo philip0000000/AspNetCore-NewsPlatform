@@ -10,27 +10,25 @@ namespace AFHP_NewsSite.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "UserSummaryDto",
-                columns: table => new
-                {
-                    Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Roles = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserSummaryDto", x => x.Id);
-                });
+            // FK changes only (none shown here). Do NOT create UserSummaryDto.
+            // Example if you really meant to change the FK:
+            // migrationBuilder.DropForeignKey(
+            //     name: "FK_Articles_AspNetUsers_AuthorId",
+            //     table: "Articles");
+            // migrationBuilder.AddForeignKey(
+            //     name: "FK_Articles_AspNetUsers_AuthorId",
+            //     table: "Articles",
+            //     column: "AuthorId",
+            //     principalTable: "AspNetUsers",
+            //     principalColumn: "Id",
+            //     onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "UserSummaryDto");
+            // reverse FK changes if you added them above.
+            // Do NOT drop or recreate UserSummaryDto.
         }
     }
 }
