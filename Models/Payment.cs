@@ -10,6 +10,7 @@ namespace AFHP_NewsSite.Models
         public int Id { get; set; }
 
         [Required]
+        [StringLength(50)]
         public PaymentProcessor PaymentProcessor { get; set; } // Stored as string: FreeTrial, Card, Stripe, etc
 
         [StringLength(255)]
