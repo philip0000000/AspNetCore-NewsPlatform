@@ -147,6 +147,7 @@ public class SubscriptionController : Controller
 
             // Find the Users latest Stripe Customer Id
             string? stripeCustomerId = user.Subscriptions
+                .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
                 .OrderByDescending(s => s.Created)
                 .FirstOrDefault()
                 ?.Payment.CustomerId;
