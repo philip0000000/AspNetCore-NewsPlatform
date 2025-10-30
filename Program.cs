@@ -32,10 +32,12 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+            builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
 
             builder.Services.AddHttpClient();//Required for AdminOperationsService
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
+
 
             var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
             StripeConfiguration.ApiKey = stripeSecretKey;

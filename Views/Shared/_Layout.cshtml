@@ -1,14 +1,16 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@using AFHP_NewsSite.Services
+@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
+@inject SubscriptionStatusService SubscriptionStatusService;
 
 @{
     
         var user = UserManager.GetUserAsync(User).Result;
         var isAuthenticated = SignInManager.IsSignedIn(User);
         var userRoles = isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
-        var hasSubscription = user?.HasSubscription ?? false;
+        var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
 
         // Role flags
         var isAdmin = userRoles.Contains("Admin");
@@ -17,8 +19,8 @@
         var isPrivilegedUser = isAdmin || isEditor || isWriter;
 
         // UI logic
-        var showSubscribeButton = !isPrivilegedUser && !hasSubscription;
-        var showDashboardButton = isPrivilegedUser || hasSubscription;
+        var showSubscribeButton = !isPrivilegedUser && canSubscribe;
+        var showDashboardButton = isPrivilegedUser || !canSubscribe;
 
         // Dashboard routing
         string dashboardController = null;
@@ -36,7 +38,7 @@
         {
             dashboardController = "Writer";
         }
-        else if (hasSubscription)
+        else if (!canSubscribe)
         {
             dashboardController = "SubscriberDashboard";
         }
