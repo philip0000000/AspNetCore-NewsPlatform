@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Roles";
     var filter = (RoleListFilterVM)ViewBag.Filter;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 <div class="container mt-1">
     <!-- Page Header -->
@@ -108,16 +109,16 @@
                                     <td>@(r.CreatedOn?.ToString("yyyy-MM-dd") ?? "-")</td>
                                     <td class="text-end">
                                         <a asp-action="Details" asp-route-id="@r.Id"
-                                           class="btn btn-sm btn-outline-info me-2">View</a>
+                                           class="btn btn-sm btn-info me-2"><i class="bi bi-eye"></i></a>
                                         <a asp-action="Edit" asp-route-id="@r.Id"
-                                           class="btn btn-sm btn-outline-primary me-2">Edit</a>
-                                        <button class="btn btn-sm btn-outline-danger"
+                                           class="btn btn-sm btn-primary me-2"><i class="bi bi-pencil-square"></i></a>
+                                        <button class="btn btn-sm btn-danger"
                                                 type="button"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#confirmDeleteModal"
                                                 data-role-id="@r.Id"
                                                 data-role-name="@r.Name">
-                                            Delete
+                                               <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
                                 </tr>
@@ -128,7 +129,7 @@
             </div>
         </div>
         <!-- Pager -->
-        <partial name="~/Views/Shared/_Pager.cshtml"
+        <partial name="~/Views/Shared/_Pagination.cshtml"
                  model="new PagedResultVM<object> { Items = Array.Empty<object>(), TotalCount = Model.TotalCount, PageNumber = Model.PageNumber, PageSize = Model.PageSize }" />
     }
     else
