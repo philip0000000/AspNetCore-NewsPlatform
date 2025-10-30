@@ -23,17 +23,21 @@ namespace AFHP_NewsSite
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services
-                .AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = false)
-                .AddRoles<IdentityRole>()
-                .AddEntityFrameworkStores<ApplicationDbContext>();
+                .AddDefaultIdentity<ApplicationUser>(options =>
+                {
+                    options.SignIn.RequireConfirmedAccount = false; // No email confirm needed for login
+                })
+                .AddRoles<ApplicationRole>()                        // enables role management using our custom role class (Admin / Editor / Writer etc.)
+                .AddEntityFrameworkStores<ApplicationDbContext>();  // store users and roles in our database via EF Core
 
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 
-            builder.Services.AddHttpClient();//Required for AdminOperationsService
+            builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
 
@@ -69,7 +73,7 @@ namespace AFHP_NewsSite
                 });
             }
 
-            var app = builder.Build();
+            var app = builder.Build(); 
 
             // Create a temporary service scope for database work
             // (a small, private area where we can use DI services and clean them up when done)
