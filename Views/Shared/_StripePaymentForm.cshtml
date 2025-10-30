@@ -78,7 +78,7 @@
             document.getElementById('stripe-card-errors').textContent = error.message;
             this.querySelector('#submit-button').disabled = false;
         } else {
-            const response = await fetch('/Subscription/Create', {
+            const response = await fetch('/Subscription/CreateStripeSubscription', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -98,11 +98,24 @@
 
             const result = await response.json();
 
-            if (result.success)
-                window.location.href = '/Subscription/SubscriptionConfirmationEmail';
-            else {
+            if (result.success) {
+                if (result.clientSecret != null) {
+                    // 3D Secure / Strong Customer Authentication (SCA)
+                    const { error } = await stripe.confirmCardPayment(result.clientSecret);
+
+                    if (error) {
+                        document.getElementById('stripe-card-errors').textContent = error.message;
+                        this.querySelector('#submit-button').disabled = false;
+                    }
+                    else {
+                        window.location.href = '/Subscription/SubscriptionConfirmationEmail';
+                    }
+                } else {
+                    window.location.href = '/Subscription/SubscriptionConfirmationEmail';
+                }
+            } else {
                 document.getElementById('stripe-card-errors').textContent = result.message;
-                 this.querySelector('#submit-button').disabled = false;
+                this.querySelector('#submit-button').disabled = false;
             }
         }
     });

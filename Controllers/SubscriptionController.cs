@@ -1,33 +1,39 @@
 ﻿using AFHP_NewsSite.Data;
+using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
-using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Stripe;
-using System.Text.RegularExpressions;
 
 public class SubscriptionController : Controller
 {
+    private const int GRACE_PERIOD = 3; // TODO: 3 Days
+
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IEmailSender _emailSender;
     private readonly ApplicationDbContext _context;
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
+    private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager, 
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
-        IAntiforgery antiforgery)
+        IAntiforgery antiforgery,
+        PaymentProcessorHandler paymentProcessorHandler)
     {
         _context = context;
         _userManager = userManager;
         _logger = logger;
         _emailSender = emailSender;
         _antiforgery = antiforgery;
+        _paymentProcessorHandler = paymentProcessorHandler;
     }
 
     public IActionResult Index()
@@ -103,83 +109,154 @@ public class SubscriptionController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([FromBody] PaymentInfo paymentInfo)
+    public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfo paymentInfo)
     {
         if (User?.Identity?.IsAuthenticated != true)
             return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
-        var user = await _userManager.GetUserAsync(User);
+        var userId = _userManager.GetUserId(User);
+        var user = await _context.Users
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
         if (user == null)
-            return Json(new { success = false, message = "Can't find that user" });
+            return Json(new { success = false, message = "Could not find that user" });
 
-        // TODO: If User is a first time subscriber: switch from Basic to BasicFirstMonth etc
-        //  Must manually use "webhooks" to switch back after a month to Basic?
-        //  What happens if User upgrades or downgrades?
+        // NOTE: Should check here if User really can Subscribe
 
-        var priceId = paymentInfo.plan switch
+
+        // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
+        //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
+        //    Or use daily cron function
+
+        var paymentProcessor = PaymentProcessor.Stripe;
+        StripeManager paymentManager = (StripeManager) _paymentProcessorHandler.GetPaymentManager(paymentProcessor);
+
+        try
         {
-            "Basic FirstMonth" => "price_1SKelnHkcUBqNoASr1MRLXlB",
-            "Basic" => "price_1SKeTiHkcUBqNoASBc2lZC6w",
-            "Premium FirstMonth" => "price_1SKembHkcUBqNoASR3IRGTDW",
-            "Premium" => "price_1SKecWHkcUBqNoASMayKP40O",
-            "Premium Plus FirstMonth" => "price_1SKenXHkcUBqNoAS73pZoPA9",
-            "Premium Plus" => "price_1SKedKHkcUBqNoASaEKiX4Md",
-            _ => ""
-        };
-
-        // Stripe Customer options
-        var customerOptions = new CustomerCreateOptions
-        {
-            PaymentMethod = paymentInfo.paymentMethodId,
-            InvoiceSettings = new CustomerInvoiceSettingsOptions
-            {
-                DefaultPaymentMethod = paymentInfo.paymentMethodId
-            },
-
-            Email = user.Email,
-            Name = $"{user.FirstName} {user.LastName}",
-            Address = new AddressOptions
+            // TODO: Should sanitize the User input
+            //   Or at least add string length to these in the form?
+            var address = new AddressOptions
             {
                 Line1 = paymentInfo.address.line1,
                 City = paymentInfo.address.city,
                 PostalCode = paymentInfo.address.postalCode,
-                Country = paymentInfo.address.country,
+                Country = paymentInfo.address.country
+            };
+
+            // Find the Users latest Stripe Customer Id
+            string? stripeCustomerId = user.Subscriptions
+                .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
+                .OrderByDescending(s => s.Created)
+                .FirstOrDefault()
+                ?.Payment.CustomerId;
+            
+            if (stripeCustomerId != null)
+            {
+                // Try to update existing Stripe Customer
+
+                var updateOptions = new CustomerUpdateOptions
+                {
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address,
+                };
+
+                stripeCustomerId = await paymentManager.UpdateCustomer(stripeCustomerId, updateOptions);
             }
-        };
+            
+            // Either new customer or update failed
+            if (stripeCustomerId == null)
+            {
+                // Create new Stripe Customer
 
-        var customerService = new Stripe.CustomerService();
-        try
-        {
-            // TODO: If Stripe Customer already exists use customer.Id from database? But address could have changed...
+                var customerOptions = new CustomerCreateOptions
+                {
+                    PaymentMethod = paymentInfo.paymentMethodId,
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address
+                };
 
-            var customer = await customerService.CreateAsync(customerOptions);
+                stripeCustomerId = await paymentManager.CreateCustomer(customerOptions);
+            }
 
-            _logger.LogInformation("Created Stripe Customer with id {CustomerId}", customer.Id);
+            var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
+
+            // Create Stripe Subscription
 
             var subscriptionOptions = new SubscriptionCreateOptions
             {
-                Customer = customer.Id,
+                Customer = stripeCustomerId,
                 Items = new List<SubscriptionItemOptions> {
-                new SubscriptionItemOptions { Price = priceId }
-            },
+                    new SubscriptionItemOptions { Price = stripePriceId }
+                },
                 DefaultPaymentMethod = paymentInfo.paymentMethodId,
-                Expand = new List<string> { "latest_invoice.payment_intent" }
+                Expand = new List<string> { "latest_invoice", "latest_invoice.payment_intent" }
             };
 
-            var subscriptionService = new SubscriptionService();
-            var subscription = await subscriptionService.CreateAsync(subscriptionOptions);
+            var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
 
-            _logger.LogInformation("Created Stripe Subscription with id {SubscriptionId}", subscription.Id);
 
-            // TODO: Store customer.Id & subscription.Id and associate them with ApplicationUser.Id
+            // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
+            // but storing it below in the database fails
 
-            return Json(new { success = true });
+            // Create Payment and Models.Subscription
+
+            var currentPeriodEnd = stripeSubscription.Items.Data[0].CurrentPeriodEnd;
+            var payment = new Payment
+            {
+                PaymentProcessor = paymentProcessor,
+                CustomerId = stripeCustomerId,
+                SubscriptionId = stripeSubscription.Id,
+                PriceId = stripePriceId,
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd // Stripe bill right after current period ends
+            };
+
+            var isPaid = stripeSubscription.LatestInvoice?.Status == "paid";
+
+            //TODO: If isPaid is false here
+            //   Schedule Azure Function to update flags later?
+            //   Easier: Display a Refresh button to the user?
+
+            var typeName = paymentInfo.plan.Replace(" FirstMonth", ""); // TODO: Handle this better
+            var sub = new AFHP_NewsSite.Models.Subscription
+            {
+                User = user,
+                SubscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName),
+                Price = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 0,
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
+                IsPaid = isPaid,
+                IsActive = isPaid,
+                Payment = payment
+            };
+
+            _context.Subscriptions.Add(sub);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
+            return Json(new
+            {
+                success = true,
+                clientSecret = clientSecret
+            });
         }
         catch (StripeException ex)
         {
+            // Should already have been logged in StripeManager
             var message = ex.StripeError?.Message ?? ex.Message;
-
-            _logger.LogError("StripeException: {Message}", message);
 
             return Json(new
             {
@@ -189,7 +266,7 @@ public class SubscriptionController : Controller
         }
         catch (Exception ex)
         {
-            _logger.LogError("Payment exception: {Message}", ex.Message);
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
 
             return Json(new
             {
@@ -205,7 +282,6 @@ public class SubscriptionController : Controller
         public required string plan { get; set; }
         public required AddressInfo address { get; set; }
     }
-
     public record AddressInfo
     {
         public string? line1 { get; set; }
@@ -214,27 +290,3 @@ public class SubscriptionController : Controller
         public string? country { get; set; }
     }
 }
-
-// TODO Update customer address, if User has Stripe customer.Id? else Create customer
-// var updateOptions = new CustomerUpdateOptions
-//{
-//    Address = new AddressOptions
-//    {
-//        Line1 = paymentInfo.address.line1,
-//        City = paymentInfo.address.city,
-//        PostalCode = paymentInfo.address.postalCode,
-//        Country = paymentInfo.address.country
-//    },
-//    Name = $"{user.FirstName} {user.LastName}",
-//    Email = user.Email
-//};
-//await customerService.UpdateAsync(user.StripeCustomerId, updateOptions);
-
-//public async Task<IActionResult> MySubscriptions()
-//{
-//    var user = await _userManager.GetUserAsync(User);
-//    var subscription = _context.Subscriptions
-//        .Include(s => s.SubscriptionType)
-//        .FirstOrDefault(s => s.UserId == user.Id);
-//    return View(subscription);
-//}

@@ -368,15 +368,15 @@ namespace AFHP_NewsSite.Migrations
                     b.Property<DateTime>("PaidUntilUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("PaymentProcessor")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("PriceId")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("ProcessorName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("SubscriptionId")
                         .IsRequired()

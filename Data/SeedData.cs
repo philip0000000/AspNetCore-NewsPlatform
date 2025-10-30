@@ -1,4 +1,5 @@
-﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Enums;
+using AFHP_NewsSite.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;   // IHostEnvironment
@@ -183,81 +184,81 @@ namespace AFHP_NewsSite.Data
 
                     // Alice has an active subscription
 
-                    // Alice: active Premium
-                    context.Subscriptions.Add(new Subscription
+                // Alice: active Premium
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uAlice.Id,
+                    SubscriptionTypeId = premium.Id,
+                    Price = premium.Price,
+                    Created = now.AddDays(-5),
+                    Expires = now.AddDays(25),
+                    IsPaid = true,
+                    IsActive = true,
+                    Payment = new Payment
                     {
-                        UserId = uAlice.Id,
-                        SubscriptionTypeId = premium.Id,
-                        Price = premium.Price,
-                        Created = now.AddDays(-5),
-                        Expires = now.AddDays(25),
-                        IsPaid = true,
-                        IsActive = true,
-                        Payment = new Payment
-                        {
-                            ProcessorName = "Stripe",
-                            PaidUntilUtc = now.AddDays(22),
-                            NextBillingUtc = now.AddDays(22)
-                        }
-                    });
+                        PaymentProcessor = PaymentProcessor.Card,
+                        PaidUntilUtc = now.AddDays(22),
+                        NextBillingUtc = now.AddDays(22)
+                    }
+                });
 
                     // Bob will have one subscription in the past but no active one
 
-                    // Bob: expired Premium Plus
-                    context.Subscriptions.Add(new Subscription
+                // Bob: expired Premium Plus
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uBob.Id,
+                    SubscriptionTypeId = premiumPlus.Id,
+                    Price = premiumPlus.Price,
+                    Created = now.AddMonths(-2),
+                    Expires = now.AddDays(-10), // expired
+                    IsPaid = true,
+                    IsActive = false,
+                    Payment = new Payment
                     {
-                        UserId = uBob.Id,
-                        SubscriptionTypeId = premiumPlus.Id,
-                        Price = premiumPlus.Price,
-                        Created = now.AddMonths(-2),
-                        Expires = now.AddDays(-10), // expired
-                        IsPaid = true,
-                        IsActive = false,
-                        Payment = new Payment
-                        {
-                            ProcessorName = "Card",
-                            PaidUntilUtc = now.AddDays(-13),
-                            NextBillingUtc = null
-                        }
-                    });
+                        PaymentProcessor = PaymentProcessor.Card,
+                        PaidUntilUtc = now.AddDays(-13),
+                        NextBillingUtc = null
+                    }
+                });
 
                     // Cara has subscription in (extra long) Grace period, waiting for payment to go through
 
-                    // one more Basic active
-                    context.Subscriptions.Add(new Subscription
+                // one more Basic active
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uCara.Id,
+                    SubscriptionTypeId = basic.Id,
+                    Price = basic.Price,
+                    Created = now.AddDays(-10),
+                    Expires = now.AddDays(15),
+                    IsPaid = false,
+                    IsActive = true,
+                    Payment = new Payment
                     {
-                        UserId = uCara.Id,
-                        SubscriptionTypeId = basic.Id,
-                        Price = basic.Price,
-                        Created = now.AddDays(-10),
-                        Expires = now.AddDays(15),
-                        IsPaid = false,
-                        IsActive = true,
-                        Payment = new Payment
-                        {
-                            ProcessorName = "Card",
-                            PaidUntilUtc = now.AddDays(-1),
-                            NextBillingUtc = now.AddDays(-1)
-                        }
-                    });
+                        PaymentProcessor = PaymentProcessor.Card,
+                        PaidUntilUtc = now.AddDays(-1),
+                        NextBillingUtc = now.AddDays(-1)
+                    }
+                });
 
-                    // Alice gets one expired in the past
-                    context.Subscriptions.Add(new Subscription
+                // Alice gets one expired in the past
+                context.Subscriptions.Add(new Subscription
+                {
+                    UserId = uAlice.Id,
+                    SubscriptionTypeId = basic.Id,
+                    Price = basic.Price,
+                    Created = now.AddMonths(-6),
+                    Expires = now.AddMonths(-5),       // expired
+                    IsPaid = true,
+                    IsActive = false,
+                    Payment = new Payment
                     {
-                        UserId = uAlice.Id,
-                        SubscriptionTypeId = basic.Id,
-                        Price = basic.Price,
-                        Created = now.AddMonths(-6),
-                        Expires = now.AddMonths(-5),       // expired
-                        IsPaid = true,
-                        IsActive = false,
-                        Payment = new Payment
-                        {
-                            ProcessorName = "Card",
-                            PaidUntilUtc = now.AddMonths(-5).AddDays(-3),
-                            NextBillingUtc = null
-                        }
-                    });
+                        PaymentProcessor = PaymentProcessor.Card,
+                        PaidUntilUtc = now.AddMonths(-5).AddDays(-3),
+                        NextBillingUtc = null
+                    }
+                });
 
                     // Bob gets a new active Monthly (overlaps for test)
                     //context.Subscriptions.Add(new Subscription
