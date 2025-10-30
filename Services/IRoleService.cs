@@ -1,0 +1,18 @@
+﻿using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Roles;
+using Microsoft.AspNetCore.Identity;
+using static AFHP_NewsSite.ViewModels.Roles.RoleCreateVM;
+
+namespace AFHP_NewsSite.Services
+{
+    public interface IRoleService
+    {
+        Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter);
+        Task<(IdentityResult Result, string? RoleId)> CreateAsync(RoleCreateVM model);
+        Task<RoleEditVM?> GetForEditAsync(string id);
+        Task<IdentityResult> UpdateAsync(RoleEditVM model);
+        Task<IdentityResult> DeleteAsync(string id);
+        Task<RoleDetailsVM?> GetDetailsAsync(string id, int pageNumber, int pageSize);
+    }
+
+}
