@@ -37,12 +37,12 @@ namespace AFHP_NewsSite.Data
             b.Entity<Category>().HasIndex(x => x.Name).IsUnique();
 
             b.Entity<Article>()
-             .HasOne<ApplicationUser>()
-             .WithMany()
-             .HasForeignKey(a => a.AuthorId)
-             .OnDelete(DeleteBehavior.Restrict);
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(a => a.AuthorId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-             b.Entity<Article>()
+            b.Entity<Article>()
             .HasOne(a => a.Author)
             .WithMany()
             .HasForeignKey(a => a.AuthorId)
@@ -61,7 +61,10 @@ namespace AFHP_NewsSite.Data
             b.Entity<Payment>()
                 .Property(p => p.PaymentProcessor)
                 .HasConversion<string>();
+
+            b.Entity<UserSummaryDto>()
+            .ToView((string?)null) // no table/view
+            .HasNoKey();
         }
-        public DbSet<AFHP_NewsSite.Models.DTOs.UserSummaryDto> UserSummaryDto { get; set; } = default!;
     }
 }
