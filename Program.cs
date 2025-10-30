@@ -31,7 +31,9 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
+            builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+
 
             builder.Services.AddHttpClient();//Required for AdminOperationsService
 
@@ -66,7 +68,7 @@ namespace AFHP_NewsSite
                 });
             }
 
-            var app = builder.Build();
+            var app = builder.Build(); 
 
             // Create a temporary service scope for database work
             // (a small, private area where we can use DI services and clean them up when done)
