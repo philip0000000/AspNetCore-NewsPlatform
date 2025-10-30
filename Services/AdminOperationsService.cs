@@ -9,14 +9,14 @@ using Microsoft.EntityFrameworkCore;
 public class AdminOperationsService : IAdminOperationsService
 {
     private readonly UserManager<ApplicationUser> _userManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
+    private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ISubscriptionRepository _subscriptionRepo;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ApplicationDbContext _context;
 
     public AdminOperationsService(
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager,
+        RoleManager<ApplicationRole> roleManager,
         ISubscriptionRepository subscriptionRepo,
         IHttpClientFactory httpClientFactory,
         ApplicationDbContext context)
