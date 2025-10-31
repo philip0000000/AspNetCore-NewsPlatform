@@ -8,9 +8,12 @@
 @{
     var isAuthenticated = SignInManager.IsSignedIn(User);
     var user = UserManager.GetUserAsync(User).Result;
-    var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
     var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
-    var showSubscribeButton = !userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer") && canSubscribe;
+    var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var isPrivilegedUser = userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer");
+
+    // UI Logic
+    var showSubscribeButton = !isPrivilegedUser && canSubscribe;
 }
 <!DOCTYPE html>
 <html lang="en">

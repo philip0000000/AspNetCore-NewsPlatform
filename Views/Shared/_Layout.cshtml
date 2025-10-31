@@ -9,8 +9,8 @@
     
         var isAuthenticated = SignInManager.IsSignedIn(User);
         var user = UserManager.GetUserAsync(User).Result;
-        var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
         var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
+        var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
 
         // Role flags
         var isAdmin = userRoles.Contains("Admin");
@@ -19,8 +19,8 @@
         var isPrivilegedUser = isAdmin || isEditor || isWriter;
 
         // UI logic
-        var showSubscribeButton = !isPrivilegedUser && canSubscribe;
-        var showDashboardButton = isPrivilegedUser || !canSubscribe;
+        var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
+        var showDashboardButton = isPrivilegedUser;
 
         // Dashboard routing
         string dashboardController = null;
