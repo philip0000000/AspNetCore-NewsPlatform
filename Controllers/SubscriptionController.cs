@@ -2,6 +2,7 @@
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using Azure.Core;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -23,7 +24,7 @@ public class SubscriptionController : Controller
 
     public SubscriptionController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager, 
+        UserManager<ApplicationUser> userManager,
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
         IAntiforgery antiforgery,
@@ -46,7 +47,10 @@ public class SubscriptionController : Controller
 
     public async Task<IActionResult> SubscriptionConfirmationEmail()
     {
-        var user = await _userManager.GetUserAsync(User);
+        return View();
+    }
+
+    private async Task SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
         var htmlMessage = $@"
         <h3>Hi {user.UserName},</h2>
@@ -64,9 +68,8 @@ public class SubscriptionController : Controller
         {
             _logger.LogError($"Email sending failed: {ex.Message}");
         }
-
-        return View();
     }
+
 
     public async Task<IActionResult> Basic()
     {
@@ -97,14 +100,18 @@ public class SubscriptionController : Controller
 
     private async Task<string> GetViewForUser(string loggedInView, string defaultView)
     {
-        if (!User.Identity.IsAuthenticated)
+        if (User?.Identity?.IsAuthenticated != true)
             return defaultView;
 
-        var user = await _userManager.GetUserAsync(User); //Problem 
-        var roles = await _userManager.GetRolesAsync(user);
-        var hasSubscription = user?.HasSubscription ?? false; //HasSubscriptions == IsActive
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return defaultView;
 
-        if (roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer") || hasSubscription)
+        var canSubscribe = await _subscriptionStatusService.CanSubscribe(user.Id);
+        var roles = await _userManager.GetRolesAsync(user);
+        var isPrivilegedUser = roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer");
+
+        if (isPrivilegedUser || !canSubscribe)
             return defaultView;
 
         return loggedInView;
@@ -253,6 +260,9 @@ public class SubscriptionController : Controller
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            // Send confirmation email
+            await SendEmail(user);
 
             var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
             return Json(new
