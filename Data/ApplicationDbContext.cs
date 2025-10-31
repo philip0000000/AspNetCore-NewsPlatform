@@ -82,6 +82,10 @@ namespace AFHP_NewsSite.Data
             b.Entity<UserSummaryDto>()
             .ToView((string?)null) // no table/view
             .HasNoKey();
+
+            b.Entity<Payment>()
+            .Property(p => p.PaymentProcessor)
+            .HasConversion<string>();
         }
     }
 }
