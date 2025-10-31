@@ -82,6 +82,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 _context.Subscriptions.Update(subscription);
                 await _context.SaveChangesAsync();
             }
+            // TODO: Create PaymentException instead and handle StripeException in StripeManager
             catch (StripeException ex)
             {
                 var message = ex.StripeError?.Message ?? ex.Message;
@@ -130,6 +131,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 _context.Subscriptions.Update(subscription);
                 await _context.SaveChangesAsync();
             }
+            // TODO: Create PaymentException instead and handle StripeException in StripeManager
             catch (StripeException ex)
             {
                 var message = ex.StripeError?.Message ?? ex.Message;
