@@ -11,21 +11,13 @@ namespace AFHP_NewsSite.Services
             _context = context;
         }
 
-        // Rough logic how this works right now
-        // A user can only have one IsActive = true subscription
-        //   And if there is an active one, it will always be the last one created
+        // NOTE:
+        // This code assumes that only the last subscription created can have IsActive = true
         // If a subscription is beyond the Expires date it should be set to IsActive = false (updated daily?)
         // The grace period is the time between Payment.NextBilling and Subscription.Expires
         //   Expires is Initially set to NextBilling + 3(?) days
-        // A user can Cancel or Renew an active subscription if IsPaid = true & now < NextBilling
-        //   If cancelled no more payments should be charged, but subscription is still active until it expires
         // During and beyond the grace period if the user wants to subscribe again it will have to create a new subscription (new row in db)
-        //   IsActive must be set to false for the previous one, if subscribing during grace period
-        // It should be possible to downgrade (and get refunded or credited?) or upgrade immediately, if now < NextBilling.
-        //   Stripe: can just update the paymentId with another and it will handle refund/charge accordingly
-        // If subscription is not cancelled and IsPaid = false the status will have to be checked with payment processor daily
-        //   new subscription: for 3(?) days? renewals: during grace period. After that IsActive should be set to false
-
+        //   If subscribing again during the grace period, the previous subscription IsActive should be set to false
         public async Task<bool> CanSubscribe(string userId)
         {
             var subscriptions = await _context.Subscriptions

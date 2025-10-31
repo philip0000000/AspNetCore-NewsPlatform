@@ -18,6 +18,7 @@ public class SubscriptionController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
+    private readonly SubscriptionStatusService _subscriptionStatusService;
     private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
@@ -26,6 +27,7 @@ public class SubscriptionController : Controller
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
         IAntiforgery antiforgery,
+        SubscriptionStatusService subscriptionStatusService,
         PaymentProcessorHandler paymentProcessorHandler)
     {
         _context = context;
@@ -33,6 +35,7 @@ public class SubscriptionController : Controller
         _logger = logger;
         _emailSender = emailSender;
         _antiforgery = antiforgery;
+        _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
     }
 
@@ -115,16 +118,20 @@ public class SubscriptionController : Controller
             return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
         var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Json(new { success = false, message = "Could not find that user" });
+
+        if (!await _subscriptionStatusService.CanSubscribe(userId))
+            return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
+
+        // Also check privileged role?
+
         var user = await _context.Users
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.Payment)
             .FirstOrDefaultAsync(u => u.Id == userId);
-
         if (user == null)
             return Json(new { success = false, message = "Could not find that user" });
-
-        // NOTE: Should check here if User really can Subscribe
-
 
         // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
         //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
@@ -228,6 +235,7 @@ public class SubscriptionController : Controller
             //TODO: If isPaid is false here
             //   Schedule Azure Function to update flags later?
             //   Easier: Display a Refresh button to the user?
+            // If isPaid = true: should set any previous subscription to IsActive = false
 
             var typeName = paymentInfo.plan.Replace(" FirstMonth", ""); // TODO: Handle this better
             var sub = new AFHP_NewsSite.Models.Subscription
