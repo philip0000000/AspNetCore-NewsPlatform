@@ -75,20 +75,15 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             
             try
             {
-                await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
 
-                // Update database
-                currentPayment.NextBillingUtc = null;
-                _context.Subscriptions.Update(subscription);
-                await _context.SaveChangesAsync();
-            }
-            // TODO: Create PaymentException instead and handle StripeException in StripeManager
-            catch (StripeException ex)
-            {
-                var message = ex.StripeError?.Message ?? ex.Message;
-
-                // _logger.LogError("StripeException: {Message}", message);
-                StatusMessage = $"Stripe Error: {message}";
+                if (success)
+                {
+                    // Update database
+                    currentPayment.NextBillingUtc = null;
+                    _context.Subscriptions.Update(subscription);
+                    await _context.SaveChangesAsync();
+                }
             }
             catch (Exception ex)
             {
@@ -124,20 +119,15 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
 
             try
             {
-                await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, false);
+                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, false);
 
-                // Update database
-                currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe
-                _context.Subscriptions.Update(subscription);
-                await _context.SaveChangesAsync();
-            }
-            // TODO: Create PaymentException instead and handle StripeException in StripeManager
-            catch (StripeException ex)
-            {
-                var message = ex.StripeError?.Message ?? ex.Message;
-
-                // _logger.LogError("StripeException: {Message}", message);
-                StatusMessage = $"Stripe Error: {message}";
+                if (success)
+                {
+                    // Update database
+                    currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe
+                    _context.Subscriptions.Update(subscription);
+                    await _context.SaveChangesAsync();
+                }
             }
             catch (Exception ex)
             {
