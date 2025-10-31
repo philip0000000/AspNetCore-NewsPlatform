@@ -6,9 +6,9 @@
 @inject SubscriptionStatusService SubscriptionStatusService;
 
 @{
-    var user = UserManager.GetUserAsync(User).Result;
     var isAuthenticated = SignInManager.IsSignedIn(User);
-    var userRoles = isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var user = UserManager.GetUserAsync(User).Result;
+    var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
     var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
     var showSubscribeButton = !userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer") && canSubscribe;
 }
