@@ -3,6 +3,8 @@ using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,6 +51,87 @@ public class AdminOperationsService : IAdminOperationsService
         return result;
     }
 
+    public async Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize)
+    {
+        var query = _userManager.Users.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(u => u.Email.Contains(search) || u.FirstName.Contains(search) || u.LastName.Contains(search));
+
+        if (isActive.HasValue)
+            query = query.Where(u => u.IsActive == isActive.Value);
+
+        var totalCount = await query.CountAsync();
+
+        var users = await query
+            .OrderBy(u => u.Email)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        var result = new List<UserSummaryDto>();
+
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            if (!string.IsNullOrEmpty(role) && !roles.Contains(role))
+                continue;
+
+            result.Add(new UserSummaryDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                FullName = $"{user.FirstName} {user.LastName}",
+                Roles = roles.ToList(),
+                IsActive = user.IsActive
+            });
+        }
+
+        return new PagedResultVM<UserSummaryDto>
+        {
+            Items = result,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
+    public async Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize)
+    {
+        var query = _userManager.Users
+            .OrderBy(u => u.Email); // Optional: sort by email or another field
+
+        var totalCount = await query.CountAsync();
+
+        var users = await query
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        var result = new List<UserSummaryDto>();
+
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            result.Add(new UserSummaryDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                FullName = $"{user.FirstName} {user.LastName}",
+                Roles = roles.ToList(),
+                IsActive = user.IsActive
+            });
+        }
+
+        return new PagedResultVM<UserSummaryDto>
+        {
+            Items = result,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
     public async Task<UserSummaryDto?> GetUserByIdAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
@@ -89,7 +172,6 @@ public class AdminOperationsService : IAdminOperationsService
         return true;
     }
 
-
     public async Task<bool> DeleteUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
@@ -118,6 +200,38 @@ public class AdminOperationsService : IAdminOperationsService
         return roleResult.Succeeded;
     }
 
+    public async Task<UserDetailsVM?> GetUserDetailsAsync(string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return null;
+
+        var user = await _userManager.Users
+            .Include(u => u.Subscriptions)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == id);
+
+        if (user == null)
+            return null;
+
+        var roles = await _userManager.GetRolesAsync(user);
+
+        return new UserDetailsVM
+        {
+            Id = user.Id,
+            UserName = user.UserName ?? string.Empty,
+            Email = user.Email ?? string.Empty,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            DOB = user.DOB,
+            RegistrationDate = user.RegistrationDate,          
+            IsActive = user.IsActive,
+            EmailConfirmed = user.EmailConfirmed,
+            HasSubscription = user.Subscriptions?.Any(s =>
+                s.IsPaid && s.IsActive && s.Expires > DateTime.UtcNow) == true,
+            Roles = roles.OrderBy(r => r).ToList()
+        };
+    }
+
     public async Task<SubscriptionStatsDto> GetSubscriptionStatsAsync()
     {
         var subscriptions = await _subscriptionRepo.GetAllAsync();
@@ -131,6 +245,8 @@ public class AdminOperationsService : IAdminOperationsService
             Expired = expired
         };
     }
+
+    //TO DO: Revisit this method later
 
     //public async Task<SiteAnalyticsDto> GetSiteAnalyticsAsync()
     //{
@@ -150,26 +266,6 @@ public class AdminOperationsService : IAdminOperationsService
     //    };
     //}
 
-    //public async Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false)
-    //{
-    //    var articles = await _context.Articles
-    //        .Where(a => includeArchived || !a.ArticleStatus.StatusName.Equals("Archived"))
-    //        .Include(a => a.Category)
-    //        .Include(a => a.ArticleStatus)
-    //        .OrderByDescending(a => a.CreatedTime)
-    //        .ToListAsync();
-
-    //    return articles.Select(a => new ArticleDto
-    //    {
-    //        Id = a.Id,
-    //        Headline = a.Headline,
-    //        Category = a.Category?.Name ?? "Uncategorized",
-    //        Status = a.ArticleStatus?.StatusName ?? "Unknown",
-    //        Created = a.CreatedTime,
-    //        Published = a.PublishedTime,
-    //        IsEditorChoice = a.IsEditorChoice
-    //    }).ToList();
-    //}
 
     public async Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false)
     {
@@ -194,4 +290,5 @@ public class AdminOperationsService : IAdminOperationsService
         return articles;
     }
 
+    
 }

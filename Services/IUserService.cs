@@ -1,0 +1,25 @@
+﻿using AFHP_NewsSite.Models.DTOs;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Employee;
+using Microsoft.AspNetCore.Identity;
+
+
+namespace AFHP_NewsSite.Services
+{
+    public interface IUserService
+    {
+        
+        // User identity and profile
+        Task<UserDetailsVM?> GetUserDetailsAsync(string userId);
+        Task<UserSummaryDto?> GetUserByIdAsync(string userId);
+        Task<bool> CreateUserAsync(string email, string password, string role, string firstName, string lastName);
+        Task<bool> UpdateUserAsync(EditUserVM model);
+        Task<bool> DeleteUserAsync(string userId);
+        Task<bool> ToggleUserStatusAsync(string userId);
+
+        // Role management
+        Task<bool> UpdateUserRoleAsync(string userId, string newRole);
+    }
+}
+
+
