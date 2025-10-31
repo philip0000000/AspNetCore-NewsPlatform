@@ -2,6 +2,7 @@
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using Azure.Core;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -18,14 +19,16 @@ public class SubscriptionController : Controller
     private readonly ApplicationDbContext _context;
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
+    private readonly SubscriptionStatusService _subscriptionStatusService;
     private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
         ApplicationDbContext context,
-        UserManager<ApplicationUser> userManager, 
+        UserManager<ApplicationUser> userManager,
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
         IAntiforgery antiforgery,
+        SubscriptionStatusService subscriptionStatusService,
         PaymentProcessorHandler paymentProcessorHandler)
     {
         _context = context;
@@ -33,6 +36,7 @@ public class SubscriptionController : Controller
         _logger = logger;
         _emailSender = emailSender;
         _antiforgery = antiforgery;
+        _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
     }
 
@@ -43,7 +47,10 @@ public class SubscriptionController : Controller
 
     public async Task<IActionResult> SubscriptionConfirmationEmail()
     {
-        var user = await _userManager.GetUserAsync(User);
+        return View();
+    }
+
+    private async Task SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
         var htmlMessage = $@"
         <h3>Hi {user.UserName},</h2>
@@ -61,9 +68,8 @@ public class SubscriptionController : Controller
         {
             _logger.LogError($"Email sending failed: {ex.Message}");
         }
-
-        return View();
     }
+
 
     public async Task<IActionResult> Basic()
     {
@@ -94,14 +100,18 @@ public class SubscriptionController : Controller
 
     private async Task<string> GetViewForUser(string loggedInView, string defaultView)
     {
-        if (!User.Identity.IsAuthenticated)
+        if (User?.Identity?.IsAuthenticated != true)
             return defaultView;
 
-        var user = await _userManager.GetUserAsync(User); //Problem 
-        var roles = await _userManager.GetRolesAsync(user);
-        var hasSubscription = user?.HasSubscription ?? false; //HasSubscriptions == IsActive
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return defaultView;
 
-        if (roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer") || hasSubscription)
+        var canSubscribe = await _subscriptionStatusService.CanSubscribe(user.Id);
+        var roles = await _userManager.GetRolesAsync(user);
+        var isPrivilegedUser = roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer");
+
+        if (isPrivilegedUser || !canSubscribe)
             return defaultView;
 
         return loggedInView;
@@ -115,16 +125,20 @@ public class SubscriptionController : Controller
             return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
         var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Json(new { success = false, message = "Could not find that user" });
+
+        if (!await _subscriptionStatusService.CanSubscribe(userId))
+            return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
+
+        // Also check privileged role?
+
         var user = await _context.Users
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.Payment)
             .FirstOrDefaultAsync(u => u.Id == userId);
-
         if (user == null)
             return Json(new { success = false, message = "Could not find that user" });
-
-        // NOTE: Should check here if User really can Subscribe
-
 
         // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
         //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
@@ -228,6 +242,7 @@ public class SubscriptionController : Controller
             //TODO: If isPaid is false here
             //   Schedule Azure Function to update flags later?
             //   Easier: Display a Refresh button to the user?
+            // If isPaid = true: should set any previous subscription to IsActive = false
 
             var typeName = paymentInfo.plan.Replace(" FirstMonth", ""); // TODO: Handle this better
             var sub = new AFHP_NewsSite.Models.Subscription
@@ -245,6 +260,9 @@ public class SubscriptionController : Controller
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            // Send confirmation email
+            await SendEmail(user);
 
             var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
             return Json(new
