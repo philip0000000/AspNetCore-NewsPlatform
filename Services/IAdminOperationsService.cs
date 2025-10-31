@@ -1,17 +1,21 @@
 ﻿using AFHP_NewsSite.Models.DTOs;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Employee;
 
 namespace AFHP_NewsSite.Services.Interfaces
 {
     public interface IAdminOperationsService
     {
-        Task<List<UserSummaryDto>> GetAllUsersAsync();
-        Task<bool> UpdateUserRoleAsync(string userId, string newRole);
-        Task<bool> CreateUserAsync(string email, string password, string role, string firstName, string lastName);
+        
+        // User filtering for dashboards or reports
+        Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize);
+        Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize);
+
+        // Analytics and statistics
         Task<SubscriptionStatsDto> GetSubscriptionStatsAsync();
         //Task<SiteAnalyticsDto> GetSiteAnalyticsAsync();
+
+        // Content management
         Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false);
-        Task<UserSummaryDto?> GetUserByIdAsync(string userId);
-        Task<bool> ToggleUserStatusAsync(string userId);
-        Task<bool> DeleteUserAsync(string userId);
     }
 }

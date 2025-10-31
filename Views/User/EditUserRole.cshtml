@@ -1,0 +1,102 @@
+﻿@model EditUserRoleVM
+
+@{
+    ViewData["Title"] = "Edit User Role";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-1">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 fw-bold mb-1 text-primary">Edit Role for @Model.FullName</h1>
+            <p class="text-muted small mb-0">Update the user's assigned role and permissions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="AdminOperations" asp-action="Users" class="btn btn-info">
+                <i class="bi bi-arrow-left me-1"></i> Back to Users
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Form Section -->
+        <div class="col-lg-7 col-xl-6">
+            <div class="card shadow border-0 rounded">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-person-gear me-2"></i> Role Assignment
+                </div>
+                <div class="card-body">
+                    <form asp-action="EditUserRole" method="post" novalidate>
+                        <input type="hidden" asp-for="UserId" />
+
+                        <!-- Validation Summary -->
+                        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control" readonly />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CurrentRole" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                                <input asp-for="CurrentRole" class="form-control" readonly />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewRole" class="form-label"></label>
+                            <select asp-for="NewRole" class="form-select">
+                                <option value="">-- Select New Role --</option>
+                                @foreach (var role in Model.AvailableRoles)
+                                {
+                                    <option value="@role" selected="@(Model.NewRole == role)">
+                                        @role
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="NewRole" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i> Update Role
+                            </button>
+                            <a asp-controller="AdminOperations" asp-action="Users" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guidelines Section -->
+        <div class="col-lg-5 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-lightbulb me-2"></i> Guidelines
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Roles define access levels and permissions.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Only one role can be assigned at a time in this view.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Use Manage Roles for multi-role assignments if supported.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Changes take effect immediately after saving.</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-1"></i> Confirm role changes with the user if needed.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
