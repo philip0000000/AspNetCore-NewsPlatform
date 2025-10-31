@@ -1,8 +1,20 @@
 ﻿@page
 @model SubscriptionModel
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+
 @{
     ViewData["Title"] = "Subscriptions";
     ViewData["ActivePage"] = ManageNavPages.Subscriptions;
+
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+    var user = UserManager.GetUserAsync(User).Result;
+    var canSubscribe = Model.CanSubscribe();
+    var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var isPrivilegedUser = userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer");
+
+    // UI Logic
+    var showSubscribeButton = !isPrivilegedUser && canSubscribe;
 }
 <h3>Manage @ViewData["Title"]</h3>
 
@@ -14,7 +26,7 @@
 
             <partial name="_StatusMessage" for="StatusMessage" />
 
-            @if (Model.CanSubscribe())
+            @if (showSubscribeButton)
             {
                 <div>
                     <a class="btn btn-secondary mb-3" asp-controller="Subscription" asp-action="Index">Subscribe</a>
@@ -102,6 +114,9 @@
                         }
                     </tbody>
                 </table>
+            } else
+            {
+                <p>You don't have any subscriptions</p>
             }
         </div>
     </div>
