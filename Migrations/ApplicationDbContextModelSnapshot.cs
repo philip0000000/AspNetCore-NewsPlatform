@@ -294,6 +294,48 @@ namespace AFHP_NewsSite.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("AFHP_NewsSite.Models.ClaimMaster", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ClaimType")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ClaimValue")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "ClaimType", "ClaimValue", "Category" }, "UX_ClaimMasters_TypeValueCategory")
+                        .IsUnique();
+
+                    b.ToTable("ClaimMasters");
+                });
+
             modelBuilder.Entity("AFHP_NewsSite.Models.DTOs.UserSummaryDto", b =>
                 {
                     b.Property<string>("Email")

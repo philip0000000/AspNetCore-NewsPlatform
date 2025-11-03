@@ -36,6 +36,8 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IClaimsService, ClaimsService>();
+            builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
 
@@ -75,7 +77,10 @@ namespace AFHP_NewsSite
                 });
             }
 
-            var app = builder.Build(); 
+            var app = builder.Build();
+
+            // Call the seeder here
+            await ClaimSeeder.SeedClaimsMaster(app.Services);
 
             // Create a temporary service scope for database work
             // (a small, private area where we can use DI services and clean them up when done)

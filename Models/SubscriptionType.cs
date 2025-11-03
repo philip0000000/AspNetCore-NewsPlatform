@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AFHP_NewsSite.Models
 {
@@ -17,5 +18,6 @@ namespace AFHP_NewsSite.Models
 
         [Required]
         public decimal Price { get; set; }
+
     }
 }

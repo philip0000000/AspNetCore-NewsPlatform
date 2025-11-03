@@ -1,0 +1,107 @@
+﻿@using AFHP_NewsSite.ViewModels
+@using AFHP_NewsSite.ViewModels.Claims
+@model ClaimDetailsVM
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Claim Details";
+
+    string FormatDate(DateTime? dt) => dt.HasValue ? dt.Value.ToString("dd MMM yyyy, HH:mm") : "-";
+}
+
+<div class="container mt-3">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">
+                Claim: @Model.ClaimType
+            </h1>
+            <p class="text-muted mb-0">
+                Review the claim details, status, and metadata below.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+            @* //TO DO *@
+           @*  @if (Model.IsActive)
+            {
+                <form asp-action="SoftDeleteConfirmed" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Deactivate</button>
+                </form>
+            } *@
+            <a asp-action="Index" class="btn btn-info">Back to Claims</a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Claim Overview -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">Claim Overview</h5>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted small">Claim Type</div>
+                        <div>@Model.ClaimType</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted small">Claim Value</div>
+                        <div>@Model.ClaimValue</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted small">Category</div>
+                        <div>@(string.IsNullOrWhiteSpace(Model.Category) ? "—" : Model.Category)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted small">Description</div>
+                        <div>@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold text-muted small">Status</div>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                            <span class="text-muted ms-2 small">This claim is currently active.</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                            <span class="text-muted ms-2 small">This claim has been deactivated.</span>
+                        }
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="border rounded-3 p-3">
+                                <div class="text-muted small">Created</div>
+                                <div class="fw-semibold">@FormatDate(Model.CreatedOn)</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded-3 p-3">
+                                <div class="text-muted small">Last Updated</div>
+                                <div class="fw-semibold">@FormatDate(Model.ModifiedOn)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Extra Info -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h5 class="card-title mb-2">Additional Information</h5>
+                    <p class="text-muted small mb-0">
+                        Use this section for audit logs, related entities, or future extensions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
