@@ -78,9 +78,6 @@ namespace AFHP_NewsSite.Controllers
         }
 
 
-
-
-
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> EditUserRole(string userId)
@@ -89,7 +86,15 @@ namespace AFHP_NewsSite.Controllers
             if (user == null) return NotFound();
 
             var currentRole = user.Roles.FirstOrDefault() ?? "None";
-            var allRoles = new List<string> { "Reader", "Writer", "Editor", "Admin" };
+
+            var availableRoles = await _roleManager.Roles
+                .OrderBy(r => r.Name)
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Name,
+                    Text = r.Name
+                })
+                .ToListAsync();
 
             var vm = new EditUserRoleVM
             {
@@ -98,7 +103,7 @@ namespace AFHP_NewsSite.Controllers
                 FullName = user.FullName,
                 CurrentRole = currentRole,
                 NewRole = currentRole,
-                AvailableRoles = allRoles
+                AvailableRoles = availableRoles
             };
 
             return View(vm);
@@ -106,15 +111,32 @@ namespace AFHP_NewsSite.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        public async Task<IActionResult> EditUserRole(string userId, string newRole)
+        public async Task<IActionResult> EditUserRole(EditUserRoleVM model)
         {
-            var success = await _userService.UpdateUserRoleAsync(userId, newRole);
+            if (!ModelState.IsValid)
+            {
+                model.AvailableRoles = await _roleManager.Roles
+                    .OrderBy(r => r.Name)
+                    .Select(r => new SelectListItem
+                    {
+                        Value = r.Name,
+                        Text = r.Name
+                    })
+                    .ToListAsync();
+
+                TempData["Error"] = "Please correct the errors and try again.";
+                return View(model);
+            }
+
+            var success = await _userService.UpdateUserRoleAsync(model.UserId, model.NewRole);
             TempData[success ? "Success" : "Error"] = success
                 ? "User role updated successfully."
                 : "Failed to update user role.";
 
             return RedirectToAction("Users", "AdminOperations");
         }
+
+
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
@@ -127,6 +149,7 @@ namespace AFHP_NewsSite.Controllers
 
             return RedirectToAction("Users", "AdminOperations");
         }
+
 
         [Authorize(Roles = "Admin")]
         [HttpPost]

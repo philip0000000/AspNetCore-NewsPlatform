@@ -1,4 +1,6 @@
-﻿namespace AFHP_NewsSite.ViewModels
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace AFHP_NewsSite.ViewModels
 { 
     public class EditUserRoleVM
     {
@@ -7,7 +9,8 @@
         public string FullName { get; set; }
         public string CurrentRole { get; set; }
         public string NewRole { get; set; }
-        public List<string> AvailableRoles { get; set; } = new();
+        public List<SelectListItem> AvailableRoles { get; set; } = new();
+
     }
 
 }

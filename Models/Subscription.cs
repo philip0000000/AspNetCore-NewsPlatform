@@ -1,4 +1,5 @@
 ﻿using AFHP_NewsSite.ViewModels;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 
 namespace AFHP_NewsSite.Models
@@ -8,7 +9,7 @@ namespace AFHP_NewsSite.Models
         [Key]
         public int Id { get; set; }
 
-        [Required]
+        [Required, Precision(18, 2)]
         public decimal Price { get; set; }
 
         [Required]

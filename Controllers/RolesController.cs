@@ -38,15 +38,7 @@ namespace AFHP_NewsSite.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            try
-            {
-                return View(new RoleCreateVM());
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error rendering Create Role form.");
-                return View("Error");
-            }
+            return View(new RoleCreateVM());
         }
 
         // POST: /Roles/Create
@@ -54,13 +46,10 @@ namespace AFHP_NewsSite.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RoleCreateVM model)
         {
+            if (!ModelState.IsValid) return View(model);
+
             try
             {
-                if (!ModelState.IsValid)
-                {
-                    return View(model);
-                }
-
                 var (result, id) = await _roleService.CreateAsync(model);
                 if (result.Succeeded)
                 {
@@ -69,9 +58,7 @@ namespace AFHP_NewsSite.Controllers
                 }
 
                 foreach (var e in result.Errors)
-                {
                     ModelState.AddModelError(string.Empty, e.Description);
-                }
 
                 return View(model);
             }
@@ -104,13 +91,10 @@ namespace AFHP_NewsSite.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(RoleEditVM model)
         {
+            if (!ModelState.IsValid) return View(model);
+
             try
             {
-                if (!ModelState.IsValid)
-                {
-                    return View(model);
-                }
-
                 var result = await _roleService.UpdateAsync(model);
                 if (result.Succeeded)
                 {
@@ -119,9 +103,7 @@ namespace AFHP_NewsSite.Controllers
                 }
 
                 foreach (var e in result.Errors)
-                {
                     ModelState.AddModelError(string.Empty, e.Description);
-                }
 
                 return View(model);
             }
@@ -149,30 +131,49 @@ namespace AFHP_NewsSite.Controllers
             }
         }
 
-        // POST: /Roles/Delete/{id}
+        // POST: /Roles/SoftDelete/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(string id)
+        public async Task<IActionResult> SoftDelete(string id)
         {
             try
             {
-                var result = await _roleService.DeleteAsync(id);
-                if (result.Succeeded)
-                {
-                    TempData["Success"] = "Role deleted.";
-                }
-                else
-                {
-                    TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
-                }
+                var result = await _roleService.SoftDeleteAsync(id);
+                TempData[result.Succeeded ? "Success" : "Error"] =
+                    result.Succeeded
+                        ? "Role deactivated successfully."
+                        : string.Join(" ", result.Errors.Select(e => e.Description));
 
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error deleting role. RoleId: {RoleId}", id);
+                _logger.LogError(ex, "Error deactivating role. RoleId: {RoleId}", id);
+                return View("Error");
+            }
+        }
+
+        // POST: /Roles/Restore/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restore(string id)
+        {
+            try
+            {
+                var result = await _roleService.RestoreAsync(id);
+                TempData[result.Succeeded ? "Success" : "Error"] =
+                    result.Succeeded
+                        ? "Role restored successfully."
+                        : string.Join(" ", result.Errors.Select(e => e.Description));
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error restoring role. RoleId: {RoleId}", id);
                 return View("Error");
             }
         }
     }
 }
+

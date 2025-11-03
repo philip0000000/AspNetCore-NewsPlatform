@@ -33,6 +33,7 @@
                         <!-- Validation Summary -->
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
+                        <!-- Email -->
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label"></label>
                             <div class="input-group">
@@ -41,6 +42,7 @@
                             </div>
                         </div>
 
+                        <!-- Current Role -->
                         <div class="mb-3">
                             <label asp-for="CurrentRole" class="form-label"></label>
                             <div class="input-group">
@@ -49,16 +51,11 @@
                             </div>
                         </div>
 
+                        <!-- New Role Dropdown -->
                         <div class="mb-3">
                             <label asp-for="NewRole" class="form-label"></label>
-                            <select asp-for="NewRole" class="form-select">
+                            <select asp-for="NewRole" class="form-select" asp-items="Model.AvailableRoles">
                                 <option value="">-- Select New Role --</option>
-                                @foreach (var role in Model.AvailableRoles)
-                                {
-                                    <option value="@role" selected="@(Model.NewRole == role)">
-                                        @role
-                                    </option>
-                                }
                             </select>
                             <span asp-validation-for="NewRole" class="text-danger small"></span>
                         </div>
