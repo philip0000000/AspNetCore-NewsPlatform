@@ -2,13 +2,14 @@
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
-using Azure.Core;
+using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
+using System.Globalization;
 
 public class SubscriptionController : Controller
 {
@@ -45,12 +46,12 @@ public class SubscriptionController : Controller
         return View();
     }
 
-    public async Task<IActionResult> SubscriptionConfirmationEmail()
+    public IActionResult SubscriptionConfirmationEmail()
     {
         return View();
     }
 
-    private async Task SendEmail(ApplicationUser user) {
+    private async Task<bool> SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
         var htmlMessage = $@"
         <h3>Hi {user.UserName},</h2>
@@ -63,10 +64,14 @@ public class SubscriptionController : Controller
         {
             await _emailSender.SendEmailAsync(user.Email, subject, htmlMessage);
             _logger.LogInformation($"Confirmation email sent to {user.Email}");
+
+            return true;
         }
         catch (Exception ex)
         {
             _logger.LogError($"Email sending failed: {ex.Message}");
+
+            return false;
         }
     }
 
@@ -119,6 +124,53 @@ public class SubscriptionController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateCardSubscription(CardPaymentVM cardPaymentVM)
+    {
+        if (User?.Identity?.IsAuthenticated != true) {
+            ModelState.AddModelError(string.Empty, "You must be logged in to subscribe!");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) {
+            ModelState.AddModelError(string.Empty, "Could not find User");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!await _subscriptionStatusService.CanSubscribe(user.Id)) {
+            ModelState.AddModelError(string.Empty, "Cannot subscribe, check if you already have a subscription");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ModelState.AddModelError(string.Empty, "Invalid Input");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
+        {
+            ModelState.AddModelError("ExpiryDate", "Must be in the future");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        // Create new subscription
+        // NOTE: 
+
+        // Send confirmation email
+        // var success = await SendEmail(user);
+        // TODO: Check if sending email didn't succeed, display Retry button?
+
+        cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
+        ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important or it will not get updated
+
+        return PartialView("_CardPaymentForm", cardPaymentVM);
+        // return View("SubscriptionConfirmationEmail");
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfo paymentInfo)
     {
         if (User?.Identity?.IsAuthenticated != true)
@@ -126,7 +178,7 @@ public class SubscriptionController : Controller
 
         var userId = _userManager.GetUserId(User);
         if (userId == null)
-            return Json(new { success = false, message = "Could not find that user" });
+            return Json(new { success = false, message = "Could not find User" });
 
         if (!await _subscriptionStatusService.CanSubscribe(userId))
             return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
@@ -262,7 +314,8 @@ public class SubscriptionController : Controller
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
             // Send confirmation email
-            await SendEmail(user);
+            var success = await SendEmail(user);
+            // TODO: Check if sending email didn't succeed, display Retry button?
 
             var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
             return Json(new
@@ -292,6 +345,16 @@ public class SubscriptionController : Controller
                 message = $"Unexpected error: {ex.Message}"
             });
         }
+    }
+
+    static bool IsExpiryInFuture(string expiry)
+    {
+        if (!DateTime.TryParseExact(expiry, "MM/yy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime expDate))
+            return false;
+
+        expDate = new DateTime(expDate.Year, expDate.Month, DateTime.DaysInMonth(expDate.Year, expDate.Month)); // End of Month
+
+        return expDate >= DateTime.Today;
     }
 
     public record PaymentInfo

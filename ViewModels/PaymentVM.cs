@@ -7,6 +7,8 @@ namespace AFHP_NewsSite.ViewModels
     {
         public ApplicationUser User { get; set; }
         public string Type { get; set; } = string.Empty;
+
+        public CardPaymentVM CardPaymentVM;
     }
 }
 

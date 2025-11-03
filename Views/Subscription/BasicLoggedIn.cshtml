@@ -5,13 +5,13 @@
 @{
     ViewData["Title"] = "Subscribe to Basic Plan";
     var user = await UserManager.GetUserAsync(User);
-    var paymentVM = new PaymentVM { User = user!, Type = "Basic" };
+    var paymentVM = new PaymentVM { User = user!, Type = "Basic", CardPaymentVM = new CardPaymentVM { Type = "Basic" } };
 }
 
 <div class="container py-5">
     <h1 class="text-center">Subscribe to AFHP News</h1>
     <div class="text-center mt-4 text-muted small">
-        <p>You're logged in. Here's our introductory offer for the Bas plan. <strong>No commitment period.</strong></p>
+        <p>You're logged in. Here's our introductory offer for the Basic plan. <strong>No commitment period.</strong></p>
     </div>
 
     <div class="row justify-content-center g-4 mt-4 align-items-start text-center">

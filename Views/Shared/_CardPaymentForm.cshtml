@@ -1,30 +1,41 @@
-﻿@model PaymentVM
+﻿@model CardPaymentVM
 
 <div class="card shadow-sm h-100">
     <div class="card-header bg-light py-2">
-        <h5 class="mb-0">Payment Information</h5>
+        <h5 class="mb-0">Card Payment Information</h5>
     </div>
     <div class="card-body py-3">
-        <form asp-action="SubscriptionConfirmationEmail" method="post">
+        <form id="card-subscription-form" asp-action="CreateCardSubscription" method="post">
             <div class="mb-3">
-                <label for="cardNumber" class="form-label">Card Number</label>
-                <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="16" required>
+                <label asp-for="CardNumber" class="form-label"></label>
+                <input asp-for="CardNumber" type="text" class="form-control" placeholder="1234 5678 9012 3456">
+                <span asp-validation-for="CardNumber" class="text-danger"></span>
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="expiryDate" class="form-label">Expiry Date</label>
-                    <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY" maxlength="5" required>
+                    <label asp-for="ExpiryDate" class="form-label"></label>
+                    <input asp-for="ExpiryDate" type="text" class="form-control" placeholder="MM/YY">
+                    <span asp-validation-for="ExpiryDate" class="text-danger"></span>
                 </div>
                 <div class="col-md-6 mb-3">
-                    <label for="cvv" class="form-label">CVV</label>
-                    <input type="text" class="form-control" id="cvv" placeholder="123" maxlength="3" required>
+                    <label asp-for="CVV" class="form-label"></label>
+                    <input asp-for="CVV" type="text" class="form-control" id="cvv" placeholder="123">
+                    <span asp-validation-for="CVV" class="text-danger"></span>
                 </div>
             </div>
             <div class="mb-3">
-                <label for="cardholderName" class="form-label">Cardholder Name</label>
-                <input type="text" class="form-control" id="cardholderName" placeholder="Full Name" required>
+                <label asp-for="CardholderName" class="form-label"></label>
+                <input asp-for="CardholderName" type="text" class="form-control" placeholder="Full Name">
+                <span asp-validation-for="CardholderName" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary w-100">Approve Purchase</button>
+
+            <input asp-for="Type" type="hidden"/>
+            <input asp-for="Redirect" type="hidden"/>
+
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <button id="card-submit-button" type="submit" class="btn btn-primary w-100">Purchase @Model.Type Subscription</button>
+
             <p class="text-muted small mt-2 text-center">
                 By subscribing, you agree to our <a href="#">terms and conditions</a>.
             </p>
@@ -32,3 +43,32 @@
     </div>
 </div>
 
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+<script>
+    $(function() {
+        $(document).one('submit', '#card-subscription-form', function (e) {
+            e.preventDefault();
+
+            const form = $(this);
+            const container = $("#card-partial-container");
+            $.ajax({
+                type: form.attr('method'),
+                url: form.attr('action'),
+                data: form.serialize(),
+                success: function (result) {
+                    container.html(result);
+
+                    const redirect = $("#Redirect").val();
+                    if (redirect)
+                        window.location.href = redirect;
+                },
+                error: function () {
+                    alert("Something went wrong. Please try again.");
+                }
+            });
+        });
+    });
+</script>

@@ -5,14 +5,14 @@
         <h5 class="mb-0">Stripe Payment Information</h5>
     </div>
     <div class="card-body py-3">
-        <form id="subscription-form">
-            <div class="form-floating mb-3">
-                <input type="text" class="form-control" name="name" id="name" value="@Model.User.FirstName @Model.User.LastName" disabled />
-                <label for="name" class="form-label">Name</label>
-            </div>
+        <form id="stripe-subscription-form">
             <div class="form-floating mb-3">
                 <input type="email" class="form-control" name="email" id="email" value="@Model.User.Email" disabled />
                 <label for="name" class="form-label">Email</label>
+            </div>
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" name="name" id="name" value="@Model.User.FirstName @Model.User.LastName" disabled />
+                <label for="name" class="form-label">Name</label>
             </div>
             <div class="form-floating mb-3">
                 <input type="text" class="form-control" name="address" id="address" />
@@ -36,7 +36,7 @@
             <div id="stripe-card-element"></div>
             <p id="stripe-card-errors"></p>
 
-            <button id="submit-button" type="submit" class="btn btn-primary w-100">Purchase @Model.Type Subscription</button>
+            <button id="stripe-submit-button" type="submit" class="btn btn-primary w-100">Purchase @Model.Type Subscription</button>
 
             <p class="text-muted small mt-2 text-center">
                 By subscribing, you agree to our <a href="#">terms and conditions</a>.
@@ -64,9 +64,9 @@
     });
 
     // Handle form submission
-    const form = document.getElementById('subscription-form');
+    const form = document.getElementById('stripe-subscription-form');
     form.addEventListener('submit', async function(event) {
-        this.querySelector('#submit-button').disabled = true;
+        this.querySelector('#stripe-submit-button').disabled = true;
         event.preventDefault();
 
         const { paymentMethod, error } = await stripe.createPaymentMethod({
@@ -76,7 +76,7 @@
 
         if (error) {
             document.getElementById('stripe-card-errors').textContent = error.message;
-            this.querySelector('#submit-button').disabled = false;
+            this.querySelector('#stripe-submit-button').disabled = false;
         } else {
             const response = await fetch('/Subscription/CreateStripeSubscription', {
                 method: 'POST',
@@ -105,7 +105,7 @@
 
                     if (error) {
                         document.getElementById('stripe-card-errors').textContent = error.message;
-                        this.querySelector('#submit-button').disabled = false;
+                        this.querySelector('#stripe-submit-button').disabled = false;
                     }
                     else {
                         window.location.href = '/Subscription/SubscriptionConfirmationEmail';
@@ -115,7 +115,7 @@
                 }
             } else {
                 document.getElementById('stripe-card-errors').textContent = result.message;
-                this.querySelector('#submit-button').disabled = false;
+                this.querySelector('#stripe-submit-button').disabled = false;
             }
         }
     });

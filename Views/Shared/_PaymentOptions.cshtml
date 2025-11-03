@@ -12,26 +12,26 @@
             <button class="btn btn-dark" type="button" onclick="toggleCardForm()">
                 <i class="bi bi-credit-card"></i> Card Payment (Visa / Mastercard / Adyen)
             </button>
+             <div id="cardFormContainer" class="mt-3" style="display: none;">
+                <div id="card-partial-container" class="border rounded p-3 bg-light">
+                    @await Html.PartialAsync("_CardPaymentForm", @Model.CardPaymentVM)
+                </div>
+            </div>
+
             <button class="btn btn-dark" type="button">
                 <i class="bi bi-bank"></i> Bank Account (Klarna)
             </button>
             <button class="btn btn-dark" type="button">
                 <i class="bi bi-clock-history"></i> Pay Later (Klarna)
             </button>
+
             <button class="btn btn-dark" type="button" onclick="toggleStripeForm()">
                 <i class="bi bi-credit-card"></i> Stripe Payment
             </button>
-        </div>
-
-        <div id="cardFormContainer" class="mt-3" style="display: none;">
-            <div class="border rounded p-3 bg-light">
-                @await Html.PartialAsync("_CardPaymentForm", @Model)
-            </div>
-        </div>
-
-        <div id="stripeFormContainer" class="mt-3" style="display: none;">
-            <div class="border rounded p-3 bg-light">
-                @await Html.PartialAsync("_StripePaymentForm", @Model)
+            <div id="stripeFormContainer" class="mt-3" style="display: none;">
+                <div class="border rounded p-3 bg-light">
+                    @await Html.PartialAsync("_StripePaymentForm", @Model)
+                </div>
             </div>
         </div>
 
