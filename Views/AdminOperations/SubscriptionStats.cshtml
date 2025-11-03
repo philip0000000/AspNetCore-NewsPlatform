@@ -1,0 +1,162 @@
+﻿@model SubscriptionStatsVM
+
+@{
+    ViewData["Title"] = "Subscription Statistics";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">Subscription Statistics</h1>
+            <p class="text-muted mb-0">Charts showing subscription stats</p>
+        </div>
+    </div>
+    <div>
+        <div>
+            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">
+                        Subscriptions by Plan
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" data-bs-target="#pills-contact" type="button" role="tab" aria-controls="pills-contact" aria-selected="false">
+                        Revenue Share by Plan
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">
+                        Subscriptions by Month
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
+                    <div>
+                        <canvas id="subsByPlanChart" class="w-75 h-75"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab" tabindex="0">
+                    <div>
+                        <canvas id="revenueByPlanChart" class="w-50 h-50"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">
+                    <div>
+                        <canvas id="subsByMonthChart" class="w-75 h-75"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('subsByPlanChart');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Labels)),
+        datasets: [{
+          label: '# of Subscriptions',
+          data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Data)),
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: v => Number.isInteger(v) ? v : null,
+              stepSize: 1
+            }
+          }
+        }
+      }
+    });
+</script>
+
+<script>
+    async function loadRevenueByPlanStats() {
+        const response = await fetch('/AdminOperations/RevenueByPlanStats', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+
+        const result = await response.json();
+
+        const ctx = document.getElementById('revenueByPlanChart');
+
+        new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: result.labels,
+            datasets: [{
+              label: 'Amount By Plan',
+              data: result.data,
+              hoverOffset: 4
+            }]
+          },          
+        });
+    }
+
+    loadRevenueByPlanStats();
+</script>
+
+<script>
+    async function loadSubsByMonthStats() {
+        const currentYear = new Date().getFullYear();
+
+        const response = await fetch('/AdminOperations/SubsByMonthStats', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            year: currentYear,
+          })
+        });
+
+        const result = await response.json();
+
+        const ctx = document.getElementById('subsByMonthChart');
+
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: result.labels,
+            datasets: [{
+              label: 'Subscriptions by Month - Year ' + currentYear,
+              data:  result.data,
+              fill: false,
+              borderColor: 'rgb(75, 192, 192)',
+              tension: 0.1
+            }]
+          },
+          options: {
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: v => Number.isInteger(v) ? v : null,
+                  stepSize: 1
+                }
+              }
+            }
+          }
+        });
+    }
+
+    loadSubsByMonthStats();
+</script>
