@@ -1,13 +1,9 @@
 ﻿using AFHP_NewsSite.Models;
-using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services.Interfaces;
-using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -47,14 +43,6 @@ namespace AFHP_NewsSite.Controllers
             return View(users);
         }
 
-        
-        [HttpGet]
-        public async Task<IActionResult> SubscriptionStats()
-        {
-            var stats = await _adminService.GetSubscriptionStatsAsync();
-            return View(stats);
-        }
-
         [HttpGet]
         public async Task<IActionResult> GetAllArticles(bool includeArchived = false)
         {
@@ -69,6 +57,43 @@ namespace AFHP_NewsSite.Controllers
         //     var analytics = await _adminService.GetSiteAnalyticsAsync();
         //     return View(analytics);
         // }
+
+        [HttpGet]
+        public async Task<IActionResult> SubscriptionStats()
+        {
+            var viewModel = await _adminService.GetSubsByTypeStatsAsync();
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RevenueByPlanStats()
+        {
+            var viewModel = await _adminService.GetSubsRevenueByTypeStatsAsync();
+
+            return Json(new
+            {
+                labels = viewModel.Labels,
+                data = viewModel.Data,
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SubsByMonthStats([FromBody] StatsDTO input)
+        {
+            var viewModel = await _adminService.GetSubsByMonthStatsAsync(input.year ?? 2025);
+
+            return Json(new
+            {
+                labels = viewModel.Labels,
+                data = viewModel.Data,
+            });
+        }
+    }
+
+    public record StatsDTO
+    {
+        public int? year { get; set; }
     }
 }
 

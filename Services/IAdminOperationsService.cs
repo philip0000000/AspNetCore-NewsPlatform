@@ -17,5 +17,10 @@ namespace AFHP_NewsSite.Services.Interfaces
 
         // Content management
         Task<List<ArticleDto>> GetAllArticlesAsync(bool includeArchived = false);
+
+        // Subscription statistics charts
+        Task<SubscriptionStatsVM> GetSubsByTypeStatsAsync();
+        Task<SubscriptionStatsVM> GetSubsRevenueByTypeStatsAsync();
+        Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year);
     }
 }

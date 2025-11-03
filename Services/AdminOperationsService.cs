@@ -290,5 +290,78 @@ public class AdminOperationsService : IAdminOperationsService
         return articles;
     }
 
-    
+    public async Task<SubscriptionStatsVM> GetSubsByTypeStatsAsync()
+    {
+        // Subcriptions by Type
+
+        var stats = await _context.Subscriptions
+            .Include(s => s.SubscriptionType)
+            .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new 
+            {
+                Type = type,
+                Count = subscriptions.Count()
+            })
+            .OrderBy(g => g.Type)
+            .ToListAsync();
+
+        var viewModel = new SubscriptionStatsVM();
+        foreach (var item in stats)
+        {
+            viewModel.Labels.Add(item.Type);
+            viewModel.Data.Add(item.Count);
+        }
+
+        return viewModel;
+    }
+
+    public async Task<SubscriptionStatsVM> GetSubsRevenueByTypeStatsAsync()
+    {
+        // Revenue by Type
+
+        var stats = await _context.Subscriptions
+            .Include(s => s.SubscriptionType)
+            .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new
+            {
+                Type = type,
+                Sum = subscriptions.Sum(s => s.Price)
+            })
+            .OrderBy(g => g.Type)
+            .ToListAsync();
+
+        var viewModel = new SubscriptionStatsVM();
+        foreach (var item in stats)
+        {
+            viewModel.Labels.Add(item.Type);
+            viewModel.Data.Add((int) item.Sum);
+        }
+
+        return viewModel;
+    }
+
+    public async Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year)
+    {
+        // Subs by Month
+
+        var stats = await _context.Subscriptions
+            .Where(s => s.Created.Year == year)
+            .GroupBy(s => s.Created.Month, (month, subscriptions) => new
+            {
+                Month = month,
+                Count = subscriptions.Count()
+            })
+            .OrderBy(g => g.Month)
+            .ToListAsync();
+        
+        var viewModel = new SubscriptionStatsVM();
+        for (int m = 1; m <= 12; m++)
+        {
+            viewModel.Labels.Add(new DateTime(2025, m, 1).ToString("MMMM"));
+            viewModel.Data.Add(0);
+        }
+
+        foreach (var item in stats)
+            viewModel.Data[item.Month - 1] = (int) item.Count;
+
+        return viewModel;
+    }
 }
