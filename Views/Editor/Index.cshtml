@@ -153,14 +153,13 @@
 
             <h4 class="mt-5">Approved Articles (Ready to Publish)</h4>
             <!-- Table shows only user articles -->
-            <table class="table table-hover align-middle dashboard-table2">
+            <table class="table table-hover align-middle dashboard-table">
                 <thead class="table-light">
                     <tr>
                         <th>Title</th>
                         <th>Author Name</th>
                         <th>Status</th>
                         <th>Created</th>
-                        <th>Editor's choice</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -179,25 +178,11 @@
                                 <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
-                                <td>
-                                    @if (a.IsEditorChoice)
-                                    {
-                                        <span class="badge bg-success">Yes</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">No</span>
-                                    }
-                                </td>
                                 <td class="text-end">
                                     <div class="d-flex justify-content-end gap-1 flex-wrap">
                                         <a asp-controller="Editor" asp-action="PublishArticle" asp-route-id="@a.Id"
                                             class="btn btn-info btn-sm px-2 py-1" title="Publish">
                                             <i class="bi bi-upload"></i>
-                                        </a>
-                                        <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
-                                            class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
-                                            <i class="bi bi-star-fill"></i>
                                         </a>
                                     </div>
                                 </td>
@@ -256,12 +241,6 @@
                                         <a asp-controller="Editor" asp-action="ToggleEditorsChoice" asp-route-id="@a.Id"
                                            class="btn btn-info btn-sm px-2 py-1" title="Toggle Editor's Choice">
                                             <i class="bi bi-star-fill"></i>
-                                        </a>
-                                        <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
-                                           class="btn btn-danger btn-sm px-2 py-1"
-                                           title="Delete this article"
-                                           onclick="return confirm('Are you sure you want to delete this article?');">
-                                            <i class="bi bi-trash"></i>
                                         </a>
                                         <a asp-controller="Editor" asp-action="ArchiveArticle" asp-route-id="@a.Id"
                                            class="btn btn-warning btn-sm px-2 py-1"
