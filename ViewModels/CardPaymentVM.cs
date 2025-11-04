@@ -13,7 +13,7 @@ namespace AFHP_NewsSite.ViewModels
 
         [Required(ErrorMessage = "Card number is required.")]
         [Display(Name="Card Number")]
-        [RegularExpression(@"^\d{16}$", ErrorMessage = "Card number must be exactly 16 digits.")]
+        [RegularExpression(@"^(\d{4}\s?){4}$", ErrorMessage = "Card number must be exactly 16 digits.")]
         public string CardNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Expiry date is required.")]
