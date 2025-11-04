@@ -3,9 +3,15 @@
 @inject UserManager<ApplicationUser> UserManager
 
 @{
-    ViewData["Title"] = "Subscribe to Premium Plus Plan";
     var user = await UserManager.GetUserAsync(User);
-    var paymentVM = new PaymentVM { User = user!, Type = "Premium Plus" };
+
+    var subscriptionPlan = "Premium Plus";
+    ViewData["Title"] = "Subscribe to Premium Plus Plan";
+    var paymentVM = new PaymentVM
+    {
+        User = user!,
+        Type = subscriptionPlan
+    };
 }
 
 <div class="container py-5">
