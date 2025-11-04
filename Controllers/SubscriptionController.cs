@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
+using System;
 using System.Globalization;
+using static SubscriptionController;
 
 public class SubscriptionController : Controller
 {
@@ -150,22 +152,57 @@ public class SubscriptionController : Controller
 
         if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
         {
-            ModelState.AddModelError("ExpiryDate", "Must be in the future");
+            ModelState.AddModelError("ExpiryDate", "Date must be in the future");
             return PartialView("_CardPaymentForm", cardPaymentVM);
         }
 
-        // Create new subscription
-        // NOTE: 
+        // Create Payment and Models.Subscription
 
-        // Send confirmation email
-        // var success = await SendEmail(user);
-        // TODO: Check if sending email didn't succeed, display Retry button?
+        try
+        {
+            var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
+            var payment = new Payment
+            {
+                PaymentProcessor = PaymentProcessor.Card,
+                PriceId = cardPaymentVM.Type,
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd
+            };
 
-        cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
-        ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important or it will not get updated
+            var typeName = cardPaymentVM.Type.Replace(" FirstMonth", ""); // TODO: Handle this better
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
+            var sub = new AFHP_NewsSite.Models.Subscription
+            {
+                User = user,
+                SubscriptionType = subscriptionType,
+                Price = subscriptionType.Price,
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
+                IsPaid = true,
+                IsActive = true,
+                Payment = payment
+            };
 
-        return PartialView("_CardPaymentForm", cardPaymentVM);
-        // return View("SubscriptionConfirmationEmail");
+            _context.Subscriptions.Add(sub);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            // Send confirmation email
+            var success = await SendEmail(user);
+            // TODO: Check if sending email didn't succeed, display Retry button?
+
+            cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
+            ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important, or it will not get updated
+
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
+            ModelState.AddModelError(string.Empty, $"Unexpected error: {ex.Message}");
+
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
     }
 
 
