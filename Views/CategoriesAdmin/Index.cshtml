@@ -1,0 +1,232 @@
+﻿@using AFHP_NewsSite.ViewModels
+@using AFHP_NewsSite.ViewModels.Categories
+@model PagedResultVM<CategoryListItemVM>
+
+@{
+    ViewData["Title"] = "Categories";
+    var filter = (CategoryListFilterVM)ViewBag.Filter;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-1">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">Categories Management</h1>
+            <p class="text-muted mb-0">
+                Manage article categories, review article counts, and control availability.
+            </p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Create New Category
+            </a>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Success"] is string sMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@sMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string eMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@eMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Bar -->
+    <form method="get" asp-action="Index" asp-controller="CategoriesAdmin" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input name="Search" value="@filter.Search" class="form-control"
+                   placeholder="Search by category name..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="IsActive" class="form-select">
+                <option value="">All Status</option>
+                <option value="true" selected="@(filter.IsActive == true)">Active</option>
+                <option value="false" selected="@(filter.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Page Size</label>
+            <select name="PageSize" class="form-select">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@size" selected="@(filter.PageSize == size)">@size / page</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+            <a asp-action="Index" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+    </form>
+
+    <!-- Table / Empty state -->
+    @if (Model.Items.Any())
+    {
+        <div class="card shadow border-0 rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="width: 30%;">Name</th>
+                                <th style="width: 20%;">Articles</th>
+                                <th style="width: 20%;">Status</th>
+                                <th class="text-end" style="width: 30%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Items)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@c.Name</td>
+                                    <td>@c.ArticleCount</td>
+                                    <td>
+                                        @if (c.IsActive)
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Inactive</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@c.Id"
+                                           class="btn btn-sm btn-info me-2"><i class="bi bi-eye"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@c.Id"
+                                           class="btn btn-sm btn-primary me-2"><i class="bi bi-pencil-square"></i></a>
+
+                                        @if (c.IsActive)
+                                        {
+                                            <button class="btn btn-sm btn-danger"
+                                                    type="button"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmDeactivateModal"
+                                                    data-cat-id="@c.Id"
+                                                    data-cat-name="@c.Name">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-success"
+                                                    type="button"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmRestoreModal"
+                                                    data-cat-id="@c.Id"
+                                                    data-cat-name="@c.Name">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pager -->
+        <partial name="~/Views/Shared/_Pagination.cshtml"
+                 model="new PagedResultVM<object> { Items = Array.Empty<object>(), TotalCount = Model.TotalCount, PageNumber = Model.PageNumber, PageSize = Model.PageSize }" />
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-6 mb-2">No categories to display</div>
+                <p class="text-muted mb-4">Try adjusting filters or create your first category.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Create Category
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Deactivate Confirmation Modal -->
+<div class="modal fade" id="confirmDeactivateModal" tabindex="-1" aria-labelledby="confirmDeactivateLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmDeactivateLabel">Deactivate Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to deactivate category <strong id="delCatName"></strong>?
+            </div>
+            <div class="modal-footer">
+                <form id="deactivateForm" method="post" asp-action="SoftDelete" asp-controller="CategoriesAdmin">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="delCatId" />
+                    <button type="button" class="btn btn-info" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-danger" type="submit">Deactivate</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Restore Confirmation Modal -->
+<div class="modal fade" id="confirmRestoreModal" tabindex="-1" aria-labelledby="confirmRestoreLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmRestoreLabel">Restore Category</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to restore category <strong id="restoreCatName"></strong>?
+            </div>
+            <div class="modal-footer">
+                <form id="restoreForm" method="post" asp-action="Restore" asp-controller="CategoriesAdmin">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" id="restoreCatId" />
+                    <button type="button" class="btn btn-info" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-success" type="submit">Restore</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            // Deactivate modal
+            $('#confirmDeactivateModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var catId = button.data('cat-id');
+                var catName = button.data('cat-name');
+                $('#delCatName').text(catName || '');
+                $('#delCatId').val(catId || '');
+            });
+
+            // Restore modal
+            $('#confirmRestoreModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var catId = button.data('cat-id');
+                var catName = button.data('cat-name');
+                $('#restoreCatName').text(catName || '');
+                $('#restoreCatId').val(catId || '');
+            });
+        });
+    </script>
+}

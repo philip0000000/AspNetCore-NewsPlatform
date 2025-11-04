@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AFHP_NewsSite.Models
 {
@@ -14,5 +15,6 @@ namespace AFHP_NewsSite.Models
 
         // A category can have many articles
         public virtual ICollection<Article> Articles { get; set; } = new List<Article>();
+
     }
 }
