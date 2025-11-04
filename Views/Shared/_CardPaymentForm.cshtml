@@ -51,6 +51,7 @@
     $(function() {
         $(document).one('submit', '#card-subscription-form', function (e) {
             e.preventDefault();
+            // $("#card-submit-button").disabled = true;
 
             const form = $(this);
             const container = $("#card-partial-container");
