@@ -45,9 +45,13 @@ namespace AFHP_NewsSite
 
             builder.Services.AddSingleton<PaymentProcessorHandler>();
 
+            // Stripe Payment
             var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
             StripeConfiguration.ApiKey = stripeSecretKey;
             builder.Services.AddSingleton<IPaymentManager, StripeManager>();
+
+            // Card Payment
+            builder.Services.AddSingleton<IPaymentManager, CardManager>();
 
             builder.Services.AddRazorPages();
 

@@ -124,7 +124,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 if (success)
                 {
                     // Update database
-                    currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe
+                    currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe and Card
                     _context.Subscriptions.Update(subscription);
                     await _context.SaveChangesAsync();
                 }
