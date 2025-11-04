@@ -21,6 +21,7 @@ namespace AFHP_NewsSite.Data
         public DbSet<ArticleStatus> ArticleStatuses => Set<ArticleStatus>();
         public DbSet<WeatherForecast> WeatherForecasts => Set<WeatherForecast>();
         public DbSet<HistoricalData> HistoricalData => Set<HistoricalData>();
+        public DbSet<ClaimMaster> ClaimMasters { get; set; }
 
         protected override void OnModelCreating(ModelBuilder b)
         {

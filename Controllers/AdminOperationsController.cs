@@ -12,18 +12,22 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IAdminOperationsService _adminService;
         private readonly RoleManager<ApplicationRole> _roleManager;
+        private readonly UserManager<ApplicationUser> _userManager;
 
         public AdminOperationsController(
             IAdminOperationsService adminService,
-            RoleManager<ApplicationRole> roleManager)
+            RoleManager<ApplicationRole> roleManager,
+            UserManager<ApplicationUser> userManager)
         {
             _adminService = adminService;
             _roleManager = roleManager;
+            _userManager = userManager;
         }
 
         [HttpGet]
         public IActionResult Index()
         {
+            
             return View();
         }
 

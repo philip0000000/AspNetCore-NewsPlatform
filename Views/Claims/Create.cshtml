@@ -1,0 +1,128 @@
+﻿@using AFHP_NewsSite.ViewModels.Claims
+@using ASPNETCoreIdentityDemo.ViewModels.Claims
+@model ClaimEditVM
+@{
+    ViewData["Title"] = "Create Claim";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<div class="container mt-1">
+    <!-- Page header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 fw-bold mb-1 text-primary">Create Claim</h1>
+            <p class="text-muted small mb-0">Add a new claim definition with type, value, category, and status.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-info">
+                <i class="bi bi-arrow-left me-1"></i> Back to Claims
+            </a>
+        </div>
+    </div>
+    <div class="row g-4">
+        <!-- Form Section -->
+        <div class="col-lg-7 col-xl-6">
+            <div class="card shadow border-0 rounded">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-shield-lock me-2"></i> Claim Information
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post" novalidate>
+                        <!-- Validation -->
+                        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <div class="fw-semibold mb-1">We couldn’t create the claim.</div>
+                                <div class="small text-muted mb-2">Please review the messages below and try again.</div>
+                                <div asp-validation-summary="All"></div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+                        <div class="row g-3">
+                            <!-- Claim Type -->
+                            <div class="col-md-6">
+                                <label asp-for="ClaimType" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                    <select asp-for="ClaimType" class="form-select">
+                                        <option value="">-- Select Claim Type --</option>
+                                        <option value="Permission">Permission</option>
+                                        <option value="Subscription">Subscription</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="ClaimType" class="text-danger"></span>
+                            </div>
+                            <!-- Claim Value -->
+                            <div class="col-md-6">
+                                <label asp-for="ClaimValue" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                    <input asp-for="ClaimValue" class="form-control" />
+                                </div>
+                                <span asp-validation-for="ClaimValue" class="text-danger"></span>
+                            </div>
+                            <!-- Category -->
+                            <div class="col-md-6">
+                                <label asp-for="Category" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-diagram-3"></i></span>
+                                    <select asp-for="Category" class="form-select">
+                                        <option value="">-- Select Category --</option>
+                                        <option value="User">User</option>
+                                        <option value="Role">Role</option>
+                                        <option value="Both">Both</option>
+                                        <option value="Subscription">Subscription</option>
+
+                                    </select>
+                                </div>
+                                <span asp-validation-for="Category" class="text-danger"></span>
+                            </div>
+                            <!-- Is Active -->
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsActive" class="form-check-input" />
+                                    <label asp-for="IsActive" class="form-check-label"></label>
+                                </div>
+                            </div>
+                            <!-- Description full width -->
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label"></label>
+<textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button class="btn btn-primary">
+                                <i class="bi bi-check2-circle me-1"></i> Save Claim
+                            </button>
+                            <a asp-action="Index" class="btn btn-info">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Guidelines Section -->
+        <div class="col-lg-5 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <i class="bi bi-lightbulb me-2"></i> Guidelines
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Keep <strong>ClaimType</strong> consistent—typically <code>Permission</code>.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Use clear, actionable <strong>ClaimValue</strong> names like <code>ViewUsers</code>, <code>EditUser</code>, <code>DeleteRole</code>.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Choose <strong>Category</strong> = <em>Both</em> if the permission applies equally at role and user levels.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> Add a helpful description to aid other admins during assignment.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-1"></i> You can deactivate a claim without deleting it to prevent further use.</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-1"></i> After creation, assign this claim to users/roles via the appropriate management screens.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

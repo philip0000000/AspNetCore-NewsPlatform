@@ -36,6 +36,8 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
             builder.Services.AddScoped<IRoleService, RoleService>();
             builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<IClaimsService, ClaimsService>();
+            builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
 
@@ -79,7 +81,7 @@ namespace AFHP_NewsSite
                 });
             }
 
-            var app = builder.Build(); 
+            var app = builder.Build();
 
             // Create a temporary service scope for database work
             // (a small, private area where we can use DI services and clean them up when done)
@@ -91,7 +93,16 @@ namespace AFHP_NewsSite
 
                 // Apply migrations and seed data
                 await db.Database.MigrateAsync();
-                await SeedData.InitializeAsync(services);
+
+                // Run seeders only in Development.
+                // When running locally in Visual Studio, ASPNETCORE_ENVIRONMENT is set to "Development"
+                // (found in Properties/launchSettings.json).
+                // On a real server / Production, this value is different, so seeding will not run there.
+                if (app.Environment.IsDevelopment())
+                {
+                    await ClaimSeeder.SeedClaimsMaster(services);
+                    await SeedData.InitializeAsync(services);
+                }
             }
 
             // Configure the HTTP request pipeline.
