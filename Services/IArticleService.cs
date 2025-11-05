@@ -20,11 +20,12 @@ namespace AFHP_NewsSite.Services
         Task CreateArticleAsync(Article article);
         Task UpdateArticleAsync(Article article);
 
-        IQueryable<Article> GetAllArticles();
-
         // Get all articles for one writer (used by WriterController)
         Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId);
         Task<Article?> GetAndTrackArticleBySlugAndIdAsync(string slug, int id);
+
+        // Used by SearchController
+        IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived);
     }
 }
 
