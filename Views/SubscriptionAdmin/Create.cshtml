@@ -7,58 +7,89 @@
 
 <div class="container mt-1">
     <!-- Page Header -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
-        <div>
-            <h1 class="h3 mb-1 fw-bold text-primary">Create Subscription Plan</h1>
-            <p class="text-muted mb-0">Add a new subscription tier with pricing and description.</p>
-        </div>
-        <div>
-            <a asp-action="Index" class="btn btn-secondary">
-                <i class="bi bi-arrow-left me-1"></i>Back to List
-            </a>
-        </div>
+    <div class="mb-4 border-bottom pb-2">
+        <h1 class="h4 fw-bold text-primary mb-1">Create Subscription Plan</h1>
+        <p class="text-muted small mb-0">Add a new subscription tier with pricing, description, and status. You can mark it inactive if you’re planning ahead.</p>
     </div>
 
-    <!-- Alerts -->
-    @if (TempData["Error"] is string eMsg)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <i class="bi bi-exclamation-triangle me-2"></i>@eMsg
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <!-- Two-column Layout -->
+    <div class="row g-4">
+        <!-- Left Column: Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <!-- Model-level and field errors -->
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div class="fw-semibold mb-1">We couldn’t create the subscription plan.</div>
+                            <div class="small text-muted mb-2">Please review the messages below and try again.</div>
+                            <div asp-validation-summary="All"></div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form asp-action="Create" method="post" novalidate>
+                        @Html.AntiForgeryToken()
+
+                        <!-- Name -->
+                        <div class="mb-3">
+                            <label asp-for="TypeName" class="form-label fw-semibold">Plan Name</label>
+                            <input asp-for="TypeName" class="form-control" placeholder="e.g., Premium Plus" />
+                            <div class="form-text">Plan names must be unique and descriptive.</div>
+                            <span asp-validation-for="TypeName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                            <textarea asp-for="Description" rows="4" class="form-control" maxlength="1000" placeholder="Describe the plan features..."></textarea>
+                            <div class="form-text">Brief, customer-facing description of the plan’s features. Max 1000 characters.</div>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <label asp-for="Price" class="form-label fw-semibold">Price</label>
+                            <input asp-for="Price" class="form-control" placeholder="Enter price in SEK" />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+
+                        <!-- Active Status -->
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+                            <div class="form-text">
+                                Inactive plans remain in the system but cannot be assigned to new users.
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-check-circle me-1"></i>Create Plan
+                            </button>
+                            <button class="btn btn-dark" type="reset">Reset</button>
+                            <a asp-action="Index" class="btn btn-info">Back to Plans</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-    }
 
-    <!-- Form -->
-    <div class="card shadow border-0">
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="TypeName" class="form-label fw-semibold"></label>
-                    <input asp-for="TypeName" class="form-control" placeholder="e.g. Premium Plus" />
-                    <span asp-validation-for="TypeName" class="text-danger small"></span>
+        <!-- Right Column: Guidance -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Guidelines</h6>
+                    <ul class="small mb-0 ps-3">
+                        <li>Pick a clear, unique name (e.g., <em>Basic</em>, <em>Premium</em>, <em>Enterprise</em>).</li>
+                        <li>Use the description to highlight the plan’s features and benefits.</li>
+                        <li>Prefer deactivating over deleting to keep an audit trail.</li>
+                        <li>You can edit or deactivate the plan at any time after creation.</li>
+                    </ul>
                 </div>
-
-                <div class="mb-3">
-                    <label asp-for="Description" class="form-label fw-semibold"></label>
-                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe the plan features..."></textarea>
-                    <span asp-validation-for="Description" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Price" class="form-label fw-semibold"></label>
-                    <input asp-for="Price" class="form-control" placeholder="Enter price in EUR" />
-                    <span asp-validation-for="Price" class="text-danger small"></span>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle me-1"></i>Create Plan
-                    </button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>

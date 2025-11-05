@@ -1,0 +1,14 @@
+﻿@model AFHP_NewsSite.ViewModels.Subscription.SubscriptionDetailsItemVM
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Deactivate Subscription Plan";
+}
+
+<div class="container mt-3">
+    <h1 class="h3 text-danger mb-3">Deactivate Subscription Plan</h1>
+    
+    <form asp-action="SoftDelete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-danger">Yes, Deactivate</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
