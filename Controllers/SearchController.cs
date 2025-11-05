@@ -2,7 +2,6 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.ViewModels;
-using Elfie.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -82,7 +81,7 @@ namespace AFHP_NewsSite.Controllers
             }
 
             // Filter by headline/summary/content/archived
-            IQueryable<Article> articles = GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
+            IQueryable<Article> articles = _articleService.GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
 
             // Filter by Category
             if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && 
@@ -162,29 +161,6 @@ namespace AFHP_NewsSite.Controllers
             result.Append(WebUtility.HtmlEncode(s.Substring(p)));
 
             return result.ToString();
-        }
-
-
-        // TODO: Move to ArticleManager or ArticleService?
-
-        private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
-        {
-            return _articleService.GetAllArticles()
-                .Include(a => a.ArticleStatus)
-                .Where(a => a.ArticleStatus.StatusName == "Published" || (includeArchived && a.ArticleStatus.StatusName == "Archived"))
-                .Include(a => a.Category)
-                .OrderByDescending(a => a.PublishedTime);
-        }
-
-        private IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived)
-        {
-            var articles = GetAllPublishedArticles(archived);
-
-            return articles
-                .Where(a => 
-                (headline && a.Headline.Contains(s)) ||
-                (summary && a.ContentSummary.Contains(s)) ||
-                (content && a.Content.Contains(s)));
-        }
+        }       
     }
 }

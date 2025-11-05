@@ -56,6 +56,7 @@ namespace AFHP_NewsSite.Services
                 .Include(a => a.Category)
                 .Include(a => a.ArticleStatus)
                 .Where(a => a.Category.Name == categoryName)
+                .Where(a => a.ArticleStatus.StatusName == "Published")
                 .Include(a => a.Author)
                 .OrderByDescending(a=> a.CreatedTime)
                 .ToListAsync();
@@ -150,11 +151,6 @@ namespace AFHP_NewsSite.Services
             await _context.SaveChangesAsync();
         }
 
-        public IQueryable<Article> GetAllArticles()
-        {
-            return _context.Articles;
-        }
-
         // Get all articles written by one user (Writer)
         public async Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId)
         {
@@ -180,6 +176,28 @@ namespace AFHP_NewsSite.Services
                 .Include(a => a.Author)
                 .FirstOrDefaultAsync(a => a.Id == id && 
                 a.Slug.ToLower() == slug.ToLower());
+        }
+
+        // Used in Search Controller
+
+        private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
+        {
+            return _context.Articles
+                .Include(a => a.ArticleStatus)
+                .Where(a => a.ArticleStatus.StatusName == "Published" || (includeArchived && a.ArticleStatus.StatusName == "Archived"))
+                .Include(a => a.Category)
+                .OrderByDescending(a => a.PublishedTime);
+        }
+
+        public IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived)
+        {
+            var articles = GetAllPublishedArticles(archived);
+
+            return articles
+                .Where(a =>
+                (headline && a.Headline.Contains(s)) ||
+                (summary && a.ContentSummary.Contains(s)) ||
+                (content && a.Content.Contains(s)));
         }
     }
 }
