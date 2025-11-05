@@ -123,25 +123,28 @@ namespace AFHP_NewsSite.Controllers
             return View(plan);
         }
 
-        //// POST: /SubscriptionAdmin/Delete/5
-        //[HttpPost, ActionName("Delete")]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> DeleteConfirmed(int id)
-        //{
-        //    try
-        //    {
-        //        var success = await _subscriptionService.DeleteAsync(id);
-        //        TempData[success ? "Success" : "Error"] = success
-        //            ? "Subscription plan deleted successfully."
-        //            : "Failed to delete subscription plan.";
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error deleting subscription plan. PlanId: {PlanId}", id);
-        //        TempData["Error"] = "Something went wrong while deleting the plan.";
-        //    }
+        // POST: /SubscriptionAdmin/SoftDelete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SoftDelete(int id)
+        {
+            var result = await _subscriptionService.SoftDeleteAsync(id);
+            TempData[result.Success ? "Success" : "Error"] = result.Message;
 
-        //    return RedirectToAction(nameof(Index));
-        //}
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /SubscriptionAdmin/Restore/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restore(int id)
+        {
+            var result = await _subscriptionService.RestoreAsync(id);
+            TempData[result.Success ? "Success" : "Error"] = result.Message;
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
     }
 }

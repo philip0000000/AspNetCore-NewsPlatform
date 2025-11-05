@@ -7,11 +7,14 @@ using Microsoft.EntityFrameworkCore;
 public class SubscriptionService : ISubscriptionService
 {
     private readonly ApplicationDbContext _context;
+    private readonly ILogger<CategoryService> _logger;
 
-    public SubscriptionService(ApplicationDbContext context)
+    public SubscriptionService(ApplicationDbContext context, ILogger<CategoryService> logger)
     {
         _context = context;
+        _logger = logger;
     }
+    
 
     // Get all subscriptions
     public async Task<IReadOnlyList<SubscriptionListItemVM>> GetAllAsync()
@@ -25,32 +28,26 @@ public class SubscriptionService : ISubscriptionService
                 Description = s.Description,
                 Price = s.Price,
                 // placeholders for now (will be updated when IsActive/CreatedOn exist)
-                IsActive = true,
-                CreatedOn = null,
+                IsActive = s.IsActive,               
                 UserCount = _context.Subscriptions.Count(sub => sub.SubscriptionType.Id == s.Id)
             })
             .ToListAsync();
     }
 
-    // Get details for a single subscription
     public async Task<SubscriptionDetailsItemVM?> GetDetailsAsync(int id)
     {
-        var s = await _context.SubscriptionTypes
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if (s == null) return null;
-
-        return new SubscriptionDetailsItemVM
-        {
-            Id = s.Id,
-            TypeName = s.TypeName,
-            Description = s.Description,
-            Price = s.Price,
-            IsActive = true, // will be updated later
-            CreatedOn = null,
-            UserCount = _context.Subscriptions.Count(sub => sub.SubscriptionType.Id == s.Id)
-        };
+        return await _context.SubscriptionTypes
+            .Where(s => s.Id == id)
+            .Select(s => new SubscriptionDetailsItemVM
+            {
+                Id = s.Id,
+                TypeName = s.TypeName,
+                Description = s.Description,
+                Price = s.Price,
+                IsActive = s.IsActive,   
+                //UserCount = s.Subscriptions.Count() //To do
+            })
+            .FirstOrDefaultAsync();
     }
 
     // Get subscription for editing
@@ -64,7 +61,9 @@ public class SubscriptionService : ISubscriptionService
             Id = s.Id,
             TypeName = s.TypeName,
             Description = s.Description,
-            Price = s.Price
+            Price = s.Price,
+            IsActive = s.IsActive
+
         };
     }
 
@@ -75,7 +74,8 @@ public class SubscriptionService : ISubscriptionService
         {
             TypeName = model.TypeName,
             Description = model.Description,
-            Price = model.Price
+            Price = model.Price,
+            IsActive = model.IsActive
         };
 
         _context.SubscriptionTypes.Add(entity);
@@ -91,17 +91,50 @@ public class SubscriptionService : ISubscriptionService
         existing.TypeName = model.TypeName;
         existing.Description = model.Description;
         existing.Price = model.Price;
+        existing.IsActive = model.IsActive;
 
         return await _context.SaveChangesAsync() > 0;
     }
 
-    // Hard delete (for now)
-    public async Task<bool> DeleteAsync(int id)
+    public async Task<(bool Success, string Message)> SoftDeleteAsync(int id)
     {
-        var subscription = await _context.SubscriptionTypes.FindAsync(id);
-        if (subscription == null) return false;
+        var s = await _context.SubscriptionTypes.FindAsync(id);
+        if (s == null) return (false, "Subscription type not found.");
 
-        _context.SubscriptionTypes.Remove(subscription);
-        return await _context.SaveChangesAsync() > 0;
+        try
+        {
+            s.IsActive = false;
+            _context.SubscriptionTypes.Update(s);
+            await _context.SaveChangesAsync();
+
+            return (true, "Subscription Type deactivated successfully.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error soft deleting subscription type.");
+            return (false, "An error occurred while deactivating the subscription type.");
+        }
     }
+
+    public async Task<(bool Success, string Message)> RestoreAsync(int id)
+    {
+        var s = await _context.SubscriptionTypes.FindAsync(id);
+        if (s == null) return (false, "Subscription type not found.");
+
+        try
+        {
+            s.IsActive = true;
+            _context.SubscriptionTypes.Update(s);
+            await _context.SaveChangesAsync();
+
+            return (true, "Subscription type restored successfully.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error restoring Subscription type.");
+            return (false, "An error occurred while restoring the Subscription type.");
+        }
+    }
+
+
 }
