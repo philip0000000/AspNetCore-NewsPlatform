@@ -1,7 +1,11 @@
-@model IEnumerable<AFHP_NewsSite.Models.Article>
+@using AFHP_NewsSite.Models
+@model PagedResultVM<Article>
+
 @{
     ViewBag.Title = "Admin: Article Overview";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var filter = (UserListFilterVM)ViewBag.Filter;
+
     bool isAdmin = User.IsInRole("Admin") || User.IsInRole("Editor");
 }
 
