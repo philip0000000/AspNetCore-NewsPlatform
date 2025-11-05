@@ -4,6 +4,7 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Articles;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
@@ -12,31 +13,43 @@ namespace AFHP_NewsSite.Controllers
     public class ArticleController : Controller
     {
         private readonly IArticleService _articleService;
+        private readonly ICategoryService _categoryService;
 
-        public ArticleController(IArticleService articleService)
+        public ArticleController(
+            IArticleService articleService,
+            ICategoryService categoryService)
         {
             _articleService = articleService;
+            _categoryService = categoryService;
         }
+
+        // Admin Dashboard
 
         [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> Index(string? search, string? selectedCategory, string? selectedStatus, int pageNumber = 1, int pageSize = 10)
         {
             var queryArticles = !string.IsNullOrWhiteSpace(search) ?
-                _articleService.GetAllArticlesFiltered(search, true, true, false, true) :
+                _articleService.GetAllArticlesFiltered(search, true, true, false) :
                 _articleService.GetAllArticles();
 
-            bool category = string.IsNullOrWhiteSpace(selectedCategory);
-            bool status = string.IsNullOrWhiteSpace(selectedStatus);
-            queryArticles = queryArticles
-                .Where(a => category && a.Category.Name.Equals(selectedCategory))
-                .Where(a => status && a.ArticleStatus.StatusName.Equals(selectedStatus));
+            bool category = !string.IsNullOrWhiteSpace(selectedCategory);
+            bool status = !string.IsNullOrWhiteSpace(selectedStatus);
+            if (category)
+                queryArticles = queryArticles.Where(a => a.Category.Name.Equals(selectedCategory));
+            if (status)
+                queryArticles = queryArticles.Where(a => a.ArticleStatus.StatusName.Equals(selectedStatus));
 
             var totalCount = await queryArticles.CountAsync();
             var articles = await queryArticles
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
+
+            ViewBag.CategoriesList = _categoryService.GetAllCategories()
+               .Select(c => new SelectListItem(c.Name, c.Name, selectedCategory == c.Name)).ToList();
+            ViewBag.StatusList = _articleService.GetAllArticleStatuses()
+               .Select(ast => new SelectListItem(ast.StatusName, ast.StatusName, selectedStatus == ast.StatusName)).ToList();
 
             ViewBag.Filter = new ArticleListFilterVM
             {

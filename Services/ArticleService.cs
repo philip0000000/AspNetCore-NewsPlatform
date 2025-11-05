@@ -189,7 +189,7 @@ namespace AFHP_NewsSite.Services
                 .OrderByDescending(a => a.PublishedTime);
         }
 
-        public IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived)
+        public IQueryable<Article> GetAllPublishedArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived)
         {
             var articles = GetAllPublishedArticles(archived);
 
@@ -213,11 +213,17 @@ namespace AFHP_NewsSite.Services
 
         public IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content)
         {
-            return _context.Articles
+            return GetAllArticles()
                 .Where(a =>
                 (headline && a.Headline.Contains(s)) ||
                 (summary && a.ContentSummary.Contains(s)) ||
                 (content && a.Content.Contains(s)));
+        }
+        public List<ArticleStatus> GetAllArticleStatuses()
+        {
+            return _context.ArticleStatuses
+                .OrderBy(ast => ast.StatusName)
+                .ToList();
         }
     }
 }

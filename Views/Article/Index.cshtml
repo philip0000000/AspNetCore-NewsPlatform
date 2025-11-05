@@ -6,6 +6,8 @@
     ViewBag.Title = "Admin: Article Overview";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     var filter = (ArticleListFilterVM)ViewBag.Filter;
+    var categoriesList = (List<SelectListItem>)ViewBag.CategoriesList;
+    var statusList = (List<SelectListItem>)ViewBag.StatusList;
 }
 
 <div class="container mt-4">
@@ -25,18 +27,14 @@
         </div>
          <div class="col-md-2">
             <label class="form-label">Category</label>
-            <select name="selectedCategory" class="form-select">
+             <select class="form-select" id="selectedCategory" name="selectedCategory"  asp-items="@categoriesList">
                 <option value="">All Categories</option>
-                <option value="Local" selected="@(filter?.SelectedCategory == "Local")">Local</option>
-                <option value="Sweden" selected="@(filter?.SelectedCategory == "Sweden")">Sweden</option>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label">Any Status</label>
-            <select name="selectedStatus" class="form-select">
-                <option value="">All</option>
-                <option value="Published" selected="@(filter?.SelectedStatus == "Published")">Published</option>
-                <option value="Archived" selected="@(filter?.SelectedStatus == "Archived")">Archived</option>
+            <label class="form-label">Status</label>
+             <select class="form-select" id="selectedStatus" name="selectedStatus"  asp-items="@statusList">
+                <option value="">Any Status</option>
             </select>
         </div>
         <div class="col-md-2">
@@ -69,16 +67,16 @@
                             <tr>
                                 <th>#</th>
                                 <th>Headline</th>
-                                <th>Author</th>
-                                <th>Status</th>
+                                <th style="width: 10%;">Author</th>
                                 <th>Category</th>
-                                <th>Created</th>
-                                <th>Last Edited</th>
-                                <th>Published</th>
+                                <th>Status</th>
+                                <th style="width: 9%;">Created</th>
+                                <th style="width: 9%;">Last Edited</th>
+                                <th style="width: 9%;">Published</th>
                                 <th>Views</th>
                                 <th>Likes</th>
-                                <th>Editor's Choice</th>
-                                <th>Actions</th>
+                                <th style="width: 5%;">Editor's Choice</th>
+                                <th style="width: 5%;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -96,12 +94,12 @@
                                             @article.Headline
                                         </a>
                                     </td>
-                                    <td title="@article.AuthorId">@article.Author.FirstName article.Author.FirstName</td>
-                                    <td>@article.ArticleStatus.StatusName</td>
-                                    <td>@article.Category.Name</td>
+                                    <td title="@article.AuthorId">@article.Author.FirstName @article.Author.LastName</td>
+                                    <td><span class="badge bg-secondary text-light me-1">@article.Category.Name</span></td>
+                                    <td><span class="badge bg-info me-1">@article.ArticleStatus.StatusName</span></td>
                                     <td>@article.CreatedTime.ToShortDateString()</td>
                                     <td>@article.LastEditedTime.ToShortDateString()</td>
-                                    <td>@article.PublishedTime?.ToShortDateString() ?? "-"</td>
+                                    <td>@(article.PublishedTime?.ToShortDateString() ?? "-")</td>
                                     <td>@article.Views</td>
                                     <td>@article.Likes</td>
                                     <td>
@@ -121,7 +119,7 @@
                                                asp-route-id="@article.Id"
                                                asp-route-slug="@article.Slug"
                                                class="btn btn-sm btn-info">
-                                                <i class="bi bi-eye"></i> View Details
+                                                <i class="bi bi-eye"></i>
                                             </a>
                                         </div>
                                     </td>                                   
