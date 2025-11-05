@@ -1,6 +1,11 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Articles;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -12,12 +17,44 @@ namespace AFHP_NewsSite.Controllers
         {
             _articleService = articleService;
         }
-        //TO DO
-        // List of all articles 
-        public async Task<IActionResult> Index()
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Index(string? search, string? selectedCategory, string? selectedStatus, int pageNumber = 1, int pageSize = 10)
         {
-            var articles = await _articleService.GetAllArticlesAsync();
-            return View(articles);
+            var queryArticles = !string.IsNullOrWhiteSpace(search) ?
+                _articleService.GetAllArticlesFiltered(search, true, true, false, true) :
+                _articleService.GetAllArticles();
+
+            bool category = string.IsNullOrWhiteSpace(selectedCategory);
+            bool status = string.IsNullOrWhiteSpace(selectedStatus);
+            queryArticles = queryArticles
+                .Where(a => category && a.Category.Name.Equals(selectedCategory))
+                .Where(a => status && a.ArticleStatus.StatusName.Equals(selectedStatus));
+
+            var totalCount = await queryArticles.CountAsync();
+            var articles = await queryArticles
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.Filter = new ArticleListFilterVM
+            {
+                Search = search,
+                SelectedCategory = selectedCategory,
+                SelectedStatus = selectedStatus,
+                PageSize = pageSize
+            };
+
+            var viewModel = new PagedResultVM<Article>
+            {
+                Items = articles,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            return View(viewModel);
         }
 
         // Display articles filtered by category

@@ -1,4 +1,5 @@
 ﻿using AFHP_NewsSite.Models;
+using System.Linq;
 
 namespace AFHP_NewsSite.Services
 {
@@ -26,6 +27,10 @@ namespace AFHP_NewsSite.Services
 
         // Used by SearchController
         IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived);
+
+        // Used by ArticleController
+        IQueryable<Article> GetAllArticles();
+        IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content);
     }
 }
 

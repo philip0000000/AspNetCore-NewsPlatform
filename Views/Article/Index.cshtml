@@ -1,101 +1,155 @@
 @using AFHP_NewsSite.Models
+@using AFHP_NewsSite.ViewModels.Articles
 @model PagedResultVM<Article>
 
 @{
     ViewBag.Title = "Admin: Article Overview";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
-    var filter = (UserListFilterVM)ViewBag.Filter;
-
-    bool isAdmin = User.IsInRole("Admin") || User.IsInRole("Editor");
+    var filter = (ArticleListFilterVM)ViewBag.Filter;
 }
 
 <div class="container mt-4">
-    <h2 class="text-primary mb-4">Article Management</h2>
+     <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">Article Management</h1>
+            <p class="text-muted mb-0">Manage articles.</p>
+        </div>
+    </div>
 
-    @if (Model != null && Model.Any())
-    {
-        <table class="table table-bordered table-hover table-striped align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Headline</th>
-                    <th>Author ID</th>
-                    <th>Status</th>
-                    <th>Category</th>
-                    <th>Created</th>
-                    <th>Last Edited</th>
-                    <th>Published</th>
-                    <th>Views</th>
-                    <th>Likes</th>
-                    <th>Editor's Choice</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var article in Model)
+    <!-- Filter Bar -->
+    <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input name="search" value="@filter?.Search" class="form-control" placeholder="Search by headline or summary..." />
+        </div>
+         <div class="col-md-2">
+            <label class="form-label">Category</label>
+            <select name="selectedCategory" class="form-select">
+                <option value="">All Categories</option>
+                <option value="Local" selected="@(filter?.SelectedCategory == "Local")">Local</option>
+                <option value="Sweden" selected="@(filter?.SelectedCategory == "Sweden")">Sweden</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Any Status</label>
+            <select name="selectedStatus" class="form-select">
+                <option value="">All</option>
+                <option value="Published" selected="@(filter?.SelectedStatus == "Published")">Published</option>
+                <option value="Archived" selected="@(filter?.SelectedStatus == "Archived")">Archived</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Page Size</label>
+            <select name="pageSize" class="form-select">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
                 {
-                    string trimmedAuthorId = string.IsNullOrEmpty(article.AuthorId) || article.AuthorId.Length < 5
-                    ? article.AuthorId
-                    : article.AuthorId.Substring(0, 5);
-
-                    <tr>
-                        <td>
-                            <a asp-controller="Article"
-                               asp-action="ArticleDetails"
-                               asp-route-id="@article.Id"
-                               asp-route-slug="@article.Slug"
-                               style="text-decoration: none;">
-                                @article.Headline
-                            </a>
-                        </td>
-                        <td>@trimmedAuthorId</td>
-                        <td>@article.ArticleStatus?.StatusName</td>
-                        <td>@article.Category?.Name</td>
-                        <td>@article.CreatedTime.ToString("dd MMM yyyy")</td>
-                        <td>@article.LastEditedTime.ToString("dd MMM yyyy")</td>
-                        <td>
-                            @(article.PublishedTime.HasValue
-                                                ? article.PublishedTime.Value.ToString("dd MMM yyyy")
-                                                : "—")
-                </td>
-                <td>@article.Views</td>
-                <td>@article.Likes</td>
-                <td>
-                    @if (article.IsEditorChoice)
-                            {
-                                <span class="badge bg-warning text-dark">Yes</span>
-                            }
-                            else
-                            {
-                                <span class="text-muted">No</span>
-                            }
-                        </td>
-                        <td>
-                            @if (isAdmin)
-                            {
-                                <div class="d-flex gap-2">
-                                    <a asp-controller="Article"
-                                       asp-action="ArticleDetails"
-                                       asp-route-id="@article.Id"
-                                       asp-route-slug="@article.Slug"
-                                       class="btn btn-sm btn-info">
-                                        <i class="bi bi-eye"></i> View Details
-                                    </a>
-                                    @* <a asp-controller="Article"
-                                       asp-action="Hide"
-                                       asp-route-id="@article.Id"
-                                       class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-eye-slash"></i> Hide
-                                    </a> *@
-                                </div>
-                            }
-                        </td>
-                    </tr>
+                    <option value="@size" selected="@(filter?.PageSize == size)">@size / page</option>
                 }
-            </tbody>
-        </table>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+            <a asp-action="Index" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+    </form>
+
+    <!-- Articles Table -->
+    @if (Model.Items.Any())
+    {
+        <div class="card shadow-sm border-0 rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-striped align-middle mb-0">
+                        <thead class="table-primary text-center">
+                            <tr>
+                                <th>#</th>
+                                <th>Headline</th>
+                                <th>Author</th>
+                                <th>Status</th>
+                                <th>Category</th>
+                                <th>Created</th>
+                                <th>Last Edited</th>
+                                <th>Published</th>
+                                <th>Views</th>
+                                <th>Likes</th>
+                                <th>Editor's Choice</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                var article = Model.Items[i];
+                                <tr>
+                                    <td class="text-center">@((Model.PageSize * (Model.PageNumber - 1)) + i + 1)</td>
+                                    <td>
+                                        <a asp-controller="Article"
+                                           asp-action="ArticleDetails"
+                                           asp-route-id="@article.Id"
+                                           asp-route-slug="@article.Slug"
+                                           style="text-decoration: none;">
+                                            @article.Headline
+                                        </a>
+                                    </td>
+                                    <td title="@article.AuthorId">@article.Author.FirstName article.Author.FirstName</td>
+                                    <td>@article.ArticleStatus.StatusName</td>
+                                    <td>@article.Category.Name</td>
+                                    <td>@article.CreatedTime.ToShortDateString()</td>
+                                    <td>@article.LastEditedTime.ToShortDateString()</td>
+                                    <td>@article.PublishedTime?.ToShortDateString() ?? "-"</td>
+                                    <td>@article.Views</td>
+                                    <td>@article.Likes</td>
+                                    <td>
+                                        @if (article.IsEditorChoice)
+                                        {
+                                            <span class="badge bg-warning text-dark">Yes</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            <a asp-controller="Article"
+                                               asp-action="ArticleDetails"
+                                               asp-route-id="@article.Id"
+                                               asp-route-slug="@article.Slug"
+                                               class="btn btn-sm btn-info">
+                                                <i class="bi bi-eye"></i> View Details
+                                            </a>
+                                        </div>
+                                    </td>                                   
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <partial name="~/Views/Shared/_Pagination.cshtml"
+                 model="new PagedResultVM<object> {
+                     Items = Array.Empty<object>(),
+                     TotalCount = Model.TotalCount,
+                     PageNumber = Model.PageNumber,
+                     PageSize = Model.PageSize
+                 }" />
     }
     else
     {
-        <div class="alert alert-info">No articles available.</div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-6 mb-2">No articles found</div>
+                <p class="text-muted mb-4">Try adjusting filters.</p>
+            </div>
+        </div>
     }
+
 </div>
