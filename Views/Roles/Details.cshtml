@@ -21,16 +21,20 @@
             </p>
         </div>
         <div class="d-flex gap-2">
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
-            <a asp-action="Index" class="btn btn-info">Back to Roles</a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-pencil-square"></i>Edit</a>
+            <a asp-action="Index" class="btn btn-info"><i class="bi bi-arrow-left me-1"></i> Back to Roles</a>
         </div>
     </div>
     <div class="row g-3">
         <!-- Role Overview -->
         <div class="col-lg-5">
-            <div class="card shadow-sm border-0 h-100">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Role Overview</span>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title mb-2">Role Overview</h5>
+                    
+                    
                     <div class="mb-3">
                         <div class="fw-semibold text-muted small">Description</div>
                         <div>@(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</div>
@@ -68,13 +72,52 @@
                     </div>
                 </div>
             </div>
+            
         </div>
+        
         <!-- Users in Role -->
         <div class="col-lg-7">
+            <!-- Role Claims (directly under Users list on the right) -->
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Role Claims</span>
+                    <a asp-action="ManageClaims" asp-route-roleId="@Model.Id" class="btn btn-sm btn-primary">
+                        <i class="bi bi-key me-1"></i> Manage Claims
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (Model.Claims == null || Model.Claims.Count == 0)
+                    {
+                        <div class="text-center text-muted py-3">
+                            <i class="bi bi-key mb-2" style="font-size:1.4rem;"></i>
+                            <div>No claims assigned to this role</div>
+                            <div class="mt-2">
+                                <a asp-action="ManageClaims" asp-route-roleId="@Model.Id" class="btn btn-sm btn-primary">Assign Claims</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row row-cols-3 g-2">
+                            @foreach (var claim in Model.Claims.OrderBy(x => x))
+                            {
+                                <div class="col">
+                                    <span class="badge rounded-pill bg-primary w-100 text-start px-3 py-2 fs-7 d-inline-flex align-items-center">
+                                        <i class="bi bi-check2-circle me-2"></i>@claim
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
             <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">Users in this Role</span>
+                </div>
                 <div class="card-body">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                        <h5 class="card-title mb-0">Users in this Role</h5>
+                       
                         @if (totalUsers > 0)
                         {
                             <div class="text-muted small">Showing @start–@end of @totalUsers users</div>
@@ -87,8 +130,7 @@
                                 <thead class="table-light">
                                     <tr>
                                         <th style="width: 30%;">Name</th>
-                                        <th style="width: 34%;">Email</th>
-                                        <th style="width: 20%;">Phone</th>
+                                        <th style="width: 34%;">Email</th>                                        
                                         <th style="width: 16%;">Status</th>
                                     </tr>
                                 </thead>
@@ -103,7 +145,7 @@
                                             <td>
                                                 <span title="@u.Email">@u.Email</span>
                                             </td>
-                                            <td>@(string.IsNullOrWhiteSpace(u.PhoneNumber) ? "—" : u.PhoneNumber)</td>
+                                            
                                             <td>
                                                 @if (u.IsActive)
                                                 {
