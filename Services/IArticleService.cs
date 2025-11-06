@@ -1,4 +1,5 @@
 ﻿using AFHP_NewsSite.Models;
+using System.Linq;
 
 namespace AFHP_NewsSite.Services
 {
@@ -25,7 +26,12 @@ namespace AFHP_NewsSite.Services
         Task<Article?> GetAndTrackArticleBySlugAndIdAsync(string slug, int id);
 
         // Used by SearchController
-        IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived);
+        IQueryable<Article> GetAllPublishedArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived);
+
+        // Used by ArticleController
+        IQueryable<Article> GetAllArticles();
+        IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content);
+        List<ArticleStatus> GetAllArticleStatuses();
     }
 }
 

@@ -81,7 +81,7 @@ namespace AFHP_NewsSite.Controllers
             }
 
             // Filter by headline/summary/content/archived
-            IQueryable<Article> articles = _articleService.GetAllArticlesFiltered(searchString!, headlines, summary, content, archived);
+            IQueryable<Article> articles = _articleService.GetAllPublishedArticlesFiltered(searchString!, headlines, summary, content, archived);
 
             // Filter by Category
             if (selectedCategory != "" && int.TryParse(selectedCategory, out int categoryId) && 
