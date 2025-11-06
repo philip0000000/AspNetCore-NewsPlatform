@@ -8,8 +8,8 @@ namespace AFHP_NewsSite.Services.Interfaces
     {
         
         // User filtering for dashboards or reports
-        Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize);
-        Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize);
+        Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize);//Move it to user service
+        Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize);//Move it to user service
 
         // Analytics and statistics
         Task<SubscriptionStatsDto> GetSubscriptionStatsAsync();

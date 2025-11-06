@@ -1,0 +1,207 @@
+﻿@using AFHP_NewsSite.Models.DTOs
+@using AFHP_NewsSite.ViewModels.Employee
+@model PagedResultVM<UserSummaryDto>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "User Management";
+
+    var filter = (UserListFilterVM)ViewBag.Filter;
+
+    bool isAdmin = User?.IsInRole("Admin") ?? false;
+    bool isEditor = User?.IsInRole("Editor") ?? false;
+    bool isWriter = User?.IsInRole("Writer") ?? false;
+    bool isStaff = isAdmin || isEditor || isWriter;
+
+    bool canCreateUser = isAdmin;
+    bool canEditUser = isAdmin;
+    bool canManageRoles = isStaff;
+    bool canDeleteUser = isAdmin;
+    bool canViewDetails = isStaff;
+    bool canManageClaims = isAdmin;
+
+    bool showActionsCol = canViewDetails || canEditUser || canManageRoles || canDeleteUser;
+}
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">User Management</h1>
+            <p class="text-muted mb-0">Manage users, assign roles, and update account statuses.</p>
+        </div>
+        @if (canCreateUser)
+        {
+            <div>
+                <a asp-action="AddNewUser" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Create New User
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Success"] is string sMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@sMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string eMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@eMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Bar -->
+    <form method="get" asp-action="Users" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input name="Search" value="@filter?.Search" class="form-control" placeholder="Search by email or name..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="IsActive" class="form-select">
+                <option value="">All</option>
+                <option value="true" selected="@(filter?.IsActive == true)">Active</option>
+                <option value="false" selected="@(filter?.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Page Size</label>
+            <select name="PageSize" class="form-select">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@size" selected="@(filter?.PageSize == size)">@size / page</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+            <a asp-action="Users" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+    </form>
+
+    <!-- User Table -->
+    @if (Model.Items.Any())
+    {
+        <div class="card shadow-sm border-0 rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-striped align-middle mb-0">
+                        <thead class="table-primary text-center">
+                            <tr>
+                                <th style="width: 20%;">Name</th>
+                                <th style="width: 20%;">Email</th>
+                                <th style="width: 20%;">Roles</th>
+                                <th style="width: 10%;">Status</th>
+                                <th style="width: 15%;">Created</th>
+                                @if (showActionsCol)
+                                {
+                                    <th style="width: 15%;" class="text-center">Actions</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.Items)
+                            {
+                                <tr>
+                                    <td>@user.DisplayName</td>
+                                    <td>@user.Email</td>
+                                    <td class="text-center">
+                                        @if (user.Roles.Any())
+                                        {
+                                            @foreach (var role in user.Roles)
+                                            {
+                                                <span class="badge bg-info text-light me-1">@role</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No roles assigned</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @(user.IsActive ? "bg-success" : "bg-secondary")">
+                                            @(user.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>@DateTime.Now.ToString("yyyy-MM-dd")</td> @* Replace with actual CreatedOn if available *@
+                                    @if (showActionsCol)
+                                    {
+                                        <td class="text-center">
+                                            @if (canViewDetails)
+                                            {
+                                                <a asp-action="UserDetails" asp-route-userId="@user.Id" class="btn btn-sm btn-info me-1">
+                                                    <i class="bi bi-eye"></i> Details
+                                                </a>
+                                            }
+                                            @if (canEditUser)
+                                            {
+                                                <a asp-action="EditUser" asp-route-userId="@user.Id" class="btn btn-sm btn-primary me-1">
+                                                    <i class="bi bi-pencil-square"></i> Edit
+                                                </a>
+                                            }
+                                            @if (canManageClaims)
+                                            {
+                                                <a asp-action="ManageClaims" asp-route-userId="@user.Id" class="btn btn-sm btn-success me-1">
+                                                    <i class="bi bi-key"></i> Claims
+                                                </a>
+                                            }
+                                            @if (canManageRoles)
+                                            {
+                                                <a asp-action="EditUserRole" asp-route-userId="@user.Id" class="btn btn-sm btn-dark me-1">
+                                                    <i class="bi bi-shield-check"></i> Roles
+                                                </a>
+                                            }
+                                            @if (canDeleteUser)
+                                            {
+                                                <form asp-action="ToggleUserStatus" asp-route-userId="@user.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-person-x"></i> Change Status
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <partial name="~/Views/Shared/_Pagination.cshtml"
+                 model="new PagedResultVM<object> {
+                     Items = Array.Empty<object>(),
+                     TotalCount = Model.TotalCount,
+                     PageNumber = Model.PageNumber,
+                     PageSize = Model.PageSize
+                 }" />
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-6 mb-2">No users found</div>
+                <p class="text-muted mb-4">Try adjusting filters or create a new user.</p>
+                @if (canCreateUser)
+                {
+                    <a asp-action="AddNewUser" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>Create User
+                    </a>
+                }
+            </div>
+        </div>
+    }
+</div>
