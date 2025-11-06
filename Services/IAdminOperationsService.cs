@@ -1,4 +1,5 @@
-﻿using AFHP_NewsSite.Models.DTOs;
+﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 
@@ -22,5 +23,8 @@ namespace AFHP_NewsSite.Services.Interfaces
         Task<SubscriptionStatsVM> GetSubsByTypeStatsAsync();
         Task<SubscriptionStatsVM> GetSubsRevenueByTypeStatsAsync();
         Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year);
+
+        // User Subscriptions management
+        Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize);
     }
 }

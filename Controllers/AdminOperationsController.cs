@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -93,6 +94,22 @@ namespace AFHP_NewsSite.Controllers
                 labels = viewModel.Labels,
                 data = viewModel.Data,
             });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Subscriptions(string? search, string? role, bool? isActive, int pageNumber = 1, int pageSize = 10)
+        {
+            var users = await _adminService.GetFilteredUsersWithSubscriptionsAsync(search, isActive, pageNumber, pageSize);
+
+            ViewBag.Filter = new UserSubscriptionsFilterVM
+            {
+                Search = search,
+                IsActive = isActive,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            return View(users);
         }
     }
 

@@ -7,6 +7,7 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Stripe;
 
 public class AdminOperationsService : IAdminOperationsService
 {
@@ -88,6 +89,43 @@ public class AdminOperationsService : IAdminOperationsService
         }
 
         return new PagedResultVM<UserSummaryDto>
+        {
+            Items = result,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
+    public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize)
+    {
+        var query = _userManager.Users
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.SubscriptionType)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(u => u.Email.Contains(search) || u.FirstName.Contains(search) || u.LastName.Contains(search));
+
+        if (hasActiveSub.HasValue)
+            query = query.Where(u => u.Subscriptions.Any(s => s.IsActive) == hasActiveSub.Value);
+
+        var totalCount = await query.CountAsync();
+
+        var result = await query
+            .OrderBy(u => u.Email)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserSubscriptionsDto
+            {
+                User = u,
+                LatestSub = u.Subscriptions.OrderByDescending(s => s.Created).FirstOrDefault(),
+            })
+            .ToListAsync();
+
+        return new PagedResultVM<UserSubscriptionsDto>
         {
             Items = result,
             TotalCount = totalCount,
