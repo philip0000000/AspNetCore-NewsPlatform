@@ -8,6 +8,8 @@
     var filter = (ArticleListFilterVM)ViewBag.Filter;
     var categoriesList = (List<SelectListItem>)ViewBag.CategoriesList;
     var statusList = (List<SelectListItem>)ViewBag.StatusList;
+    var sortOrder = (bool[])ViewBag.SortOrder;
+    var sortedColumn = (int)ViewBag.SortedColumn;
 }
 
 <div class="container mt-4">
@@ -21,19 +23,20 @@
 
     <!-- Filter Bar -->
     <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+
         <div class="col-md-4">
             <label class="form-label">Search</label>
             <input name="search" value="@filter?.Search" class="form-control" placeholder="Search by headline or summary..." />
         </div>
          <div class="col-md-2">
             <label class="form-label">Category</label>
-             <select class="form-select" id="selectedCategory" name="selectedCategory"  asp-items="@categoriesList">
+             <select class="form-select" id="selectedCategory" name="selectedCategory" asp-items="@categoriesList">
                 <option value="">All Categories</option>
             </select>
         </div>
         <div class="col-md-2">
             <label class="form-label">Status</label>
-             <select class="form-select" id="selectedStatus" name="selectedStatus"  asp-items="@statusList">
+             <select class="form-select" id="selectedStatus" name="selectedStatus" asp-items="@statusList">
                 <option value="">Any Status</option>
             </select>
         </div>
@@ -46,6 +49,14 @@
                 }
             </select>
         </div>
+
+        <input type="hidden" name="sortColumn" value="@sortedColumn"/>
+        
+        <!--  TODO: Will not get sent if False:
+            <input type="hidden" name="sortOrder" value="@sortOrder[@sortedColumn]"/>             
+            <input type="hidden" name="sortOrder" value='@(sortOrder[@sortedColumn] ? "True" : "False")'/>
+        -->
+
         <div class="col-md-2 d-grid d-sm-flex gap-2">
             <button class="btn btn-primary" type="submit">
                 <i class="bi bi-funnel me-1"></i> Apply
@@ -66,16 +77,147 @@
                         <thead class="table-primary text-center">
                             <tr>
                                 <th>#</th>
-                                <th>Headline</th>
-                                <th style="width: 10%;">Author</th>
-                                <th>Category</th>
-                                <th>Status</th>
-                                <th style="width: 9%;">Created</th>
-                                <th style="width: 9%;">Last Edited</th>
-                                <th style="width: 9%;">Published</th>
-                                <th>Views</th>
-                                <th>Likes</th>
-                                <th style="width: 5%;">Editor's Choice</th>
+
+                                <th>
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="0"
+                                       asp-route-sortOrder="@sortOrder[0]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 0 ? "<strong>Headline</strong>" : "Headline")
+                                    </a>
+                                </th>
+
+                                <th style="width: 10%;">
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="1"
+                                       asp-route-sortOrder="@sortOrder[1]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 1 ? "<strong>Author</strong>" : "Author")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="2"
+                                       asp-route-sortOrder="@sortOrder[2]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 2 ? "<strong>Category</strong>" : "Category")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="3"
+                                       asp-route-sortOrder="@sortOrder[3]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 3 ? "<strong>Status</strong>" : "Status")
+                                    </a>
+                                </th>
+
+                                <th style="width: 9%;">
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="4"
+                                       asp-route-sortOrder="@sortOrder[4]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 4 ? "<strong>Created</strong>" : "Created")
+                                    </a>
+                                </th>
+
+                                <th style="width: 9%;">
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="5"
+                                       asp-route-sortOrder="@sortOrder[5]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 5 ? "<strong>Last Edited</strong>" : "Last Edited")
+                                    </a>
+                                </th>
+
+                                <th style="width: 9%;">
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="6"
+                                       asp-route-sortOrder="@sortOrder[6]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 6 ? "<strong>Published</strong>" : "Published")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="7"
+                                       asp-route-sortOrder="@sortOrder[7]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 7 ? "<strong>Views</strong>" : "Views")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="8"
+                                       asp-route-sortOrder="@sortOrder[8]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 8 ? "<strong>Likes</strong>" : "Likes")
+                                    </a>
+                                </th>
+
+                                <th style="width: 5%;">
+                                    <a asp-action="Index"
+                                       asp-route-sortColumn="9"
+                                       asp-route-sortOrder="@sortOrder[9]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-selectedCategory="@filter.SelectedCategory"
+                                       asp-route-selectedStatus="@filter.SelectedStatus"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 9 ? "<strong>Editor's Choice</strong>" : "Editor's Choice")
+                                    </a>
+                                </th>
+
                                 <th style="width: 5%;">Actions</th>
                             </tr>
                         </thead>
