@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -27,7 +26,10 @@ namespace AFHP_NewsSite.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, string? selectedCategory, string? selectedStatus, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> Index(
+            string? search, string? selectedCategory, string? selectedStatus,
+            int? sortColumn, bool? sortOrder,
+            int pageNumber = 1, int pageSize = 10)
         {
             var queryArticles = !string.IsNullOrWhiteSpace(search) ?
                 _articleService.GetAllArticlesFiltered(search, true, true, false) :
@@ -39,6 +41,13 @@ namespace AFHP_NewsSite.Controllers
                 queryArticles = queryArticles.Where(a => a.Category.Name.Equals(selectedCategory));
             if (status)
                 queryArticles = queryArticles.Where(a => a.ArticleStatus.StatusName.Equals(selectedStatus));
+
+            // Sort by columns
+            ViewBag.SortOrder = new bool[10]; // Default false
+            ViewBag.SortedColumn = sortColumn ?? 4; // Default "Created" column
+            sortOrder = sortOrder ?? false; // TODO: Fix this?
+            if (sortColumn != null)
+                queryArticles = SortColumn(queryArticles, (int)sortColumn, (bool)sortOrder);
 
             var totalCount = await queryArticles.CountAsync();
             var articles = await queryArticles
@@ -145,6 +154,46 @@ namespace AFHP_NewsSite.Controllers
         {
             await _articleService.DeleteArticleAsync(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private IQueryable<Article> SortColumn(IQueryable<Article> articles, int column, bool order)
+        {
+            if (column > ViewBag.SortOrder.Length)
+                return articles;
+
+            order = !order;
+            ViewBag.SortOrder[column] = order;
+
+            var stringColumn = new[] { 
+                "Headline", "Author", "Category", "Status",
+                "CreatedTime", "LastEditedTime", "PublishedTime",
+                "Views", "Likes", "IsEditorChoice"
+            }[column];
+
+            articles = column switch
+            {
+                1 => order ?
+                  articles.OrderBy(a => a.Author.LastName).ThenBy(a => a.Author.FirstName) :
+                  articles.OrderByDescending(a => a.Author.LastName).ThenByDescending(a => a.Author.FirstName),
+
+                2 => order ?
+                  articles.OrderBy(a => a.Category.Name) :
+                  articles.OrderByDescending(a => a.Category.Name),
+
+                3 => order ?
+                  articles.OrderBy(a => a.ArticleStatus.StatusName) :
+                  articles.OrderByDescending(a => a.ArticleStatus.StatusName),
+
+                0 or >= 4 and <= 8 => order ?
+                  articles.OrderBy(a => EF.Property<object>(a, stringColumn)) :
+                  articles.OrderByDescending(a => EF.Property<object>(a, stringColumn)),
+
+                9 => order ? 
+                  articles.OrderBy(a => a.IsEditorChoice ? "Yes" : "No") :
+                  articles.OrderByDescending(a => a.IsEditorChoice ? "Yes" : "No"),
+            };
+
+            return articles;
         }
     }
 }
