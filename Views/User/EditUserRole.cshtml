@@ -1,4 +1,5 @@
-﻿@model EditUserRoleVM
+﻿@using AFHP_NewsSite.ViewModels.Employee
+@model EditUserRoleVM
 
 @{
     ViewData["Title"] = "Edit User Role";
@@ -32,7 +33,14 @@
 
                         <!-- Validation Summary -->
                         <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
+                        <!--  Fullname-->
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input asp-for="FullName" class="form-control" readonly />
+                            </div>
+                        </div>
                         <!-- Email -->
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label"></label>

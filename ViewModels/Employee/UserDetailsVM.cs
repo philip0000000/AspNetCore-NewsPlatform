@@ -24,6 +24,9 @@
         public bool HasSubscription { get; init; }
 
         public List<string> Roles { get; init; } = new();
+
+        //e.g.,["Permission:CreateArticle","Permission:EditArticle"]
+        public List<string> Claims{ get; init; } = new();
     }
 
 }

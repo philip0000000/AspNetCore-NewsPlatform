@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace AFHP_NewsSite.ViewModels
+namespace AFHP_NewsSite.ViewModels.Employee
 { 
     public class EditUserRoleVM
     {

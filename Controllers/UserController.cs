@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
+using System.Security.Claims;
 
 
 namespace AFHP_NewsSite.Controllers
@@ -19,12 +20,35 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IUserService _userService;
         private readonly RoleManager<ApplicationRole> _roleManager;
+        private readonly Logger<UserController> _logger;
 
         public UserController(IUserService userService, RoleManager<ApplicationRole> roleManager)
         {
             _userService = userService;
             _roleManager = roleManager;
         }
+
+
+        //Not used, will be used to display users with subscriptions in future
+
+        [HttpGet]
+        public async Task<IActionResult> Index([FromQuery] UserListFilterVM filter)
+        {
+           
+            try
+            {
+                var result = await _userService.GetUsersAsync(filter);
+                ViewBag.Filter = filter;
+                return View(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading users list.");
+                SetError("We couldn’t load the users right now. Please try again.");
+                return View(new PagedResultVM<UserListItemVM>()); // empty model to avoid null view
+            }
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> UserDetails(string userId)
@@ -232,6 +256,91 @@ namespace AFHP_NewsSite.Controllers
             TempData["Success"] = "User created successfully.";
             return RedirectToAction("Users", "AdminOperations");
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> ManageClaims(string userId)
+        {
+            var userClaimsEditVM = await _userService.GetUserClaimsForEditAsync(userId);
+            if (userClaimsEditVM == null)
+            {
+                SetError("User not found.");
+                return RedirectToAction("Users", "AdminOperations");
+            }
+            return View(userClaimsEditVM);
+        }
+        
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ManageClaims(UserClaimsEditVM model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                // Collect selected claim IDs
+                var selectedClaimIds = model.Claims
+                    .Where(c => c.IsSelected)
+                    .Select(c => c.ClaimId)
+                    .ToList();
+
+                // Update claims via service
+                var result = await _userService.UpdateClaimsAsync(model.UserId, selectedClaimIds);
+
+                if (result.Succeeded)
+                {
+                    SetSuccess("User claims were updated successfully.");
+                    return RedirectToAction(nameof(UserDetails), new { userId = model.UserId });
+                }
+
+                // Handle known validation-style errors
+                if (result.Errors.Any(e =>
+                    string.Equals(e.Code, "InvalidClaimSelection", StringComparison.OrdinalIgnoreCase)))
+                {
+                    SetError("One or more selected claims are not assignable to users. Please refresh and try again.");
+                }
+
+                AddIdentityErrors(result);
+            }
+            catch (DbUpdateException dbx)
+            {
+                _logger.LogError(dbx, "Database error while updating claims for user {UserId}", model.UserId);
+                SetError("We couldn’t update claims due to a database error. Please try again.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error updating claims for user {UserId}", model.UserId);
+                SetError("An unexpected error occurred while updating claims.");
+            }
+
+            // Reload claims for redisplay if something failed
+            var reload = await _userService.GetUserClaimsForEditAsync(model.UserId);
+            return View(reload ?? model);
+        }
+
+
+        // Helper methods for setting TempData messages and adding Identity errors
+        private void SetError(string message)
+        {
+            TempData["Error"] = message;
+        }
+
+        private void SetSuccess(string message)
+        {
+            TempData["Success"] = message;
+        }
+        private void AddIdentityErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
+
 
 
     }
