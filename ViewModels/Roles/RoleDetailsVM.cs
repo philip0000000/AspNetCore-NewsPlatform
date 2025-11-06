@@ -2,13 +2,16 @@
 {
     public class RoleDetailsVM
     {
-        public string Id { get; init; } = string.Empty;
-        public string Name { get; init; } = string.Empty;
-        public string? Description { get; init; }
-        public bool IsActive { get; init; }
-        public DateTime? CreatedOn { get; init; }
-        public DateTime? ModifiedOn { get; init; }
-        public PagedResultVM<UserInRoleVM> Users { get; init; } = new();
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool IsActive { get; set; }
+        public DateTime? CreatedOn { get; set; }
+        public DateTime? ModifiedOn { get; set; }
+        public PagedResultVM<UserInRoleVM> Users { get; set; } = new();
+
+        // Assigned role claims, e.g., "Permission: ViewUsers"
+        public List<string> Claims { get; set; } = new();
 
     }
 }

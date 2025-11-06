@@ -19,6 +19,10 @@ namespace AFHP_NewsSite.Services
         Task<IdentityResult> RestoreAsync(string id);
 
         Task<RoleDetailsVM?> GetDetailsAsync(string id, int pageNumber, int pageSize);
+
+        //New methods for Role Claims Management
+        Task<RoleClaimsEditVM?> GetClaimsForEditAsync(string roleId);
+        Task<IdentityResult> UpdateClaimsAsync(string roleId, IEnumerable<Guid> selectedClaimIds);
     }
 
 

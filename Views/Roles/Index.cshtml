@@ -79,11 +79,11 @@
                     <table class="table table-hover table-bordered table-striped align-middle mb-0">
                         <thead class="table-primary text-center">
                             <tr>
-                                <th style="width: 20%;">Name</th>
-                                <th style="width: 43%;">Description</th>
-                                <th style="width: 12%;">Status</th>
-                                <th style="width: 10%;">Created</th>
-                                <th class="text-center" style="width: 15%;">Actions</th>
+                                <th style="width: 10%;">Name</th>
+                                <th style="width: 30%;">Description</th>
+                                <th style="width: 8%;">Status</th>
+                                <th style="width: 8%;">Created</th>
+                                <th class="text-center" style="width: 40%;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -109,17 +109,14 @@
                                     <td>@(r.CreatedOn?.ToString("yyyy-MM-dd") ?? "-")</td>
                                     <td class="text-center">
                                         <a asp-action="Details" asp-route-id="@r.Id"
-                                           class="btn btn-sm btn-info me-2"><i class="bi bi-eye"></i></a>
+                                           class="btn btn-sm btn-info me-2"><i class="bi bi-eye"></i> Details</a>
                                         <a asp-action="Edit" asp-route-id="@r.Id"
-                                           class="btn btn-sm btn-primary me-2"><i class="bi bi-pencil-square"></i></a>
-                                        @* <button class="btn btn-sm btn-danger"
-                                                type="button"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#confirmDeleteModal"
-                                                data-role-id="@r.Id"
-                                                data-role-name="@r.Name">
-                                               <i class="bi bi-trash"></i>
-                                        </button> *@
+                                           class="btn btn-sm btn-primary me-2"><i class="bi bi-pencil-square"></i> Edit</a>
+                                        <a asp-action="ManageClaims" asp-route-roleId="@r.Id" class="btn btn-sm btn-success me-2">
+                                            <i class="bi bi-key"></i> Manage Claims
+                                        </a>
+                                        
+                                                                           
                                     </td>
                                 </tr>
                             }
