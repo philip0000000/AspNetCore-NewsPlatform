@@ -1,0 +1,198 @@
+﻿@using AFHP_NewsSite.Services
+@using AFHP_NewsSite.ViewModels.Employee
+@model EditUserSubscriptionVM;
+@inject SubscriptionStatusService SubscriptionStatusService;
+
+@{
+    ViewData["Title"] = "Edit User Subscription";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var now = DateTime.UtcNow;
+}
+
+<div class="container mt-1">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 fw-bold mb-1 text-primary">Edit Subscription for @Model.FullName</h1>
+            <p class="text-muted small mb-0">Update the user's subscription.</p>
+        </div>
+        @if (await SubscriptionStatusService.CanSubscribe(@Model.UserId))
+        {
+            <div>
+                <a asp-controller="User" asp-action="CreateFreeTrial" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Create Free Trial
+            </a>
+        </div>
+        }
+        <div class="d-flex gap-2">
+            <a href="javascript:history.back()" class="btn btn-info">
+                <i class="bi bi-arrow-left me-1"></i> Back to Previous Page
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Subscriptions.Count > 0)
+    {
+        var latestSub = Model.Subscriptions[0];
+        @if (SubscriptionStatusService.CanCancel(latestSub))
+        {
+            <div class="my-3">
+                <form id="cancelForm" method="post" asp-action="EditUserSubscription">
+                    <input type="hidden" name="userId" value="@Model.UserId" />
+                    <input type="hidden" name="paymentSubscriptionId" value="@latestSub.Payment.SubscriptionId" />
+                    <button id="cancel-button" type="button" class="btn btn-sm btn-danger">Cancel Current Subscription</button>
+                </form>
+           </div>
+        }
+
+        <div class="card shadow-sm border-0 rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-striped align-middle mb-0">
+                        <thead class="table-dark text-center">
+                            <tr>
+                                <th style="width: 11%;">Created</th>
+                                <th>Type</th>
+                                <th style="width: 10%;">Price / Month</th>
+                                <th>Payment</th>
+                                <th>Cust. Id</th>
+                                <th>Sub. Id</th>
+                                <th>Price Id</th>
+                                <th>Paid</th>
+                                <th style="width: 11%;">Paid Until</th>
+                                <th style="width: 11%;">Next Billing</th>
+                                <th style="width: 11%;">Ends/Ended</th>
+                                <th>Active</th>
+                                <!-- <th style="width: 5%;">Actions</th> -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Subscriptions.Count; i++)
+                            {
+                                var sub = Model.Subscriptions[i];
+                                var payment = sub?.Payment;
+
+                                var customerId = @payment.CustomerId.Length > 8 ? $"{@payment.CustomerId.Substring(0, 8)}..." : @payment.CustomerId;
+                                var subscriptionId = @payment.SubscriptionId.Length > 8 ? $"{@payment.SubscriptionId.Substring(0, 8)}..." : @payment.SubscriptionId;
+                                var priceId = @payment.PriceId.Length > 8 ? $"{@payment.PriceId.Substring(0, 8)}..." : @payment.PriceId;
+
+                                <tr>
+                                    <td title="cust. id: @payment.CustomerId">@sub?.Created.ToLocalTime().ToShortDateString()</td>
+                                    <td>
+                                        <span class="badge bg-success text-capitalize">@sub?.SubscriptionType.TypeName</span>
+                                    </td>
+                                    <td title="price id: @payment.PriceId" class="text-end">
+                                        @sub?.Price.ToString("C")
+                                    </td>
+                                    <td title="sub id: @payment.SubscriptionId">
+                                        @payment?.PaymentProcessor.ToString()
+                                    </td>
+                                    <td>
+                                        @customerId
+                                    </td>
+                                    <td>
+                                        @subscriptionId
+                                    </td>
+                                    <td>
+                                        @priceId
+                                    </td>
+                                    <td class="text-center">
+                                        @if (sub?.IsActive == true)
+                                        {
+                                            @if (sub?.IsPaid == true)
+                                            {
+                                                <i class="bi bi-check-circle-fill text-success"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-dash-circle-fill text-warning"></i>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @payment.PaidUntilUtc.ToLocalTime().ToShortDateString()
+                                    </td>
+                                    <td>
+                                        @if (sub?.IsActive == true)
+                                        {
+                                            @payment?.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (sub?.Expires > now) {
+                                            <strong class="text-bg-success">@sub?.Expires.ToLocalTime().ToShortDateString()</strong>
+                                        }
+                                        else
+                                        {
+                                            @sub?.Expires.ToLocalTime().ToShortDateString()
+                                        }
+                                    </td>
+                                    <td  class="text-center">
+                                        @if (sub != null) {
+                                            @if (sub?.IsActive == true)
+                                            {
+                                                <i class="bi bi-check-circle-fill text-success"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-dash-circle-fill text-secondary"></i>
+                                            }
+                                        }
+                                    </td>
+                                    <!--
+                                    <td class="text-center">
+                                       
+                                    </td>
+                                    -->
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Cancel subscription modal -->
+<div class="modal" id="confirmModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are  you sure?</h4>
+                <button class="btn btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel the subscription?</p>
+                <p>This cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-secondary" data-bs-dismiss="modal">Abort</a>
+                <a id="confirmButton" class="btn btn-danger">Cancel Subscription</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script>
+        jQuery(function () {
+            $('#cancel-button').on('click', function (e) {
+                e.preventDefault();
+
+                $('#confirmModal').modal('show');
+            });
+
+            $('#confirmButton').on('click', function (e) {
+                $('#confirmModal').modal('hide');
+
+                setTimeout(function () {
+                    $('#cancelForm').submit();
+                }, 300);
+            });
+        });
+    </script>
+}
+

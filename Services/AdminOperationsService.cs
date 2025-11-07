@@ -264,7 +264,7 @@ public class AdminOperationsService : IAdminOperationsService
             RegistrationDate = user.RegistrationDate,          
             IsActive = user.IsActive,
             EmailConfirmed = user.EmailConfirmed,
-            HasSubscription = user.Subscriptions?.Any(s =>
+            HasActiveSubscription = user.Subscriptions?.Any(s =>
                 s.IsPaid && s.IsActive && s.Expires > DateTime.UtcNow) == true,
             Roles = roles.OrderBy(r => r).ToList()
         };

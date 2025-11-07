@@ -1,15 +1,15 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
-using System.Security.Claims;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
+using Stripe;
 
 
 namespace AFHP_NewsSite.Controllers
@@ -21,11 +21,19 @@ namespace AFHP_NewsSite.Controllers
         private readonly IUserService _userService;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly Logger<UserController> _logger;
+        private readonly SubscriptionStatusService _subscriptionStatusService;
+        private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
-        public UserController(IUserService userService, RoleManager<ApplicationRole> roleManager)
+        public UserController(
+            IUserService userService,
+            RoleManager<ApplicationRole> roleManager,
+            SubscriptionStatusService subscriptionStatusService,
+            PaymentProcessorHandler paymentProcessorHandler)
         {
             _userService = userService;
             _roleManager = roleManager;
+            _subscriptionStatusService = subscriptionStatusService;
+            _paymentProcessorHandler = paymentProcessorHandler;
         }
 
 
@@ -77,7 +85,7 @@ namespace AFHP_NewsSite.Controllers
                 FirstName = userDetails.FirstName,
                 LastName = userDetails.LastName,
                 IsActive = userDetails.IsActive,
-                StopSubscription = !userDetails.HasSubscription // pre-fill based on current status
+                StopSubscription = !userDetails.HasActiveSubscription // pre-fill based on current status
             };
 
             return View(vm);
@@ -160,7 +168,54 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction("Users", "AdminOperations");
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> EditUserSubscription(string userId)
+        {
+            var viewModel = await _userService.GetUserSubscriptionsAsync(userId);
+            if (viewModel == null)
+                return NotFound();
 
+            return View(viewModel);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public async Task<IActionResult> EditUserSubscription(string userId, string paymentSubscriptionId)
+        {
+            var viewModel = await _userService.GetUserSubscriptionsAsync(userId);
+            if (viewModel == null)
+                return NotFound();
+
+            var subscriptions = viewModel.Subscriptions ?? new();
+            var subscription = subscriptions.FirstOrDefault(s => s.Payment.SubscriptionId == paymentSubscriptionId);
+            if (subscription == null)
+                return View(viewModel);
+
+            if (!_subscriptionStatusService.CanCancel(subscription))
+                return View(viewModel);
+
+            var currentPayment = subscription.Payment;
+            var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
+
+            try
+            {
+                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+
+                if (success)
+                {
+                    // Update database
+                    currentPayment.NextBillingUtc = null;
+                    await _userService.UpdateSubscriptionAsync(subscription);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Unexpected exception: {Message}", ex.Message);
+            }
+
+            return View(viewModel);
+        }
 
         [Authorize(Roles = "Admin")]
         [HttpPost]

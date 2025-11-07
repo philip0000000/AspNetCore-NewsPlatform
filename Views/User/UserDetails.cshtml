@@ -10,7 +10,8 @@
         (!string.IsNullOrWhiteSpace(Model.LastName) ? Model.LastName[0].ToString() : "");
     string activeBadge = Model.IsActive ? "bg-success" : "bg-secondary";
     string emailBadge = Model.EmailConfirmed ? "bg-success" : "bg-warning text-dark";
-    string subscriptionBadge = Model.HasSubscription ? "bg-success" : "bg-danger";
+    string subscriptionBadge = Model.HasActiveSubscription ? "bg-success" : "bg-danger";
+    string paidBadge = Model.LatestSubscription?.IsPaid == true ? "bg-success" : "bg-danger";
 }
 
 <div class="container mt-1">
@@ -75,7 +76,7 @@
                                 @(Model.EmailConfirmed ? "Email Confirmed" : "Email Unconfirmed")
                             </span>
                             <span class="badge rounded-pill @subscriptionBadge">
-                                @(Model.HasSubscription ? "Subscribed" : "No Subscription")
+                                @(Model.HasActiveSubscription ? "Active Subscription" : "No Subscription")
                             </span>
                         </div>
                     </div>
@@ -183,6 +184,136 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!--Left: Profile & Info -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">Subscription & Payment</span>
+                            <span class="badge rounded-pill @subscriptionBadge ms-2">
+                                @(Model.HasActiveSubscription ? "Active Subscription" : "No Subscription")
+                            </span>
+                            @if (Model.HasActiveSubscription)
+                            {
+                                <span class="badge rounded-pill @paidBadge ms-2">
+                                    @(Model.LatestSubscription?.IsPaid == true ? "Paid" : "Not Paid")
+                                </span>
+                            }
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a asp-action="EditUserSubscription" asp-route-userId="@Model.Id" class="btn btn-sm btn-primary">
+                                <i class="bi bi-people me-1"></i> Manage Subscription
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <ul class="list-group list-group-flush">
+                            <div class="small text-uppercase text-muted mb-2">Stats</div>
+
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span class="text-muted">
+                                    <i class="bi bi-calendar-check me-2"></i>Total Months Subscribed
+                                </span>
+                                <span class="d-flex align-items-center gap-2">
+                                    @Model.TotalMonthsSubscribed
+                                </span>
+                            </li>
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span class="text-muted">
+                                    <i class="bi bi-currency-dollar me-2"></i>Total Revenue
+                                </span>
+                                <span class="d-flex align-items-center gap-2">
+                                    @Model.TotalSubscriptionRevenue.ToString("C")
+                                </span>
+                            </li>
+                        </ul>
+                        <hr />
+
+                        @if (Model.LatestSubscription != null)
+                        {
+                            <ul class="list-group list-group-flush">
+                                <div class="small text-uppercase text-muted mb-2">Most Recent Subscription</div>
+
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">
+                                        <i class="bi bi-box-seam me-2"></i>Type
+                                    </span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        @Model.LatestSubscription?.SubscriptionType.TypeName
+                                    </span>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar-plus me-2"></i>Created
+                                    </span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        @Model.LatestSubscription?.Created.ToLocalTime().ToShortDateString()
+                                    </span>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">
+                                        <i class="bi bi-hourglass-split me-2"></i>@(@Model.LatestSubscription.IsActive ? "Expires (if cancelled)" : "Expired")
+                                    </span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        @Model.LatestSubscription?.Expires.ToLocalTime().ToShortDateString()
+                                    </span>
+                                </li>
+                            </ul>
+                            <hr />
+                            <ul class="list-group list-group-flush">
+                                <div class="small text-uppercase text-muted mb-2">Payment</div>
+
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">
+                                        <i class="bi bi-credit-card me-2"></i>Processor
+                                    </span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        @Model.LatestSubscription?.Payment.PaymentProcessor
+                                    </span>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar-event me-2"></i>Next Billing
+                                    </span>
+                                    <span class="d-flex align-items-center gap-2">
+                                        @if (Model.LatestSubscription?.IsPaid == false)
+                                        {
+                                            <span class="badge rounded-pill @paidBadge ms-2">Not Paid</span>
+                                        }
+
+                                        @if (@Model.LatestSubscription?.Payment.NextBillingUtc != null)
+                                        {
+                                            @Model.LatestSubscription?.Payment.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                        } 
+                                        else
+                                        {
+                                            if (@Model.LatestSubscription?.Payment.PaymentProcessor != AFHP_NewsSite.Enums.PaymentProcessor.FreeTrial)
+                                            {
+                                                <span class="badge rounded-pill bg-warning ms-2">
+                                                    Cancelled
+                                                </span>
+                                            }
+                                        }
+                                    </span>
+                                </li>
+                            </ul>
+                        }
+                        else
+                        {
+                            <div class="small text-uppercase text-muted mb-2">
+                                <i class="bi bi-slash-circle me-2"></i>Never Subscribed
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
