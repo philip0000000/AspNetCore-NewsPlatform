@@ -28,6 +28,18 @@ namespace AFHP_NewsSite.Controllers
             _roleManager = roleManager;
         }
 
+        public IActionResult Welcome()
+        {
+            // Check subscription claim
+            if (!User.HasClaim(c => c.Type == "Subscription"))
+            {
+                // redirect non-subscribers to Home/Index or AccessDenied
+                return RedirectToAction("Index", "Home");
+            }
+
+            // If user has a subscription claim, show the view
+            return View();
+        }
 
         //Not used, will be used to display users with subscriptions in future
 

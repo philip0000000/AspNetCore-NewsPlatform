@@ -41,11 +41,28 @@
                         <li>✔ Personalized newsletter</li>
                         <li>✔ Priority breaking news</li>
                     </ul>
-                    <div class="text-center mt-4">
-                        <a href="/Subscription/Index" class="btn btn-primary">
-                            ← Back to Subscription Options
-                        </a>
-                    </div>
+                    @if (!(User?.HasClaim("Subscription", "Premium") ?? false))
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/ConfirmChange" class="btn btn-dark">
+                                <i class="bi bi-check-square"></i> Confirm Change
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
