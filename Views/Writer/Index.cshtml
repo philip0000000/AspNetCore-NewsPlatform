@@ -1,6 +1,12 @@
 ﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
 @{
     ViewData["Title"] = "Writer Dashboard";
+
+    // Split by status
+    var drafts = Model?.Where(a => a.ArticleStatus?.StatusName == "Draft") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var reviews = Model?.Where(a => a.ArticleStatus?.StatusName == "Review") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var published = Model?.Where(a => a.ArticleStatus?.StatusName == "Published") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var archived = Model?.Where(a => a.ArticleStatus?.StatusName == "Archived") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
 }
 
 <!-- Hidden form used by JS to send the delete POST -->
@@ -12,13 +18,11 @@
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="fw-bold">@ViewData["Title"]</h2>
-        <!-- Go to create page (stub for now) -->
         <a asp-action="Create" class="btn btn-dark">
-            <i class="bi bi-plus-circle"></i> Create Article
+            <i class="bi bi-plus-circle"></i> Create Draft
         </a>
     </div>
 
-    <!-- Show one-time messages -->
     @if (TempData["Msg"] is string ok && !string.IsNullOrWhiteSpace(ok))
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -34,12 +38,10 @@
         </div>
     }
 
-    <div class="card shadow-sm">
+    <!-- Drafts -->
+    <div class="card shadow-sm mb-4">
         <div class="card-body">
-            <h4 class="mb-3">My Articles</h4>
-            <p class="text-muted">Manage your articles and submit them for review.</p>
-
-            <!-- Table shows only user articles -->
+            <h4 class="mb-3">Drafts</h4>
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
@@ -52,12 +54,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Model != null && Model.Any())
+                    @if (drafts.Any())
                     {
-                        foreach (var a in Model)
+                        foreach (var a in drafts)
                         {
                             <tr>
-                                <!-- Link to public details page -->
                                 <td>
                                     <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id">
                                         @a.Headline
@@ -68,15 +69,26 @@
                                 <td>@a.Views</td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td class="text-end">
-                                    <!-- Edit goes to stub for now -->
-                                    <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary me-2">
+                                    <!-- edit draft -->
+                                    <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary me-2" title="Edit">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <!-- JS will open confirm modal -->
+
+                                    <!-- submit draft -> review -->
+                                    <form asp-action="SubmitForReview" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@a.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success me-2" title="Submit for review">
+                                            <i class="bi bi-send"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- delete draft -->
                                     <button type="button"
                                             class="btn btn-sm btn-outline-danger btn-delete"
                                             data-id="@a.Id"
-                                            data-title="@a.Headline">
+                                            data-title="@a.Headline"
+                                            title="Delete draft">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
@@ -85,9 +97,142 @@
                     }
                     else
                     {
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">No articles found.</td>
-                        </tr>
+                        <tr><td colspan="6" class="text-muted text-center py-3">No drafts.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Review -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Review</h4>
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (reviews.Any())
+                    {
+                        foreach (var a in reviews)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
+                                <td>@a.Views</td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td class="text-end">
+                                    <!-- Read-only for now -->
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-muted text-center py-3">No items in review.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Published -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Published</h4>
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (published.Any())
+                    {
+                        foreach (var a in published)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
+                                <td>@a.Views</td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td class="text-end">
+                                    <!-- Read-only -->
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-muted text-center py-3">No published articles.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Archived -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-body">
+            <h4 class="mb-3">Archived</h4>
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Views</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (archived.Any())
+                    {
+                        foreach (var a in archived)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
+                                <td>@a.Views</td>
+                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td class="text-end">
+                                    <!-- Read-only -->
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="6" class="text-muted text-center py-3">No archived articles.</td></tr>
                     }
                 </tbody>
             </table>
@@ -95,7 +240,7 @@
     </div>
 </div>
 
-<!-- Bootstrap confirm modal (JS shows/hides it) -->
+<!-- Delete modal -->
 <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -104,8 +249,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <!-- Small text to warn user -->
-                <p class="text-muted mb-0">This action cannot be undone. This will permanently delete the article.</p>
+                <p class="text-muted mb-0">This action cannot be undone.</p>
                 <p class="mt-2"><strong id="deleteTitle"></strong></p>
             </div>
             <div class="modal-footer">
@@ -117,34 +261,21 @@
 </div>
 
 @section Scripts {
-    <!-- JS to handle delete with modal -->
     <script>
-        // Store id to delete (set when user clicks the trash icon)
+        // delete only appears in Drafts table; keep the JS generic
         let selectedId = null;
 
-        // When user clicks delete button in the table
         document.querySelectorAll('.btn-delete').forEach(btn => {
             btn.addEventListener('click', function () {
-                // Save the article id
                 selectedId = this.getAttribute('data-id');
-
-                // Show article title in the modal (for info)
                 document.getElementById('deleteTitle').textContent = this.getAttribute('data-title') ?? '';
-
-                // Open the Bootstrap modal
-                const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
-                modal.show();
+                new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show();
             });
         });
 
-        // When user confirms delete in the modal
         document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
             if (!selectedId) return;
-
-            // Put id into hidden form field
             document.getElementById('deleteId').value = selectedId;
-
-            // Submit POST to /Writer/Delete with antiforgery token
             document.getElementById('deleteForm').submit();
         });
     </script>
