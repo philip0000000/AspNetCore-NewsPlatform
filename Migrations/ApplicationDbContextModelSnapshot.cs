@@ -220,7 +220,7 @@ namespace AFHP_NewsSite.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Articles");
+                    b.ToTable("Articles", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.ArticleStatus", b =>
@@ -238,7 +238,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ArticleStatus");
+                    b.ToTable("ArticleStatus", (string)null);
 
                     b.HasData(
                         new
@@ -281,6 +281,11 @@ namespace AFHP_NewsSite.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -294,7 +299,7 @@ namespace AFHP_NewsSite.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.ClaimMaster", b =>
@@ -336,7 +341,7 @@ namespace AFHP_NewsSite.Migrations
                     b.HasIndex(new[] { "ClaimType", "ClaimValue", "Category" }, "UX_ClaimMasters_TypeValueCategory")
                         .IsUnique();
 
-                    b.ToTable("ClaimMasters");
+                    b.ToTable("ClaimMaster", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.DTOs.UserSummaryDto", b =>
@@ -391,7 +396,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("HistoricalData");
+                    b.ToTable("HistoricalData", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Payment", b =>
@@ -430,7 +435,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Payment");
+                    b.ToTable("Payment", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
@@ -440,6 +445,9 @@ namespace AFHP_NewsSite.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid?>("ClaimMasterId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
@@ -469,13 +477,15 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClaimMasterId");
+
                     b.HasIndex("PaymentId");
 
                     b.HasIndex("SubscriptionTypeId");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Subscriptions");
+                    b.ToTable("Subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.SubscriptionType", b =>
@@ -505,7 +515,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SubscriptionTypes");
+                    b.ToTable("SubscriptionTypes", (string)null);
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.WeatherForecast", b =>
@@ -556,7 +566,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("WeatherForecasts");
+                    b.ToTable("WeatherForecasts", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -694,6 +704,11 @@ namespace AFHP_NewsSite.Migrations
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
                 {
+                    b.HasOne("AFHP_NewsSite.Models.ClaimMaster", "ClaimMaster")
+                        .WithMany()
+                        .HasForeignKey("ClaimMasterId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("AFHP_NewsSite.Models.Payment", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
@@ -711,6 +726,8 @@ namespace AFHP_NewsSite.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ClaimMaster");
 
                     b.Navigation("Payment");
 
