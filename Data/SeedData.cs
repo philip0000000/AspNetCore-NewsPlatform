@@ -672,6 +672,55 @@ namespace AFHP_NewsSite.Data
                             ArticleStatusId = reviewId,
                             IsEditorChoice = false
                         },
+                        new Article
+                        {
+                            AuthorId = w1.Id,                  // writer@example.com
+                            CreatedTime = utcNow,
+                            LastEditedTime = utcNow,
+                            // PublishedTime = null (draft)
+                            Slug = $"my-first-draft-{utcNow:yyyyMMddHHmmss}",
+                            Headline = "My First Draft (seed)",
+                            ContentSummary = "Short summary for seed data.",
+                            Content = "Draft body text for testing the Writer dashboard.",
+                            Views = 0,
+                            Likes = 0,
+                            ImageUrl = "https://fastly.picsum.photos/id/814/1200/600.jpg?hmac=-LzrLKO7FAaFtVy5hozAgmgqbH2bV4eBoNWy9NmeRoc",
+                            CategoryId = categoryIds["Local"],
+                            ArticleStatusId = draftId,         // Draft
+                            IsEditorChoice = false
+                        },
+                        new Article
+                        {
+                            AuthorId = w1.Id,                 // force this one to writer@example.com
+                            CreatedTime = utcNow,
+                            LastEditedTime = utcNow,
+                            Slug = "my-first-draft-example",
+                            Headline = "Example Draft: Local Community Event 2",
+                            ContentSummary = "A draft article to test the writer dashboard. 2",
+                            Content = "This is a simple draft so the writer has something editable. 2",
+                            Views = 0,
+                            Likes = 0,
+                            ImageUrl = "https://fastly.picsum.photos/id/1016/1200/600.jpg?hmac=xzaua4geSM9wNfdnM8K9yeZLYDv9THR0hutm6dDbSP0",
+                            CategoryId = categoryIds["Local"],
+                            ArticleStatusId = draftId,        // Draft
+                            IsEditorChoice = false
+                        },
+                        new Article
+                        {
+                            AuthorId = w1.Id,   // writer@example.com
+                            CreatedTime = utcNow,
+                            LastEditedTime = utcNow,
+                            Slug = "local-cafe-opens-soon",   // keep simple; slug must be unique
+                            Headline = "Local Café Set to Open Next Week",
+                            ContentSummary = "A new café is opening in the town center, focusing on local products.",
+                            Content = "The café owner says they want to create a cozy community space. More details will follow.",
+                            Views = 0,
+                            Likes = 0,
+                            ImageUrl = "https://fastly.picsum.photos/id/290/1200/600.jpg?hmac=us8EZ2-aJwZAqmDa06GfHap2ZbJZCBjCnDb3-DV0erw",
+                            CategoryId = categoryIds["Local"],
+                            ArticleStatusId = draftId,   // Draft
+                            IsEditorChoice = false
+                        },
                     };
 
                     // Adds many new articles to the database context at once, not saved yet,
