@@ -6,21 +6,22 @@
 @inject SubscriptionStatusService SubscriptionStatusService;
 
 @{
-    
-        var isAuthenticated = SignInManager.IsSignedIn(User);
-        var user = UserManager.GetUserAsync(User).Result;
-        var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
-        var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
 
-        // Role flags
-        var isAdmin = userRoles.Contains("Admin");
-        var isEditor = userRoles.Contains("Editor");
-        var isWriter = userRoles.Contains("Writer");
-        var isPrivilegedUser = isAdmin || isEditor || isWriter;
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+    var user = UserManager.GetUserAsync(User).Result;
+    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
+    var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
 
-        // UI logic
-        var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
-        var showDashboardButton = isPrivilegedUser;
+    // Role flags
+    var isAdmin = userRoles.Contains("Admin");
+    var isEditor = userRoles.Contains("Editor");
+    var isWriter = userRoles.Contains("Writer");
+    var isPrivilegedUser = isAdmin || isEditor || isWriter;
+
+    // UI logic
+    var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
+    var showDashboardButton = isPrivilegedUser;
+    var showMenuButton = isAuthenticated && (!isPrivilegedUser && !canSubscribe);
 
         // Dashboard routing
         string dashboardController = null;
@@ -136,7 +137,8 @@
                     <ul class="navbar-nav me-auto"></ul>
 
                     <ul class="navbar-nav ms-auto d-flex align-items-center">
-                        <li class="nav-item">
+                        
+                        <li class="nav-item">                            
                             <a class="nav-link" asp-controller="Search" asp-action="Index">
                                 <i class="bi bi-search"></i>
                             </a>
@@ -171,6 +173,14 @@
                                     }
                                 </li>
                             }
+
+                        @if (showMenuButton)
+                        {
+                            <a class="btn btn-secondary mx-2" asp-controller="User" asp-action="Welcome">
+                                <i class="bi bi-list"></i>
+                            </a>
+
+                        }
 
 
                         <li class="nav-item">

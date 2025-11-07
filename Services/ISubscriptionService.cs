@@ -15,5 +15,14 @@ namespace AFHP_NewsSite.Services
 
         Task<(bool Success, string Message)> SoftDeleteAsync(int id);
         Task<(bool Success, string Message)> RestoreAsync(int id);
+
+
+        // New methods for claim assignment
+
+        //Add Upgarde Task
+        //Task<(bool Success, string Message)> AssignSubscriptionToUserAsync(string userId, string subscriptionType);
+        Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
     }
+
 }
+

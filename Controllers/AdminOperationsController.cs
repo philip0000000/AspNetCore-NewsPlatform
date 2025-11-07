@@ -24,6 +24,8 @@ namespace AFHP_NewsSite.Controllers
             _userManager = userManager;
         }
 
+        //TO DO:Add cancel subscription management
+
         [HttpGet]
         public IActionResult Index()
         {

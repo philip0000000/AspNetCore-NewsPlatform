@@ -41,11 +41,29 @@
                         <li>✔ Exclusive video content</li>
                         <li>✔ VIP events access</li>
                     </ul>
-                    <div class="text-center mt-4">
-                        <a href="/Subscription/Index" class="btn btn-success">
-                            ← Back to Subscription Options
-                        </a>
-                    </div>
+                    @if (!(User?.HasClaim("Subscription", "PremiumPlus") ?? false))
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/ConfirmChange" class="btn btn-dark">
+                                <i class="bi bi-check-square"></i> Confirm Change
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                                  
                 </div>
             </div>
         </div>
