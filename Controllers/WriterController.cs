@@ -4,109 +4,125 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Stripe;
 
-namespace AFHP_NewsSite.Controllers
+[Authorize(Roles = "Writer")]
+public class WriterController : Controller
 {
-    [Authorize(Roles = "Writer")]
-    public class WriterController : Controller
+    private readonly IArticleService _articles;
+    private readonly UserManager<ApplicationUser> _users;
+    private readonly ICategoryService _categories;
+
+    // get logged in user id
+    private string CurrentUserId => _users.GetUserId(User)!;
+
+    public WriterController(IArticleService articles, UserManager<ApplicationUser> users, ICategoryService categories)
     {
-        private readonly IArticleService _articles;
-        private readonly UserManager<ApplicationUser> _users;
-        private readonly ICategoryService _categories;
-        private string CurrentUserId => _users.GetUserId(User); // Get logged-in user ID
+        _articles = articles;
+        _users = users;
+        _categories = categories;
+    }
 
-        public WriterController(IArticleService articles, UserManager<ApplicationUser> users, ICategoryService categories)
+    // show all articles for this writer
+    public async Task<IActionResult> Index()
+    {
+        var myArticles = await _articles.GetArticlesByWriterAsync(CurrentUserId);
+        return View(myArticles);
+    }
+
+    // delete draft article
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var (ok, err) = await _articles.DeleteDraftAsync(id, CurrentUserId);
+        TempData[ok ? "Msg" : "Err"] = ok ? "Article deleted." : err ?? "Delete failed.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // send draft to review
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SubmitForReview(int id)
+    {
+        var (ok, err) = await _articles.SubmitDraftForReviewAsync(id, CurrentUserId);
+        TempData[ok ? "Msg" : "Err"] = ok ? "Draft submitted for review." : err ?? "Submit failed.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // show create draft form
+    [HttpGet]
+    public IActionResult Create()
+    {
+        // load list of categories for dropdown
+        ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name");
+        return View(new CreateArticleDto());
+    }
+
+    // save new draft
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(CreateArticleDto dto, string redirectTo = "list")
+    {
+        var result = await _articles.CreateDraftAsync(CurrentUserId, dto);
+
+        if (!result.Ok)
         {
-            _articles = articles;
-            _users = users;
-            _categories = categories;
+            // reload dropdown when validation fails
+            ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
+            ModelState.AddModelError(string.Empty, result.Error ?? "Unable to create draft.");
+            return View(dto);
         }
 
-        // Show user articles in a table
-        public async Task<IActionResult> Index()
+        TempData["Msg"] = "Draft saved.";
+        return redirectTo == "new" ? RedirectToAction(nameof(Create)) : RedirectToAction(nameof(Index));
+    }
+
+    // show edit draft form
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var (a, err) = await _articles.GetDraftForEditAsync(id, CurrentUserId);
+        if (a == null)
         {
-            // Get articles that belong to this writer
-            var myArticles = await _articles.GetArticlesByWriterAsync(CurrentUserId);
-
-            // Send data to view
-            return View(myArticles);
-        }
-
-        // DELETE
-
-        // Delete the article
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-            var art = await _articles.GetArticleByIdAsync(id);
-            if (art == null)
-                return NotFound();
-            if (art.AuthorId != CurrentUserId)
-                return Forbid();
-
-            try
-            {
-                await _articles.DeleteArticleAsync(id);
-                TempData["Msg"] = "Article deleted.";
-            }
-            catch
-            {
-                TempData["Err"] = "Delete failed.";
-            }
-
+            TempData["Err"] = err;
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
-        public IActionResult Create()
+        // pre-select category
+        ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", a.CategoryId);
+        ViewBag.ArticleId = a.Id;
+
+        var dto = new CreateArticleDto
         {
-            return View(new CreateArticleDto());
+            Headline = a.Headline,
+            ContentSummary = a.ContentSummary,
+            Content = a.Content,
+            ImageUrl = a.ImageUrl,
+            CategoryId = a.CategoryId
+        };
+
+        return View(dto);
+    }
+
+    // save changes to draft
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, CreateArticleDto dto)
+    {
+        var (ok, err) = await _articles.UpdateDraftAsync(id, CurrentUserId, dto);
+
+        if (!ok)
+        {
+            // Repopulate dropdown (required when returning view after validation error)
+            ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
+            ViewBag.ArticleId = id;
+
+            // Show the business-rule or validation error coming from the service
+            ModelState.AddModelError(string.Empty, err ?? "Update failed.");
+            return View(dto);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(CreateArticleDto dto, string redirectTo = "list")
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(dto);
-            }
-
-            try
-            {
-                var article = new Article
-                {
-                    Headline = dto.Headline,
-                    ContentSummary = dto.ContentSummary,
-                    Content = dto.Content,
-                    ImageUrl = dto.ImageUrl, // optional, can be null or empty
-                    CategoryId = dto.CategoryId,
-                    AuthorId = CurrentUserId
-                };
-
-                await _articles.CreateArticleAsync(article);
-
-                TempData["successMessage"] = "Article created successfully";
-
-                return redirectTo == "new"
-                    ? RedirectToAction("Create", "Writer")
-                    : RedirectToAction("Index", "Writer");
-            }
-            catch (Exception)
-            {
-                TempData["errorMessage"] = "An error occurred while saving the article.";
-                return View(dto);
-            }
-        }
-
-
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
-        {
-            // TODO
-            return Content("This feature is not yet implemented.");
-        }
+        TempData["Msg"] = "Draft updated.";
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -32,6 +32,13 @@ namespace AFHP_NewsSite.Services
         IQueryable<Article> GetAllArticles();
         IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content);
         List<ArticleStatus> GetAllArticleStatuses();
+
+        // Writer workflow
+        Task<(bool Ok, int? NewId, string? Error)> CreateDraftAsync(string userId, CreateArticleDto dto);
+        Task<(Article? Draft, string? Error)> GetDraftForEditAsync(int id, string userId);
+        Task<(bool Ok, string? Error)> UpdateDraftAsync(int id, string userId, CreateArticleDto dto);
+        Task<(bool Ok, string? Error)> SubmitDraftForReviewAsync(int id, string userId);
+        Task<(bool Ok, string? Error)> DeleteDraftAsync(int id, string userId);
     }
 }
 
