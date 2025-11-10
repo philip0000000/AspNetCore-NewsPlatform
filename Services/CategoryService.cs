@@ -1,26 +1,4 @@
-﻿//using AFHP_NewsSite.Data;
-//using AFHP_NewsSite.Models;
-//using Microsoft.EntityFrameworkCore;
-
-//namespace AFHP_NewsSite.Services
-//{
-//    public class CategoryService : ICategoryService
-//    {
-//        private readonly ApplicationDbContext _context;
-
-//        public CategoryService(ApplicationDbContext context)
-//        {
-//            _context = context;
-//        }
-
-//        public IEnumerable<Category> GetAllCategories() =>
-//            _context.Categories;
-
-//        public async Task<bool> ExistsCategoryAsync(int id) =>
-//           await _context.Categories.AnyAsync(c => c.Id == id);
-//    }
-//}
-using AFHP_NewsSite.Data;
+﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Categories;
@@ -56,6 +34,8 @@ namespace AFHP_NewsSite.Services
         {
             var query = _context.Categories.AsQueryable();
 
+
+
             // Filtering
             if (!string.IsNullOrWhiteSpace(filter.Search))
             {
@@ -78,6 +58,7 @@ namespace AFHP_NewsSite.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    Description = c.Description,//Added Description field
                     IsActive = c.IsActive,
                     ArticleCount = c.Articles.Count()
                 })
@@ -99,6 +80,7 @@ namespace AFHP_NewsSite.Services
                 var category = new Category
                 {
                     Name = model.Name,
+                    Description = model.Description, //Added Description field
                     IsActive = model.IsActive
                 };
 
@@ -122,6 +104,7 @@ namespace AFHP_NewsSite.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    Description = c.Description,//Added Description field
                     IsActive = c.IsActive
                 })
                 .FirstOrDefaultAsync();
@@ -135,6 +118,7 @@ namespace AFHP_NewsSite.Services
             try
             {
                 category.Name = model.Name;
+                category.Description = model.Description; //Added Description field
                 category.IsActive = model.IsActive;
 
                 _context.Categories.Update(category);
@@ -197,6 +181,7 @@ namespace AFHP_NewsSite.Services
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    Description = c.Description,//Added Description field
                     IsActive = c.IsActive,
                     ArticleCount = c.Articles.Count
                 })

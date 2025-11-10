@@ -83,7 +83,8 @@
                     <table class="table table-hover table-bordered table-striped align-middle mb-0">
                         <thead class="table-primary text-center">
                             <tr>
-                                <th style="width: 40%;">Name</th>
+                                <th style="width: 20%;">Name</th>
+                                <th style="width: 40%;">Description</th> 
                                 <th style="width: 10%;">Articles</th>
                                 <th style="width: 20%;">Status</th>
                                 <th style="width: 30%;">Actions</th>
@@ -94,6 +95,11 @@
                             {
                                 <tr>
                                     <td class="fw-semibold">@c.Name</td>
+                                   @*  <td class="fw-semibold">@c.Description</td> *@
+                                    <td class="fw-semibold" title="@c.Description">
+                                        @((c.Description?.Length > 100) ? c.Description.Substring(0, 100) + "..." : c.Description)
+                                    </td>
+
                                     <td class="text-center">@c.ArticleCount</td>
                                     <td class="text-center">
                                         @if (c.IsActive)

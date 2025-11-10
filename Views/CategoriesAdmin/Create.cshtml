@@ -6,7 +6,7 @@
 }
 
 <div class="container mt-1">
-    <!-- Page Header -->
+   
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
         <div>
             <h1 class="h3 mb-1 fw-bold text-primary">Create Category</h1>
@@ -19,7 +19,6 @@
         </div>
     </div>
 
-    <!-- Alerts -->
     @if (TempData["Error"] is string eMsg)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -28,7 +27,6 @@
         </div>
     }
 
-    <!-- Form -->
     <div class="card shadow border-0">
         <div class="card-body">
             <form asp-action="Create" method="post">
@@ -39,6 +37,11 @@
                     <label asp-for="Name" class="form-label fw-semibold"></label>
                     <input asp-for="Name" class="form-control" placeholder="e.g. Technology" />
                     <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-semibold"></label>
+                    <input asp-for="Description" class="form-control" placeholder="e.g. Local news is presented under this category." />
+                    <span asp-validation-for="Description" class="text-danger small"></span>
                 </div>
 
                 <div class="form-check mb-3">
