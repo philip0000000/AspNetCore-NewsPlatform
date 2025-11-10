@@ -48,6 +48,7 @@ namespace AFHP_NewsSite.Controllers
                 {
                     Id = c.Id,
                     Name = c.Name,
+                    Description = c.Description, // Added Description field
                     IsActive = c.IsActive,
                     ArticleCount = c.Articles.Count() 
                 })
