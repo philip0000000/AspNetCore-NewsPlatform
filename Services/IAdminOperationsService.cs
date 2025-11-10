@@ -1,4 +1,5 @@
-﻿using AFHP_NewsSite.Models.DTOs;
+﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 
@@ -8,8 +9,8 @@ namespace AFHP_NewsSite.Services.Interfaces
     {
         
         // User filtering for dashboards or reports
-        Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize);
-        Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize);
+        Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize);//Move it to user service
+        Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize);//Move it to user service
 
         // Analytics and statistics
         Task<SubscriptionStatsDto> GetSubscriptionStatsAsync();
@@ -22,5 +23,8 @@ namespace AFHP_NewsSite.Services.Interfaces
         Task<SubscriptionStatsVM> GetSubsByTypeStatsAsync();
         Task<SubscriptionStatsVM> GetSubsRevenueByTypeStatsAsync();
         Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year);
+
+        // User Subscriptions management
+        Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize);
     }
 }

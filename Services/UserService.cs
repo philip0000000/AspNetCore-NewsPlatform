@@ -2,13 +2,16 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 public class UserService : IUserService
 {
+    private const int MaxPageSize = 100; 
+
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<ApplicationRole> _roleManager;
     private readonly ApplicationDbContext _context;
@@ -23,16 +26,113 @@ public class UserService : IUserService
         _context = context;
     }
 
+    public async Task<PagedResultVM<UserListItemVM>> GetUsersAsync(UserListFilterVM filter)
+    {
+        // Normalize paging inputs
+        var pageNumber = filter.PageNumber > 0 ? filter.PageNumber : 1;
+        var pageSize = filter.PageSize switch
+        {
+            <= 0 => 10,
+            > MaxPageSize => MaxPageSize,
+            _ => filter.PageSize
+        };
+
+        // Base query (read-only)
+        IQueryable<ApplicationUser> query = _userManager.Users.AsNoTracking();
+
+        // Apply search filter
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var search = filter.Search.Trim();
+            var searchUpper = search.ToUpperInvariant();
+
+            if (search.Contains('@'))
+            {
+                query = query.Where(u => u.NormalizedEmail!.StartsWith(searchUpper));
+            }
+            else
+            {
+                query = query.Where(u =>
+                    u.NormalizedUserName!.StartsWith(searchUpper) ||
+                    (u.FirstName ?? "").StartsWith(search) ||
+                    (u.LastName ?? "").StartsWith(search));
+            }
+        }
+
+        // Apply status filters
+        if (filter.IsActive.HasValue)
+            query = query.Where(u => u.IsActive == filter.IsActive.Value);
+
+        if (filter.EmailConfirmed.HasValue)
+            query = query.Where(u => u.EmailConfirmed == filter.EmailConfirmed.Value);
+
+        // Total count for pagination
+        var total = await query.CountAsync();
+
+        // Fetch paged results
+        var items = await query
+            .OrderBy(u => u.FirstName)
+            .ThenBy(u => u.LastName)
+            .ThenBy(u => u.Email)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserListItemVM
+            {
+                Id = u.Id,
+                Email = u.Email!,
+                FirstName = u.FirstName,
+                LastName = u.LastName,
+                IsActive = u.IsActive,
+                RegistrationDate = u.RegistrationDate,
+                //Roles = u.UserRoles.Select(ur => ur.Role.Name).ToList()
+            })
+            .ToListAsync();
+
+        return new PagedResultVM<UserListItemVM>
+        {
+            Items = items,
+            TotalCount = total,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
+
     public async Task<UserDetailsVM?> GetUserDetailsAsync(string userId)
     {
         var user = await _userManager.Users
             .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.SubscriptionType)
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == userId);
 
         if (user == null) return null;
 
         var roles = await _userManager.GetRolesAsync(user);
+
+        //New: Get claims
+        var claims = await _userManager.GetClaimsAsync(user);
+        var claimTexts = claims
+            .OrderBy(c => c.Type).ThenBy(c => c.Value)
+            .Select(c => $"{c.Type}:{c.Value}")
+            .ToList();
+
+        // TODO: Right now this is only an approximation
+        var totalMonthsSubscribed = 0m;
+        var totalSubscriptionRevenue = 0m;
+        if (user.Subscriptions != null)
+        {
+            foreach (var s in user.Subscriptions)
+            {
+                var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
+                totalMonthsSubscribed += months;
+                totalSubscriptionRevenue += months * s.Price;
+            }
+        }
+        
+        var latestSubscription = user.Subscriptions?.OrderByDescending(s => s.Created).FirstOrDefault();
 
         return new UserDetailsVM
         {
@@ -45,10 +145,59 @@ public class UserService : IUserService
             RegistrationDate = user.RegistrationDate,
             IsActive = user.IsActive,
             EmailConfirmed = user.EmailConfirmed,
-            HasSubscription = user.Subscriptions?.Any(s =>
-                s.IsPaid && s.IsActive && s.Expires > DateTime.UtcNow) == true,
-            Roles = roles.OrderBy(r => r).ToList()
+            Roles = roles.OrderBy(r => r).ToList(),
+            Claims = claimTexts,
+            LatestSubscription = latestSubscription,
+            HasActiveSubscription = latestSubscription?.IsActive == true && latestSubscription?.Expires > DateTime.UtcNow,
+            TotalMonthsSubscribed = (int) totalMonthsSubscribed,
+            TotalSubscriptionRevenue = totalSubscriptionRevenue,
         };
+    }
+
+    public async Task<EditUserSubscriptionVM?> GetUserSubscriptionsAsync(string userId)
+    {
+        var user = await _userManager.Users
+           .Include(u => u.Subscriptions)
+           .ThenInclude(s => s.Payment)
+           .Include(u => u.Subscriptions)
+           .ThenInclude(s => s.SubscriptionType)
+           // .AsNoTracking() need to be tracked when cancelling
+           .FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null)
+            return null;
+
+        // TODO: Right now this is only an approximation
+        var totalMonthsSubscribed = 0m;
+        var totalSubscriptionRevenue = 0m;
+        if (user.Subscriptions != null)
+        {
+            foreach (var s in user.Subscriptions)
+            {
+                var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
+                totalMonthsSubscribed += months;
+                totalSubscriptionRevenue += months * s.Price;
+            }
+        }
+
+        var subscriptions = user.Subscriptions?.OrderByDescending(s => s.Created).ToList();
+        var latestSubscription = subscriptions?.FirstOrDefault();
+
+        return new EditUserSubscriptionVM
+        {
+            UserId = user.Id,
+            Email = user.Email,
+            FullName = $"{user.FirstName} {user.LastName}",
+
+            Subscriptions = subscriptions,
+            LatestSub = latestSubscription
+        };
+    }
+
+    public async Task UpdateSubscriptionAsync(AFHP_NewsSite.Models.Subscription subscription)
+    {
+        _context.Subscriptions.Update(subscription);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<UserSummaryDto?> GetUserByIdAsync(string userId)
@@ -191,5 +340,96 @@ public class UserService : IUserService
         return true;
     }
 
-    
+    public async Task<UserClaimsEditVM?> GetUserClaimsForEditAsync(string userId)
+    {
+        var user = await _userManager.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null) return null;
+
+        var currentClaims = await _userManager.GetClaimsAsync(user);
+
+        var allClaims = await _context.ClaimMasters
+            .Where(c => c.IsActive && (c.Category == "User" || c.Category == "Both" || c.Category == "Subscription"))
+            .OrderBy(c => c.ClaimType).ThenBy(c => c.ClaimValue)
+            .ToListAsync();
+
+        var vm = new UserClaimsEditVM()
+        {
+            UserId = user.Id,
+            UserName = user.UserName!,
+            FullName = $"{user.FirstName} {user.LastName}",
+            Claims = allClaims.Select(c => new UserClaimCheckboxItem
+            {
+                ClaimId = c.Id,
+                ClaimType = c.ClaimType,
+                ClaimValue = c.ClaimValue,
+                Category = c.Category,
+                Description = c.Description,
+                IsSelected = currentClaims.Any(uc => uc.Type == c.ClaimType && uc.Value == c.ClaimValue)
+            }).ToList()
+        };
+        return vm;
+    }
+
+    //Improved version
+    public async Task<IdentityResult> UpdateClaimsAsync(string userId, IEnumerable<Guid> selectedClaimIds)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+        {
+            return IdentityResult.Failed(new IdentityError
+            {
+                Code = "UserNotFound",
+                Description = "User not found."
+            });
+        }
+
+        // Allowed claims
+        var allowedClaims = await _context.ClaimMasters
+            .Where(c => c.IsActive && (c.Category == "User" || c.Category == "Both" || c.Category == "Subscription"))
+            .ToListAsync();
+
+        // Selected claims from allowed set
+        var selected = allowedClaims
+            .Where(c => selectedClaimIds.Contains(c.Id))
+            .Distinct()
+            .ToList();
+
+        // Validation: ensure all selected IDs were valid
+        if (selected.Count != selectedClaimIds.Count())
+        {
+            return IdentityResult.Failed(new IdentityError
+            {
+                Code = "InvalidClaims",
+                Description = "One or more selected claims are invalid."
+            });
+        }
+
+        // Current claims
+        var currentClaims = await _userManager.GetClaimsAsync(user);
+
+        // Remove claims that are no longer selected
+        foreach (var claim in currentClaims)
+        {
+            if (!selected.Any(c => c.ClaimType == claim.Type && c.ClaimValue == claim.Value))
+            {
+                await _userManager.RemoveClaimAsync(user, claim);
+            }
+        }
+
+        // Add new claims that are not already assigned
+        foreach (var claim in selected)
+        {
+            if (!currentClaims.Any(c => c.Type == claim.ClaimType && c.Value == claim.ClaimValue))
+            {
+                await _userManager.AddClaimAsync(user, new Claim(claim.ClaimType, claim.ClaimValue));
+            }
+        }
+
+        return IdentityResult.Success;
+    }
+
+
+
+
 }

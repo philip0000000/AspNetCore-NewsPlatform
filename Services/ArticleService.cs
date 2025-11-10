@@ -3,6 +3,7 @@ using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Policy;
+using System.Text.RegularExpressions;
 
 
 namespace AFHP_NewsSite.Services
@@ -21,6 +22,7 @@ namespace AFHP_NewsSite.Services
             return await _context.Articles
                 .Include(a => a.Category)
                 .Include(a => a.Author)
+                .Include(a => a.ArticleStatus) // Remove if this affects other queries. Needed so writer edit/submit status checks work.
                 .FirstOrDefaultAsync(a => a.Id == id);
         }
 
@@ -56,6 +58,7 @@ namespace AFHP_NewsSite.Services
                 .Include(a => a.Category)
                 .Include(a => a.ArticleStatus)
                 .Where(a => a.Category.Name == categoryName)
+                .Where(a => a.ArticleStatus.StatusName == "Published")
                 .Include(a => a.Author)
                 .OrderByDescending(a=> a.CreatedTime)
                 .ToListAsync();
@@ -148,12 +151,7 @@ namespace AFHP_NewsSite.Services
             else
                 article.IsEditorChoice = true;
             await _context.SaveChangesAsync();
-        }
-
-        public IQueryable<Article> GetAllArticles()
-        {
-            return _context.Articles;
-        }
+        }        
 
         // Get all articles written by one user (Writer)
         public async Task<IEnumerable<Article>> GetArticlesByWriterAsync(string userId)
@@ -180,6 +178,157 @@ namespace AFHP_NewsSite.Services
                 .Include(a => a.Author)
                 .FirstOrDefaultAsync(a => a.Id == id && 
                 a.Slug.ToLower() == slug.ToLower());
+        }
+
+        // Used by Search Controller
+
+        private IQueryable<Article> GetAllPublishedArticles(bool includeArchived)
+        {
+            return _context.Articles
+                .Include(a => a.ArticleStatus)
+                .Where(a => a.ArticleStatus.StatusName == "Published" || (includeArchived && a.ArticleStatus.StatusName == "Archived"))
+                .Include(a => a.Category)
+                .OrderByDescending(a => a.PublishedTime);
+        }
+
+        public IQueryable<Article> GetAllPublishedArticlesFiltered(string s, bool headline, bool summary, bool content, bool archived)
+        {
+            var articles = GetAllPublishedArticles(archived);
+
+            return articles
+                .Where(a =>
+                (headline && a.Headline.Contains(s)) ||
+                (summary && a.ContentSummary.Contains(s)) ||
+                (content && a.Content.Contains(s)));
+        }
+
+        // Used by ArticleController
+
+        public IQueryable<Article> GetAllArticles()
+        {
+            return _context.Articles
+                .Include(a => a.Category)
+                .Include(a => a.ArticleStatus)
+                .Include(a => a.Author)
+                .OrderByDescending(a => a.CreatedTime);
+        }
+
+        public IQueryable<Article> GetAllArticlesFiltered(string s, bool headline, bool summary, bool content)
+        {
+            return GetAllArticles()
+                .Where(a =>
+                (headline && a.Headline.Contains(s)) ||
+                (summary && a.ContentSummary.Contains(s)) ||
+                (content && a.Content.Contains(s)));
+        }
+        public List<ArticleStatus> GetAllArticleStatuses()
+        {
+            return _context.ArticleStatuses
+                .OrderBy(ast => ast.StatusName)
+                .ToList();
+        }
+
+        public async Task<(bool Ok, int? NewId, string? Error)> CreateDraftAsync(string userId, CreateArticleDto dto)
+        {
+            // check if category exists
+            if (!await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId))
+                return (false, null, "Select a valid category.");
+
+            var now = DateTime.UtcNow;
+            // get status id for "Draft"
+            var draftId = _context.ArticleStatuses.Single(s => s.StatusName == "Draft").Id;
+
+            // make a simple slug based on headline
+            string MakeSlug(string s)
+            {
+                var baseStr = string.IsNullOrWhiteSpace(s) ? "draft" : s.Trim().ToLowerInvariant();
+                baseStr = Regex.Replace(baseStr, @"[^a-z0-9\s-]", "");
+                baseStr = Regex.Replace(baseStr, @"\s+", "-").Trim('-');
+                return $"{baseStr}-{now:yyyyMMddHHmmss}";
+            }
+
+            // create article
+            var a = new Article
+            {
+                AuthorId = userId,
+                CreatedTime = now,
+                LastEditedTime = now,
+                Slug = MakeSlug(dto.Headline),
+                Headline = dto.Headline,
+                ContentSummary = dto.ContentSummary,
+                Content = dto.Content,
+                ImageUrl = dto.ImageUrl,
+                CategoryId = dto.CategoryId,
+                ArticleStatusId = draftId,
+                IsEditorChoice = false
+            };
+
+            _context.Articles.Add(a);
+            await _context.SaveChangesAsync();
+            return (true, a.Id, null);
+        }
+
+        public async Task<(Article? Draft, string? Error)> GetDraftForEditAsync(int id, string userId)
+        {
+            // find article by id and owner
+            var a = await _context.Articles.FirstOrDefaultAsync(x => x.Id == id && x.AuthorId == userId);
+            if (a == null) return (null, "Not found.");
+
+            // check if draft
+            var draftId = _context.ArticleStatuses.Single(s => s.StatusName == "Draft").Id;
+            if (a.ArticleStatusId != draftId) return (null, "Only drafts can be edited.");
+
+            return (a, null);
+        }
+
+        public async Task<(bool Ok, string? Error)> UpdateDraftAsync(int id, string userId, CreateArticleDto dto)
+        {
+            // load article and check if editable
+            var (a, err) = await GetDraftForEditAsync(id, userId);
+            if (a == null) return (false, err);
+
+            // check category
+            if (!await _context.Categories.AnyAsync(c => c.Id == dto.CategoryId))
+                return (false, "Select a valid category.");
+
+            // update fields
+            a.Headline = dto.Headline;
+            a.ContentSummary = dto.ContentSummary;
+            a.Content = dto.Content;
+            a.ImageUrl = dto.ImageUrl;
+            a.CategoryId = dto.CategoryId;
+            a.LastEditedTime = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return (true, null);
+        }
+
+        public async Task<(bool Ok, string? Error)> SubmitDraftForReviewAsync(int id, string userId)
+        {
+            // Validate ownership + ensure article is a Draft
+            var (a, err) = await GetDraftForEditAsync(id, userId);
+            if (a == null) return (false, err);
+
+            // Change status to 'Review'
+            var reviewId = _context.ArticleStatuses.Single(s => s.StatusName == "Review").Id;
+            a.ArticleStatusId = reviewId;
+
+            await _context.SaveChangesAsync();
+            return (true, null); // Successfully submitted for review
+        }
+
+        public async Task<(bool Ok, string? Error)> DeleteDraftAsync(int id, string userId)
+        {
+            // Validate ownership + ensure article is a Draft
+            var (a, err) = await GetDraftForEditAsync(id, userId);
+            if (a == null) return (false, err);
+
+            // Safe to delete (user owns the draft and it's not submitted/published)
+            _context.Articles.Remove(a);
+            await _context.SaveChangesAsync();
+
+            // Status successful
+            return (true, null);
         }
     }
 }

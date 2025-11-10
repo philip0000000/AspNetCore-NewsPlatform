@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,21 +13,28 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IAdminOperationsService _adminService;
         private readonly RoleManager<ApplicationRole> _roleManager;
+        private readonly UserManager<ApplicationUser> _userManager;
 
         public AdminOperationsController(
             IAdminOperationsService adminService,
-            RoleManager<ApplicationRole> roleManager)
+            RoleManager<ApplicationRole> roleManager,
+            UserManager<ApplicationUser> userManager)
         {
             _adminService = adminService;
             _roleManager = roleManager;
+            _userManager = userManager;
         }
+
+        //TO DO:Add cancel subscription management
 
         [HttpGet]
         public IActionResult Index()
         {
+            
             return View();
         }
 
+      
         [HttpGet]
         public async Task<IActionResult> Users(string? search, string? role, bool? isActive, int pageNumber = 1, int pageSize = 10)
         {
@@ -88,6 +96,22 @@ namespace AFHP_NewsSite.Controllers
                 labels = viewModel.Labels,
                 data = viewModel.Data,
             });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Subscriptions(string? search, string? role, bool? isActive, int pageNumber = 1, int pageSize = 10)
+        {
+            var users = await _adminService.GetFilteredUsersWithSubscriptionsAsync(search, isActive, pageNumber, pageSize);
+
+            ViewBag.Filter = new UserSubscriptionsFilterVM
+            {
+                Search = search,
+                IsActive = isActive,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            return View(users);
         }
     }
 

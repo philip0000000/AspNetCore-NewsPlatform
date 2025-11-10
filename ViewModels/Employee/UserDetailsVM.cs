@@ -21,9 +21,16 @@
 
         public bool EmailConfirmed { get; init; }
 
-        public bool HasSubscription { get; init; }
+        public bool HasActiveSubscription { get; init; }
 
         public List<string> Roles { get; init; } = new();
+
+        //e.g.,["Permission:CreateArticle","Permission:EditArticle"]
+        public List<string> Claims{ get; init; } = new();
+
+        public Models.Subscription? LatestSubscription { get; set; }
+        public int TotalMonthsSubscribed { get; init; }
+        public decimal TotalSubscriptionRevenue { get; init; }
     }
 
 }

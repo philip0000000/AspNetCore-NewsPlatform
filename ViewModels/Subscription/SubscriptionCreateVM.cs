@@ -15,6 +15,8 @@ namespace AFHP_NewsSite.ViewModels.Subscription
         [Required]
         [Range(0, double.MaxValue)]
         public decimal Price { get; set; }
+
+        public bool IsActive { get; set; } = true;
     }
 
 }

@@ -96,6 +96,43 @@ public class AdminOperationsService : IAdminOperationsService
         };
     }
 
+    public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize)
+    {
+        var query = _userManager.Users
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.SubscriptionType)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(u => u.Email.Contains(search) || u.FirstName.Contains(search) || u.LastName.Contains(search));
+
+        if (hasActiveSub.HasValue)
+            query = query.Where(u => u.Subscriptions.Any(s => s.IsActive) == hasActiveSub.Value);
+
+        var totalCount = await query.CountAsync();
+
+        var result = await query
+            .OrderBy(u => u.Email)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(u => new UserSubscriptionsDto
+            {
+                User = u,
+                LatestSub = u.Subscriptions.OrderByDescending(s => s.Created).FirstOrDefault(),
+            })
+            .ToListAsync();
+
+        return new PagedResultVM<UserSubscriptionsDto>
+        {
+            Items = result,
+            TotalCount = totalCount,
+            PageNumber = pageNumber,
+            PageSize = pageSize
+        };
+    }
+
     public async Task<PagedResultVM<UserSummaryDto>> GetAllUsersAsync(int pageNumber, int pageSize)
     {
         var query = _userManager.Users
@@ -226,7 +263,7 @@ public class AdminOperationsService : IAdminOperationsService
             RegistrationDate = user.RegistrationDate,          
             IsActive = user.IsActive,
             EmailConfirmed = user.EmailConfirmed,
-            HasSubscription = user.Subscriptions?.Any(s =>
+            HasActiveSubscription = user.Subscriptions?.Any(s =>
                 s.IsPaid && s.IsActive && s.Expires > DateTime.UtcNow) == true,
             Roles = roles.OrderBy(r => r).ToList()
         };
@@ -296,6 +333,7 @@ public class AdminOperationsService : IAdminOperationsService
 
         var stats = await _context.Subscriptions
             .Include(s => s.SubscriptionType)
+            .Where(s => s.IsActive)
             .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new 
             {
                 Type = type,
@@ -318,6 +356,7 @@ public class AdminOperationsService : IAdminOperationsService
     {
         var stats = await _context.Subscriptions
             .Include(s => s.SubscriptionType)
+            .Where(s => s.IsActive)
             .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new
             {
                 Type = type,

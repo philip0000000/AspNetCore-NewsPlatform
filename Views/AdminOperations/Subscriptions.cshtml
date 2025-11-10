@@ -1,0 +1,180 @@
+﻿@using AFHP_NewsSite.Models
+@using AFHP_NewsSite.Models.DTOs
+@using AFHP_NewsSite.ViewModels
+@model PagedResultVM<UserSubscriptionsDto>
+
+@{
+    ViewData["Title"] = "User Subscriptions Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    UserSubscriptionsFilterVM? filter = (UserSubscriptionsFilterVM)ViewBag.Filter;
+    var now = DateTime.UtcNow;
+}
+
+<div class="container mt-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h3 mb-1 fw-bold text-primary">User Subscriptions Management</h1>
+            <p class="text-muted mb-0">Manage users' subscriptions. Go to Details to edit or to view their subscription history.</p>
+        </div>
+        <div>
+             <a asp-controller="SubscriptionAdmin" asp-action="Index" class="btn btn-primary">
+                    <i class="bi bi-card-checklist"></i> Subscription Plans
+             </a>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <form method="get" asp-action="Subscriptions" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label">Search</label>
+            <input name="search" value="@filter?.Search" class="form-control" placeholder="Search by email or name..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="isActive" class="form-select">
+                <option value="">All</option>
+                <option value="true" selected="@(filter?.IsActive == true)">Active</option>
+                <option value="false" selected="@(filter?.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Page Size</label>
+            <select name="pageSize" class="form-select">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@size" selected="@(filter?.PageSize == size)">@size / page</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-funnel me-1"></i> Apply
+            </button>
+            <a asp-action="Subscriptions" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+    </form>
+
+    <!-- User Table -->
+    @if (Model.Items.Any())
+    {
+        <div class="card shadow-sm border-0 rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered table-striped align-middle mb-0">
+                        <thead class="table-primary text-center">
+                            <tr>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 15%;">Email</th>
+                                <th style="width: 15%;">Full Name</th>
+                                <th style="width: 11%;">Created</th>
+                                <th>Type</th>
+                                <th style="width: 10%;">Price / Month</th>
+                                <th>Payment</th>
+                                <th>Paid</th>
+                                <th style="width: 11%;">Next Billing</th>
+                                <th style="width: 11%;">Ends/Ended</th>
+                                <th>Active</th>
+                                <th style="width: 5%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                var dto = Model.Items[i];
+                                var user = dto.User;
+                                var latestSub = dto.LatestSub;
+                                var latestPayment = latestSub?.Payment;
+
+                                <tr>
+                                    <td class="text-center">@((Model.PageSize * (Model.PageNumber - 1)) + i + 1)</td>
+                                    <td title="@user.Id">@user.Email</td>
+                                    <td>@user.FirstName @user.LastName</td>
+                                    <td>@latestSub?.Created.ToLocalTime().ToShortDateString()</td>
+                                    <td>
+                                        <span class="badge bg-success text-capitalize">@latestSub?.SubscriptionType.TypeName</span>
+                                    </td>
+                                    <td  class="text-end">
+                                        @latestSub?.Price.ToString("C")
+                                    </td>
+                                    <td>
+                                        @latestPayment?.PaymentProcessor.ToString()
+                                    </td>
+                                    <td class="text-center">
+                                        @if (latestSub?.IsActive == true)
+                                        {
+                                            @if (latestSub?.IsPaid == true)
+                                            {
+                                                <i class="bi bi-check-circle-fill text-success"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-dash-circle-fill text-warning"></i>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (latestSub?.IsActive == true)
+                                        {
+                                            @latestPayment?.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (latestSub?.Expires > now) {
+                                            <strong class="text-bg-success">@latestSub?.Expires.ToLocalTime().ToShortDateString()</strong>
+                                        }
+                                        else
+                                        {
+                                            @latestSub?.Expires.ToLocalTime().ToShortDateString()
+                                        }
+                                    </td>
+                                    <td  class="text-center">
+                                        @if (latestSub != null) {
+                                            @if (latestSub?.IsActive == true)
+                                            {
+                                                <i class="bi bi-check-circle-fill text-success"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-dash-circle-fill text-secondary"></i>
+                                            }
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                         <a asp-controller="User" asp-action="EditUserSubscription" asp-route-userId="@user.Id" class="btn btn-sm btn-info me-2">
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <partial name="~/Views/Shared/_Pagination.cshtml"
+                 model="new PagedResultVM<object> {
+                     Items = Array.Empty<object>(),
+                     TotalCount = Model.TotalCount,
+                     PageNumber = Model.PageNumber,
+                     PageSize = Model.PageSize
+                 }" />
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="display-6 mb-2">No users found</div>
+                <p class="text-muted mb-4">Try adjusting filters or create a new user.</p>
+                <a asp-action="AddNewUser" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Create User
+                </a>
+            </div>
+        </div>
+    }
+</div>
+

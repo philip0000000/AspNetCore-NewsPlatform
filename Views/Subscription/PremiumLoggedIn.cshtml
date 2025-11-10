@@ -1,12 +1,40 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
+@using Microsoft.EntityFrameworkCore
 @inject UserManager<ApplicationUser> UserManager
+@inject AFHP_NewsSite.Data.ApplicationDbContext DbContext
+
+@* @{
+    var user = await UserManager.GetUserAsync(User);
+
+    var subscriptionPlan = "Premium";
+    ViewData["Title"] = "Subscribe to Premium Plan";
+    var paymentVM = new PaymentVM
+    {
+        User = user!,
+        Type = subscriptionPlan
+    };
+} *@
 
 @{
-    ViewData["Title"] = "Subscribe to Premium Plan";
     var user = await UserManager.GetUserAsync(User);
-    var paymentVM = new PaymentVM { User = user!, Type = "Premium" };
+    var hasSubscription = false;
+
+    if (user != null)
+    {
+        hasSubscription = await DbContext.Subscriptions
+            .AnyAsync(s => s.UserId == user.Id && s.IsActive);
+    }
+
+    var subscriptionPlan = "Premium";
+    ViewData["Title"] = "Subscribe to Premium Plan";
+    var paymentVM = new PaymentVM
+    {
+        User = user!,
+        Type = subscriptionPlan
+    };
 }
+
 
 <div class="container py-5">
     <h1 class="text-center">Subscribe to AFHP News</h1>
@@ -35,11 +63,28 @@
                         <li>✔ Personalized newsletter</li>
                         <li>✔ Priority breaking news</li>
                     </ul>
-                    <div class="text-center mt-4">
-                        <a href="/Subscription/Index" class="btn btn-primary">
-                            ← Back to Subscription Options
-                        </a>
-                    </div>
+                    @if (hasSubscription && !(User?.HasClaim("Subscription", "Premium") ?? false))
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/ConfirmChange" class="btn btn-dark">
+                                <i class="bi bi-check-square"></i> Confirm Change
+                            </a>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-primary">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
                 </div>
             </div>
         </div>

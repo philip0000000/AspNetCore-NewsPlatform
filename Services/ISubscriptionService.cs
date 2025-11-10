@@ -13,10 +13,19 @@ namespace AFHP_NewsSite.Services
         Task<bool> CreateAsync(SubscriptionCreateVM model);
         Task<bool> UpdateAsync(SubscriptionEditVM model);
 
-        //// Soft delete instead of hard delete
-        //Task<bool> SoftDeleteAsync(int id);
+        Task<(bool Success, string Message)> SoftDeleteAsync(int id);
+        Task<(bool Success, string Message)> RestoreAsync(int id);
 
-        //// Optional: restore a previously soft-deleted plan
-        //Task<bool> RestoreAsync(int id);
+
+        // New methods for claim assignment
+
+        //Add Upgarde Task
+        Task<(bool IsSuccessful, string StatusMessage)> AssignClaimToUserWithSubscriptionAsync(string userId, string subscriptionType);
+
+
+        //TO DO
+        //Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
     }
+
 }
+

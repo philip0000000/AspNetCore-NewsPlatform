@@ -1,9 +1,37 @@
-﻿
-@{
-    ViewData["Title"] = "Index";
-    Layout = "_AdminLayout";
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
 
+    var displayName = User.FindFirst("FullName")?.Value
+                      ?? User.Identity?.Name
+                      ?? "Administrator";
+    var hour = DateTime.Now.Hour;
+
+    string greeting;
+    if (hour < 12)
+    {
+        greeting = "Good morning";
+    }
+    else if (hour < 18)
+    {
+        greeting = "Good afternoon";
+    }
+    else
+    {
+        greeting = "Good evening";
+    }
 }
 
-<h1>Index</h1>
-
+<div class="container mt-4">
+    <div class="text-center py-5">
+        <h1 class="display-5 fw-bold text-primary">
+            @greeting, @displayName!
+        </h1>
+        <p class="lead text-muted mt-3">
+            Welcome to the Admin Dashboard. Use the sidebar to manage users, roles, claims, and system settings.
+        </p>
+        <p class="fw-medium text-secondary">
+            Have a productive day keeping everything running smoothly 🚀
+        </p>
+    </div>
+</div>

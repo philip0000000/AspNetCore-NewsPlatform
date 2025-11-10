@@ -1,0 +1,15 @@
+﻿@model AFHP_NewsSite.ViewModels.Categories.CategoryDetailsVM
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Restore Category";
+}
+
+<div class="container mt-3">
+    <h1 class="h3 text-success mb-3">Restore Category</h1>
+    <p>You are about to restore <strong>@Model.Name</strong>. It currently has @Model.ArticleCount articles.</p>
+
+    <form asp-action="Restore" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-success">Yes, Restore</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

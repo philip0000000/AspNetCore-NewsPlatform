@@ -1,0 +1,14 @@
+﻿@model AFHP_NewsSite.ViewModels.Subscription.SubscriptionDetailsItemVM
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Restore Subscription Plan";
+}
+
+<div class="container mt-3">
+    <h1 class="h3 text-success mb-3">Restore Subscription Plan</h1>
+   
+    <form asp-action="Restore" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-success">Yes, Restore</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

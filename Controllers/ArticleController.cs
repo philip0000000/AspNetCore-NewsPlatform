@@ -1,23 +1,82 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Articles;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Controllers
 {
     public class ArticleController : Controller
     {
         private readonly IArticleService _articleService;
+        private readonly ICategoryService _categoryService;
 
-        public ArticleController(IArticleService articleService)
+        public ArticleController(
+            IArticleService articleService,
+            ICategoryService categoryService)
         {
             _articleService = articleService;
+            _categoryService = categoryService;
         }
-        //TO DO
-        // List of all articles 
-        public async Task<IActionResult> Index()
+
+        // Admin Dashboard
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> Index(
+            string? search, string? selectedCategory, string? selectedStatus,
+            int? sortColumn, bool? sortOrder,
+            int pageNumber = 1, int pageSize = 10)
         {
-            var articles = await _articleService.GetAllArticlesAsync();
-            return View(articles);
+            var queryArticles = !string.IsNullOrWhiteSpace(search) ?
+                _articleService.GetAllArticlesFiltered(search, true, true, false) :
+                _articleService.GetAllArticles();
+
+            bool category = !string.IsNullOrWhiteSpace(selectedCategory);
+            bool status = !string.IsNullOrWhiteSpace(selectedStatus);
+            if (category)
+                queryArticles = queryArticles.Where(a => a.Category.Name.Equals(selectedCategory));
+            if (status)
+                queryArticles = queryArticles.Where(a => a.ArticleStatus.StatusName.Equals(selectedStatus));
+
+            // Sort by columns
+            ViewBag.SortOrder = new bool[10]; // Default false
+            ViewBag.SortedColumn = sortColumn ?? 4; // Default "Created" column
+            sortOrder = sortOrder ?? false; // TODO: Fix this?
+            if (sortColumn != null)
+                queryArticles = SortColumn(queryArticles, (int)sortColumn, (bool)sortOrder);
+
+            var totalCount = await queryArticles.CountAsync();
+            var articles = await queryArticles
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewBag.CategoriesList = _categoryService.GetAllCategories()
+               .Select(c => new SelectListItem(c.Name, c.Name, selectedCategory == c.Name)).ToList();
+            ViewBag.StatusList = _articleService.GetAllArticleStatuses()
+               .Select(ast => new SelectListItem(ast.StatusName, ast.StatusName, selectedStatus == ast.StatusName)).ToList();
+
+            ViewBag.Filter = new ArticleListFilterVM
+            {
+                Search = search,
+                SelectedCategory = selectedCategory,
+                SelectedStatus = selectedStatus,
+                PageSize = pageSize
+            };
+
+            var viewModel = new PagedResultVM<Article>
+            {
+                Items = articles,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize
+            };
+
+            return View(viewModel);
         }
 
         // Display articles filtered by category
@@ -45,7 +104,9 @@ namespace AFHP_NewsSite.Controllers
             if (!User.Identity.IsAuthenticated)
                 return View("PreviewArticle", article);
 
-            bool hasSubscription = User.HasClaim("Subscription", "Active");
+            //bool hasSubscription = User.HasClaim("Subscription", "Active");
+            bool hasSubscription = User.Claims.Any(c => c.Type == "Subscription"); //Updated 
+
             bool hasPrivilegedRole = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
 
             if (hasSubscription || hasPrivilegedRole)
@@ -95,6 +156,46 @@ namespace AFHP_NewsSite.Controllers
         {
             await _articleService.DeleteArticleAsync(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private IQueryable<Article> SortColumn(IQueryable<Article> articles, int column, bool order)
+        {
+            if (column > ViewBag.SortOrder.Length)
+                return articles;
+
+            order = !order;
+            ViewBag.SortOrder[column] = order;
+
+            var stringColumn = new[] { 
+                "Headline", "Author", "Category", "Status",
+                "CreatedTime", "LastEditedTime", "PublishedTime",
+                "Views", "Likes", "IsEditorChoice"
+            }[column];
+
+            articles = column switch
+            {
+                1 => order ?
+                  articles.OrderBy(a => a.Author.LastName).ThenBy(a => a.Author.FirstName) :
+                  articles.OrderByDescending(a => a.Author.LastName).ThenByDescending(a => a.Author.FirstName),
+
+                2 => order ?
+                  articles.OrderBy(a => a.Category.Name) :
+                  articles.OrderByDescending(a => a.Category.Name),
+
+                3 => order ?
+                  articles.OrderBy(a => a.ArticleStatus.StatusName) :
+                  articles.OrderByDescending(a => a.ArticleStatus.StatusName),
+
+                0 or >= 4 and <= 8 => order ?
+                  articles.OrderBy(a => EF.Property<object>(a, stringColumn)) :
+                  articles.OrderByDescending(a => EF.Property<object>(a, stringColumn)),
+
+                9 => order ? 
+                  articles.OrderBy(a => a.IsEditorChoice ? "Yes" : "No") :
+                  articles.OrderByDescending(a => a.IsEditorChoice ? "Yes" : "No"),
+            };
+
+            return articles;
         }
     }
 }

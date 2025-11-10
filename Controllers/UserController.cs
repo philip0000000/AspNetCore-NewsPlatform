@@ -1,13 +1,11 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 
@@ -19,12 +17,55 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IUserService _userService;
         private readonly RoleManager<ApplicationRole> _roleManager;
+        private readonly Logger<UserController> _logger;
+        private readonly SubscriptionStatusService _subscriptionStatusService;
+        private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
-        public UserController(IUserService userService, RoleManager<ApplicationRole> roleManager)
+        public UserController(
+            IUserService userService,
+            RoleManager<ApplicationRole> roleManager,
+            SubscriptionStatusService subscriptionStatusService,
+            PaymentProcessorHandler paymentProcessorHandler)
         {
             _userService = userService;
             _roleManager = roleManager;
+            _subscriptionStatusService = subscriptionStatusService;
+            _paymentProcessorHandler = paymentProcessorHandler;
         }
+
+        public IActionResult Welcome()
+        {
+            // Check subscription claim
+            if (!User.HasClaim(c => c.Type == "Subscription"))
+            {
+                // redirect non-subscribers to Home/Index or AccessDenied
+                return RedirectToAction("Index", "Home");
+            }
+
+            // If user has a subscription claim, show the view
+            return View();
+        }
+
+        //Not used, will be used to display users with subscriptions in future
+
+        [HttpGet]
+        public async Task<IActionResult> Index([FromQuery] UserListFilterVM filter)
+        {
+           
+            try
+            {
+                var result = await _userService.GetUsersAsync(filter);
+                ViewBag.Filter = filter;
+                return View(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading users list.");
+                SetError("We couldn’t load the users right now. Please try again.");
+                return View(new PagedResultVM<UserListItemVM>()); // empty model to avoid null view
+            }
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> UserDetails(string userId)
@@ -53,7 +94,7 @@ namespace AFHP_NewsSite.Controllers
                 FirstName = userDetails.FirstName,
                 LastName = userDetails.LastName,
                 IsActive = userDetails.IsActive,
-                StopSubscription = !userDetails.HasSubscription // pre-fill based on current status
+                StopSubscription = !userDetails.HasActiveSubscription // pre-fill based on current status
             };
 
             return View(vm);
@@ -136,7 +177,54 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction("Users", "AdminOperations");
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> EditUserSubscription(string userId)
+        {
+            var viewModel = await _userService.GetUserSubscriptionsAsync(userId);
+            if (viewModel == null)
+                return NotFound();
 
+            return View(viewModel);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        public async Task<IActionResult> EditUserSubscription(string userId, string paymentSubscriptionId)
+        {
+            var viewModel = await _userService.GetUserSubscriptionsAsync(userId);
+            if (viewModel == null)
+                return NotFound();
+
+            var subscriptions = viewModel.Subscriptions ?? new();
+            var subscription = subscriptions.FirstOrDefault(s => s.Payment.SubscriptionId == paymentSubscriptionId);
+            if (subscription == null)
+                return View(viewModel);
+
+            if (!_subscriptionStatusService.CanCancel(subscription))
+                return View(viewModel);
+
+            var currentPayment = subscription.Payment;
+            var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
+
+            try
+            {
+                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+
+                if (success)
+                {
+                    // Update database
+                    currentPayment.NextBillingUtc = null;
+                    await _userService.UpdateSubscriptionAsync(subscription);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Unexpected exception: {Message}", ex.Message);
+            }
+
+            return View(viewModel);
+        }
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
@@ -232,6 +320,91 @@ namespace AFHP_NewsSite.Controllers
             TempData["Success"] = "User created successfully.";
             return RedirectToAction("Users", "AdminOperations");
         }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet]
+        public async Task<IActionResult> ManageClaims(string userId)
+        {
+            var userClaimsEditVM = await _userService.GetUserClaimsForEditAsync(userId);
+            if (userClaimsEditVM == null)
+            {
+                SetError("User not found.");
+                return RedirectToAction("Users", "AdminOperations");
+            }
+            return View(userClaimsEditVM);
+        }
+        
+        [Authorize(Roles = "Admin")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ManageClaims(UserClaimsEditVM model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                // Collect selected claim IDs
+                var selectedClaimIds = model.Claims
+                    .Where(c => c.IsSelected)
+                    .Select(c => c.ClaimId)
+                    .ToList();
+
+                // Update claims via service
+                var result = await _userService.UpdateClaimsAsync(model.UserId, selectedClaimIds);
+
+                if (result.Succeeded)
+                {
+                    SetSuccess("User claims were updated successfully.");
+                    return RedirectToAction(nameof(UserDetails), new { userId = model.UserId });
+                }
+
+                // Handle known validation-style errors
+                if (result.Errors.Any(e =>
+                    string.Equals(e.Code, "InvalidClaimSelection", StringComparison.OrdinalIgnoreCase)))
+                {
+                    SetError("One or more selected claims are not assignable to users. Please refresh and try again.");
+                }
+
+                AddIdentityErrors(result);
+            }
+            catch (DbUpdateException dbx)
+            {
+                _logger.LogError(dbx, "Database error while updating claims for user {UserId}", model.UserId);
+                SetError("We couldn’t update claims due to a database error. Please try again.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error updating claims for user {UserId}", model.UserId);
+                SetError("An unexpected error occurred while updating claims.");
+            }
+
+            // Reload claims for redisplay if something failed
+            var reload = await _userService.GetUserClaimsForEditAsync(model.UserId);
+            return View(reload ?? model);
+        }
+
+
+        // Helper methods for setting TempData messages and adding Identity errors
+        private void SetError(string message)
+        {
+            TempData["Error"] = message;
+        }
+
+        private void SetSuccess(string message)
+        {
+            TempData["Success"] = message;
+        }
+        private void AddIdentityErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
+
 
 
     }
