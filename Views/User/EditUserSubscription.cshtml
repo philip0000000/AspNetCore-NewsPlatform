@@ -77,14 +77,16 @@
                                 var priceId = @payment.PriceId.Length > 8 ? $"{@payment.PriceId.Substring(0, 8)}..." : @payment.PriceId;
 
                                 <tr>
-                                    <td title="cust. id: @payment.CustomerId">@sub?.Created.ToLocalTime().ToShortDateString()</td>
+                                    <td>
+                                        @sub?.Created.ToLocalTime().ToShortDateString()
+                                    </td>
                                     <td>
                                         <span class="badge bg-success text-capitalize">@sub?.SubscriptionType.TypeName</span>
                                     </td>
-                                    <td title="price id: @payment.PriceId" class="text-end">
+                                    <td class="text-end">
                                         @sub?.Price.ToString("C")
                                     </td>
-                                    <td title="sub id: @payment.SubscriptionId">
+                                    <td>
                                         @payment?.PaymentProcessor.ToString()
                                     </td>
                                     <td>
