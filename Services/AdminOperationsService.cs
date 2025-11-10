@@ -333,6 +333,7 @@ public class AdminOperationsService : IAdminOperationsService
 
         var stats = await _context.Subscriptions
             .Include(s => s.SubscriptionType)
+            .Where(s => s.IsActive)
             .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new 
             {
                 Type = type,
@@ -357,6 +358,7 @@ public class AdminOperationsService : IAdminOperationsService
 
         var stats = await _context.Subscriptions
             .Include(s => s.SubscriptionType)
+            .Where(s => s.IsActive)
             .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new
             {
                 Type = type,
