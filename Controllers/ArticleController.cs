@@ -104,7 +104,9 @@ namespace AFHP_NewsSite.Controllers
             if (!User.Identity.IsAuthenticated)
                 return View("PreviewArticle", article);
 
-            bool hasSubscription = User.HasClaim("Subscription", "Active");
+            //bool hasSubscription = User.HasClaim("Subscription", "Active");
+            bool hasSubscription = User.Claims.Any(c => c.Type == "Subscription"); //Updated 
+
             bool hasPrivilegedRole = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
 
             if (hasSubscription || hasPrivilegedRole)
