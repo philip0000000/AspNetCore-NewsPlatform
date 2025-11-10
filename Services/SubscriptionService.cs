@@ -143,101 +143,123 @@ public class SubscriptionService : ISubscriptionService
         }
     }
 
-    //public async Task<(bool Success, string Message)> AssignSubscriptionToUserAsync(string userId, int subscriptionTypeId)
-    //{
-    //    var user = await _userManager.FindByIdAsync(userId);
-    //    if (user == null) return (false, "User not found");
-
-    //    // 1️⃣ Update or create subscription record
-    //    var sub = await _context.Subscriptions
-    //        .Include(s => s.SubscriptionType)
-    //        .Include(s => s.ClaimMaster) // eager load claim definition
-    //        .FirstOrDefaultAsync(s => s.UserId == userId);
-
-    //    if (sub == null)
-    //    {
-    //        sub = new Subscription
-    //        {
-    //            UserId = userId,
-    //            SubscriptionTypeId = subscriptionTypeId,
-    //            IsActive = true,
-    //            Created = DateTime.UtcNow,
-    //            Expires = DateTime.UtcNow.AddMonths(1) // example expiry
-    //        };
-
-    //        // link to ClaimMaster based on SubscriptionType
-    //        var claimDef = await _context.ClaimMasters
-    //            .FirstOrDefaultAsync(c => c.ClaimType == "Subscription"
-    //                                   && c.ClaimValue == sub.SubscriptionType.Name
-    //                                   && c.IsActive);
-
-    //        if (claimDef == null)
-    //            return (false, "Claim definition not found in ClaimMaster");
-
-    //        sub.ClaimMasterId = claimDef.Id;
-    //        _context.Subscriptions.Add(sub);
-    //    }
-    //    else
-    //    {
-    //        sub.SubscriptionTypeId = subscriptionTypeId;
-    //        sub.IsActive = true;
-
-    //        var claimDef = await _context.ClaimMasters
-    //            .FirstOrDefaultAsync(c => c.ClaimType == "Subscription"
-    //                                   && c.ClaimValue == sub.SubscriptionType.Name
-    //                                   && c.IsActive);
-
-    //        if (claimDef == null)
-    //            return (false, "Claim definition not found in ClaimMaster");
-
-    //        sub.ClaimMasterId = claimDef.Id;
-    //    }
-
-    //    await _context.SaveChangesAsync();
-
-    //    // 2️⃣ Get claim definition from subscription
-    //    var claimMaster = await _context.ClaimMasters
-    //        .FirstOrDefaultAsync(c => c.Id == sub.ClaimMasterId && c.IsActive);
-
-    //    if (claimMaster == null)
-    //        return (false, "Claim definition not found in ClaimMaster");
-
-    //    // 3️⃣ Remove old subscription claims
-    //    var existingClaims = await _userManager.GetClaimsAsync(user);
-    //    foreach (var c in existingClaims.Where(c => c.Type == "Subscription"))
-    //        await _userManager.RemoveClaimAsync(user, c);
-
-    //    // 4️⃣ Add new claim
-    //    await _userManager.AddClaimAsync(user, new Claim(claimMaster.ClaimType, claimMaster.ClaimValue));
-
-    //    // 5️⃣ Refresh cookie so claim is active immediately
-    //    await _signInManager.RefreshSignInAsync(user);
-
-    //    return (true, $"Subscription {claimMaster.ClaimValue} assigned to {user.Email}");
-    //}
-
-    public async Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId)
+    public async Task<(bool IsSuccessful, string StatusMessage)> AssignClaimToUserWithSubscriptionAsync(string userId, string subscriptionTypeName)
     {
+        // 1️⃣ Find user
         var user = await _userManager.FindByIdAsync(userId);
-        if (user == null) return (false, "User not found");
+        if (user == null)
+            return (false, "User not found");
 
-        // Remove subscription record
+        // 2️⃣ Find subscription type by name
+        var subscriptionType = await _context.SubscriptionTypes
+            .FirstOrDefaultAsync(st => st.TypeName == subscriptionTypeName);
+
+        if (subscriptionType == null)
+            return (false, "Subscription type not found");
+
+        // 3️⃣ Find or create subscription record
         var sub = await _context.Subscriptions.FirstOrDefaultAsync(s => s.UserId == userId);
-        if (sub != null)
+        if (sub == null)
         {
-            sub.IsActive = false;
-            await _context.SaveChangesAsync();
+            sub = new Subscription
+            {
+                UserId = userId,
+                SubscriptionTypeId = subscriptionType.Id,
+                IsActive = true,
+                Created = DateTime.UtcNow,
+                Expires = DateTime.UtcNow.AddMonths(1)
+            };
+            _context.Subscriptions.Add(sub);
+        }
+        else
+        {
+            sub.SubscriptionTypeId = subscriptionType.Id;
+            sub.IsActive = true;
+            sub.Created = DateTime.UtcNow;
         }
 
-        // Remove claims
-        var claims = await _userManager.GetClaimsAsync(user);
-        foreach (var c in claims.Where(c => c.Type == "Subscription"))
+        await _context.SaveChangesAsync();
+
+        // 4️⃣ Find claim definition for this subscription type
+        var claimDef = await _context.ClaimMasters
+            .FirstOrDefaultAsync(c => c.ClaimType == "Subscription"
+                                   && c.ClaimValue == subscriptionType.TypeName
+                                   && c.IsActive);
+
+        if (claimDef == null)
+            return (false, "Claim definition not found in ClaimMaster");
+
+        sub.ClaimMasterId = claimDef.Id;
+        await _context.SaveChangesAsync();
+
+        // 5️⃣ Remove old subscription claims
+        var existingClaims = await _userManager.GetClaimsAsync(user);
+        foreach (var c in existingClaims.Where(c => c.Type == "Subscription"))
+            await _userManager.RemoveClaimAsync(user, c);
+
+        // 6️⃣ Add new claim
+        await _userManager.AddClaimAsync(user, new Claim(claimDef.ClaimType, claimDef.ClaimValue));
+
+        // 7️⃣ Refresh sign-in so claim is active immediately
+        await _signInManager.RefreshSignInAsync(user);
+
+        return (true, $"Claim '{claimDef.ClaimType}={claimDef.ClaimValue}' assigned to {user.Email}");
+    }
+
+    public async Task<(bool IsSuccessful, string StatusMessage)> RemoveSubscriptionFromUserAsync(string userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null)
+            return (false, "User not found");
+
+        var sub = await _context.Subscriptions.FirstOrDefaultAsync(s => s.UserId == userId);
+        if (sub == null)
+            return (false, "No subscription found");
+
+        sub.IsActive = false;
+        await _context.SaveChangesAsync();
+
+        // Remove subscription claims
+        var existingClaims = await _userManager.GetClaimsAsync(user);
+        foreach (var c in existingClaims.Where(c => c.Type == "Subscription"))
             await _userManager.RemoveClaimAsync(user, c);
 
         await _signInManager.RefreshSignInAsync(user);
 
-        return (true, "Subscription claim removed");
+        return (true, $"Subscription removed from {user.Email}");
     }
+
+    public async Task<string?> GetUserSubscriptionTypeAsync(string userId)
+    {
+        var sub = await _context.Subscriptions
+            .Include(s => s.SubscriptionType)
+            .FirstOrDefaultAsync(s => s.UserId == userId && s.IsActive);
+
+        return sub?.SubscriptionType?.TypeName;
+    }
+
+    //public async Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId)
+    //{
+    //    var user = await _userManager.FindByIdAsync(userId);
+    //    if (user == null) return (false, "User not found");
+
+    //    // Remove subscription record
+    //    var sub = await _context.Subscriptions.FirstOrDefaultAsync(s => s.UserId == userId);
+    //    if (sub != null)
+    //    {
+    //        sub.IsActive = false;
+    //        await _context.SaveChangesAsync();
+    //    }
+
+    //    // Remove claims
+    //    var claims = await _userManager.GetClaimsAsync(user);
+    //    foreach (var c in claims.Where(c => c.Type == "Subscription"))
+    //        await _userManager.RemoveClaimAsync(user, c);
+
+    //    await _signInManager.RefreshSignInAsync(user);
+
+    //    return (true, "Subscription claim removed");
+    //}
 
 
 

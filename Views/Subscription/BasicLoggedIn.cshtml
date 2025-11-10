@@ -1,13 +1,23 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
+@using Microsoft.EntityFrameworkCore
 @inject UserManager<ApplicationUser> UserManager
+@inject AFHP_NewsSite.Data.ApplicationDbContext DbContext
 
 @{
     var user = await UserManager.GetUserAsync(User);
+    var hasSubscription = false;
+
+    if (user != null)
+    {
+        hasSubscription = await DbContext.Subscriptions
+            .AnyAsync(s => s.UserId == user.Id && s.IsActive);
+    }
 
     var subscriptionPlan = "Basic";
     ViewData["Title"] = "Subscribe to Basic Plan";
-    var paymentVM = new PaymentVM {
+    var paymentVM = new PaymentVM
+    {
         User = user!,
         Type = subscriptionPlan
     };
@@ -40,7 +50,7 @@
                         <li>✔ Read all articles on AFHP.se and in the app</li>
                         <li>✔ Access to Customer Club Mera with discounts and offers</li>
                     </ul>
-                    @if (!(User?.HasClaim("Subscription", "Basic") ?? false))
+                    @if (hasSubscription && !(User?.HasClaim("Subscription", "Basic") ?? false))
                     {
                         <div class="text-center mt-4">
                             <a href="/Subscription/ConfirmChange" class="btn btn-dark">
@@ -49,7 +59,7 @@
                         </div>
 
                         <div class="text-center mt-4">
-                            <a href="/Subscription/Index" class="btn btn-primary">
+                            <a href="/Subscription/Index" class="btn btn-secondary">
                                 ← Back to Subscription Options
                             </a>
                         </div>
@@ -57,7 +67,7 @@
                     else
                     {
                         <div class="text-center mt-4">
-                            <a href="/Subscription/Index" class="btn btn-primary">
+                            <a href="/Subscription/Index" class="btn btn-secondary">
                                 ← Back to Subscription Options
                             </a>
                         </div>

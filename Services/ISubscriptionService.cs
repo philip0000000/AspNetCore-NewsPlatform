@@ -20,8 +20,11 @@ namespace AFHP_NewsSite.Services
         // New methods for claim assignment
 
         //Add Upgarde Task
-        //Task<(bool Success, string Message)> AssignSubscriptionToUserAsync(string userId, string subscriptionType);
-        Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
+        Task<(bool IsSuccessful, string StatusMessage)> AssignClaimToUserWithSubscriptionAsync(string userId, string subscriptionType);
+
+
+        //TO DO
+        //Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
     }
 
 }
