@@ -91,6 +91,7 @@ public class WriterController : Controller
         // pre-select category
         ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", a.CategoryId);
         ViewBag.ArticleId = a.Id;
+        ViewBag.FeedbackNote = a.FeedbackNote; // Pass rejection feedback to the view
 
         var dto = new CreateArticleDto
         {
@@ -113,11 +114,13 @@ public class WriterController : Controller
 
         if (!ok)
         {
-            // Repopulate dropdown (required when returning view after validation error)
             ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
             ViewBag.ArticleId = id;
 
-            // Show the business-rule or validation error coming from the service
+            // fetch note so it still shows after a validation error
+            var (a2, _) = await _articles.GetDraftForEditAsync(id, CurrentUserId);
+            ViewBag.FeedbackNote = a2?.FeedbackNote;
+
             ModelState.AddModelError(string.Empty, err ?? "Update failed.");
             return View(dto);
         }

@@ -270,13 +270,13 @@ namespace AFHP_NewsSite.Services
 
         public async Task<(Article? Draft, string? Error)> GetDraftForEditAsync(int id, string userId)
         {
-            // find article by id and owner
+            // find article
             var a = await _context.Articles.FirstOrDefaultAsync(x => x.Id == id && x.AuthorId == userId);
             if (a == null) return (null, "Not found.");
 
-            // check if draft
-            var draftId = _context.ArticleStatuses.Single(s => s.StatusName == "Draft").Id;
-            if (a.ArticleStatusId != draftId) return (null, "Only drafts can be edited.");
+            // allow edit if Draft OR Rejected (Draft (1) or Rejected (6))
+            if (a.ArticleStatusId != 1 && a.ArticleStatusId != 6)
+                return (null, "This article cannot be edited now.");
 
             return (a, null);
         }
@@ -310,8 +310,10 @@ namespace AFHP_NewsSite.Services
             if (a == null) return (false, err);
 
             // Change status to 'Review'
-            var reviewId = _context.ArticleStatuses.Single(s => s.StatusName == "Review").Id;
+            var reviewId = 2; // Review
             a.ArticleStatusId = reviewId;
+            a.FeedbackNote = null; // clear the rejection feedback
+            a.LastEditedTime = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return (true, null); // Successfully submitted for review
