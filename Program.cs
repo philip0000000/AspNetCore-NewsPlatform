@@ -40,6 +40,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 

@@ -316,8 +316,6 @@ public class AdminOperationsService : IAdminOperationsService
 
     public async Task<SubscriptionStatsVM> GetSubsRevenueByTypeStatsAsync()
     {
-        // Revenue by Type
-
         var stats = await _context.Subscriptions
             .Include(s => s.SubscriptionType)
             .GroupBy(s => s.SubscriptionType.TypeName, (type, subscriptions) => new
@@ -340,8 +338,6 @@ public class AdminOperationsService : IAdminOperationsService
 
     public async Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year)
     {
-        // Subs by Month
-
         var stats = await _context.Subscriptions
             .Where(s => s.Created.Year == year)
             .GroupBy(s => s.Created.Month, (month, subscriptions) => new
