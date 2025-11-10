@@ -3,7 +3,10 @@
     ViewData["Title"] = "Writer Dashboard";
 
     // Split by status
-    var drafts = Model?.Where(a => a.ArticleStatus?.StatusName == "Draft") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var drafts = Model?.Where(a =>
+        a.ArticleStatus?.StatusName == "Draft" ||
+        a.ArticleStatus?.StatusName == "Rejected"
+    ) ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
     var reviews = Model?.Where(a => a.ArticleStatus?.StatusName == "Review") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
     var published = Model?.Where(a => a.ArticleStatus?.StatusName == "Published") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
     var archived = Model?.Where(a => a.ArticleStatus?.StatusName == "Archived") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
@@ -65,7 +68,16 @@
                                     </a>
                                 </td>
                                 <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
-                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
+                                <td>
+                                    @if (a.ArticleStatus?.StatusName == "Rejected")
+                                    {
+                                        <span class="badge bg-danger text-uppercase">REJECTED</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span>
+                                    }
+                                </td>
                                 <td>@a.Views</td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
                                 <td class="text-end">
@@ -116,7 +128,6 @@
                         <th>Status</th>
                         <th>Views</th>
                         <th>Created</th>
-                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,9 +145,6 @@
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
                                 <td>@a.Views</td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
-                                <td class="text-end">
-                                    <!-- Read-only for now -->
-                                </td>
                             </tr>
                         }
                     }
@@ -161,7 +169,6 @@
                         <th>Status</th>
                         <th>Views</th>
                         <th>Created</th>
-                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -179,9 +186,6 @@
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
                                 <td>@a.Views</td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
-                                <td class="text-end">
-                                    <!-- Read-only -->
-                                </td>
                             </tr>
                         }
                     }
@@ -206,7 +210,6 @@
                         <th>Status</th>
                         <th>Views</th>
                         <th>Created</th>
-                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -224,9 +227,6 @@
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus?.StatusName</span></td>
                                 <td>@a.Views</td>
                                 <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
-                                <td class="text-end">
-                                    <!-- Read-only -->
-                                </td>
                             </tr>
                         }
                     }
