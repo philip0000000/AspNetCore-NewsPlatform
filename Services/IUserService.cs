@@ -3,7 +3,6 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 
-
 namespace AFHP_NewsSite.Services
 {
     public interface IUserService
@@ -25,6 +24,10 @@ namespace AFHP_NewsSite.Services
         // New methods for Claim management
         Task<UserClaimsEditVM?> GetUserClaimsForEditAsync(string userId);
         Task<IdentityResult> UpdateClaimsAsync(string userId, IEnumerable<Guid> selectedClaimIds);
+
+        // Subscription management
+        Task<EditUserSubscriptionVM?> GetUserSubscriptionsAsync(string userId);
+        Task UpdateSubscriptionAsync(Models.Subscription subscription);
     }
 }
 

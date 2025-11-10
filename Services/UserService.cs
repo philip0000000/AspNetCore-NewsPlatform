@@ -2,12 +2,10 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
 using System.Security.Claims;
 
 public class UserService : IUserService
@@ -104,6 +102,9 @@ public class UserService : IUserService
     {
         var user = await _userManager.Users
             .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.SubscriptionType)
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == userId);
 
@@ -118,6 +119,21 @@ public class UserService : IUserService
             .Select(c => $"{c.Type}:{c.Value}")
             .ToList();
 
+        // TODO: Right now this is only an approximation
+        var totalMonthsSubscribed = 0m;
+        var totalSubscriptionRevenue = 0m;
+        if (user.Subscriptions != null)
+        {
+            foreach (var s in user.Subscriptions)
+            {
+                var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
+                totalMonthsSubscribed += months;
+                totalSubscriptionRevenue += months * s.Price;
+            }
+        }
+        
+        var latestSubscription = user.Subscriptions?.OrderByDescending(s => s.Created).FirstOrDefault();
+
         return new UserDetailsVM
         {
             Id = user.Id,
@@ -129,11 +145,59 @@ public class UserService : IUserService
             RegistrationDate = user.RegistrationDate,
             IsActive = user.IsActive,
             EmailConfirmed = user.EmailConfirmed,
-            HasSubscription = user.Subscriptions?.Any(s =>
-                s.IsPaid && s.IsActive && s.Expires > DateTime.UtcNow) == true,
             Roles = roles.OrderBy(r => r).ToList(),
-            Claims = claimTexts
+            Claims = claimTexts,
+            LatestSubscription = latestSubscription,
+            HasActiveSubscription = latestSubscription?.IsActive == true && latestSubscription?.Expires > DateTime.UtcNow,
+            TotalMonthsSubscribed = (int) totalMonthsSubscribed,
+            TotalSubscriptionRevenue = totalSubscriptionRevenue,
         };
+    }
+
+    public async Task<EditUserSubscriptionVM?> GetUserSubscriptionsAsync(string userId)
+    {
+        var user = await _userManager.Users
+           .Include(u => u.Subscriptions)
+           .ThenInclude(s => s.Payment)
+           .Include(u => u.Subscriptions)
+           .ThenInclude(s => s.SubscriptionType)
+           // .AsNoTracking() need to be tracked when cancelling
+           .FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null)
+            return null;
+
+        // TODO: Right now this is only an approximation
+        var totalMonthsSubscribed = 0m;
+        var totalSubscriptionRevenue = 0m;
+        if (user.Subscriptions != null)
+        {
+            foreach (var s in user.Subscriptions)
+            {
+                var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
+                totalMonthsSubscribed += months;
+                totalSubscriptionRevenue += months * s.Price;
+            }
+        }
+
+        var subscriptions = user.Subscriptions?.OrderByDescending(s => s.Created).ToList();
+        var latestSubscription = subscriptions?.FirstOrDefault();
+
+        return new EditUserSubscriptionVM
+        {
+            UserId = user.Id,
+            Email = user.Email,
+            FullName = $"{user.FirstName} {user.LastName}",
+
+            Subscriptions = subscriptions,
+            LatestSub = latestSubscription
+        };
+    }
+
+    public async Task UpdateSubscriptionAsync(AFHP_NewsSite.Models.Subscription subscription)
+    {
+        _context.Subscriptions.Update(subscription);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<UserSummaryDto?> GetUserByIdAsync(string userId)
