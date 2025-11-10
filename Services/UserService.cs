@@ -2,13 +2,10 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Stripe;
-using System;
 using System.Security.Claims;
 
 public class UserService : IUserService

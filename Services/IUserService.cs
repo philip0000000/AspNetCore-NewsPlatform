@@ -2,8 +2,6 @@
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
-using System.Threading.Tasks;
-
 
 namespace AFHP_NewsSite.Services
 {

@@ -7,7 +7,6 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Stripe;
 
 public class AdminOperationsService : IAdminOperationsService
 {
