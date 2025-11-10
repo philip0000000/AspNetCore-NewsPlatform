@@ -1,9 +1,18 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
+@using Microsoft.EntityFrameworkCore
 @inject UserManager<ApplicationUser> UserManager
+@inject AFHP_NewsSite.Data.ApplicationDbContext DbContext
 
 @{
     var user = await UserManager.GetUserAsync(User);
+    var hasSubscription = false;
+
+    if (user != null)
+    {
+        hasSubscription = await DbContext.Subscriptions
+            .AnyAsync(s => s.UserId == user.Id && s.IsActive);
+    }
 
     var subscriptionPlan = "Premium Plus";
     ViewData["Title"] = "Subscribe to Premium Plus Plan";
@@ -41,11 +50,29 @@
                         <li>✔ Exclusive video content</li>
                         <li>✔ VIP events access</li>
                     </ul>
-                    <div class="text-center mt-4">
-                        <a href="/Subscription/Index" class="btn btn-success">
-                            ← Back to Subscription Options
-                        </a>
-                    </div>
+
+                    @if (hasSubscription && !(User?.HasClaim("Subscription", "PremiumPlus") ?? false))
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/ConfirmChange" class="btn btn-dark">
+                                <i class="bi bi-check-square"></i> Confirm Change
+                            </a>
+                        </div>
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-success">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center mt-4">
+                            <a href="/Subscription/Index" class="btn btn-success">
+                                ← Back to Subscription Options
+                            </a>
+                        </div>
+                    }
+                                  
                 </div>
             </div>
         </div>

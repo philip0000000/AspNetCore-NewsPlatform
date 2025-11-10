@@ -18,12 +18,16 @@ public class SubscriptionController : Controller
     private const int GRACE_PERIOD = 3; // TODO: 3 Days
 
     private readonly UserManager<ApplicationUser> _userManager;
+
     private readonly IEmailSender _emailSender;
     private readonly ApplicationDbContext _context;
     private readonly ILogger<SubscriptionController> _logger;
     private readonly IAntiforgery _antiforgery;
     private readonly SubscriptionStatusService _subscriptionStatusService;
     private readonly PaymentProcessorHandler _paymentProcessorHandler;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly ISubscriptionService _subscriptionService;
+
 
     public SubscriptionController(
         ApplicationDbContext context,
@@ -32,7 +36,12 @@ public class SubscriptionController : Controller
         IEmailSender emailSender,
         IAntiforgery antiforgery,
         SubscriptionStatusService subscriptionStatusService,
-        PaymentProcessorHandler paymentProcessorHandler)
+        PaymentProcessorHandler paymentProcessorHandler,
+        SignInManager<ApplicationUser> signInManager,
+        ISubscriptionService subscriptionService
+      )
+
+                
     {
         _context = context;
         _userManager = userManager;
@@ -41,8 +50,12 @@ public class SubscriptionController : Controller
         _antiforgery = antiforgery;
         _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
-    }
+        _signInManager = signInManager;
+        _subscriptionService = subscriptionService;
 
+
+    }
+    //Displays Subscription Options
     public IActionResult Index()
     {
         return View();
@@ -52,6 +65,32 @@ public class SubscriptionController : Controller
     {
         return View();
     }
+
+
+    //TO DO: Cancel Subscription
+    //[HttpPost]
+    //[ValidateAntiForgeryToken]
+    //public async Task<IActionResult> Cancel()
+    //{
+    //    var user = await _userManager.GetUserAsync(User);
+    //    if (user == null)
+    //    {
+    //        return RedirectToAction("Login", "Account", new { area = "Identity" });
+    //    }
+
+    //    var result = await _subscriptionService.RemoveSubscriptionFromUserAsync(user.Id);
+
+    //    if (result.Success)
+    //    {
+    //        TempData["Success"] = result.Message;
+    //        return RedirectToAction("Index", "Home");
+    //    }
+
+    //    TempData["Error"] = result.Message;
+    //    return RedirectToAction("Index", "Home");
+    //}
+
+
 
     private async Task<bool> SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
@@ -76,15 +115,18 @@ public class SubscriptionController : Controller
             return false;
         }
     }
-
-
-    public async Task<IActionResult> Basic()
+  public async Task<IActionResult> Basic()
     {
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
-        var viewName = await GetViewForUser("BasicLoggedIn", "Basic");
-        return View(viewName);
+        // Show BasicLoggedIn if user is authenticated OR has Basic subscription
+        if ((User?.Identity?.IsAuthenticated ?? false) || User.HasClaim("Subscription", "Basic"))
+        {
+            return View("BasicLoggedIn");
+        }
+
+        return View("Basic");
     }
 
     public async Task<IActionResult> Premium()
@@ -92,18 +134,30 @@ public class SubscriptionController : Controller
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
-        var viewName = await GetViewForUser("PremiumLoggedIn", "Premium");
-        return View(viewName);
-    }
+        // Show PremiumLoggedIn if user is logged in OR has Premium subscription
+        if ((User?.Identity?.IsAuthenticated ?? false) || User.HasClaim("Subscription", "Premium"))
+        {
+            return View("PremiumLoggedIn");
+        }
 
+        // Default: anonymous visitor → show public Premium view
+        return View("Premium");
+    }  
     public async Task<IActionResult> PremiumPlus()
     {
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
-        var viewName = await GetViewForUser("PremiumPlusLoggedIn", "PremiumPlus");
-        return View(viewName);
+        // Show PremiumPlusLoggedIn if user is logged in OR has PremiumPlus subscription
+        if ((User?.Identity?.IsAuthenticated ?? false) || User.HasClaim("Subscription", "PremiumPlus"))
+        {
+            return View("PremiumPlusLoggedIn");
+        }
+
+        // Default: anonymous visitor → show public PremiumPlus view
+        return View("PremiumPlus");
     }
+
 
     private async Task<string> GetViewForUser(string loggedInView, string defaultView)
     {
@@ -188,14 +242,31 @@ public class SubscriptionController : Controller
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
+            //Added to to serve automatic claim assignment            
+            var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+
+            if (assignResult.IsSuccessful)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
+            }
+
+
             // Send confirmation email
             var success = await SendEmail(user);
-            // TODO: Check if sending email didn't succeed, display Retry button?
+            //In progress
+            
+            //// TODO: Check if sending email didn't succeed, display Retry button?
 
             cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
             ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important, or it will not get updated
 
             return PartialView("_CardPaymentForm", cardPaymentVM);
+            
         }
         catch (Exception ex)
         {
@@ -348,8 +419,22 @@ public class SubscriptionController : Controller
 
             _context.Subscriptions.Add(sub);
             await _context.SaveChangesAsync();
-
+            
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);//Added to to serve automatic claim assignment
             _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            //Added to to serve automatic claim assignment            
+            var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+
+            if (assignResult.IsSuccessful)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
+            }
 
             // Send confirmation email
             var success = await SendEmail(user);

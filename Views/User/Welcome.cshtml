@@ -1,0 +1,134 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Welcome";
+
+    var displayName = User.FindFirst("FullName")?.Value
+                      ?? User.Identity?.Name
+                      ?? "Reader";
+
+    var hour = DateTime.Now.Hour;
+    string greeting = hour < 12 ? "Good morning"
+                    : hour < 18 ? "Good afternoon"
+                    : "Good evening";
+}
+
+<div class="container mt-4">
+    <div class="text-center py-5">
+        <h1 class="display-5 fw-bold text-primary">
+            @greeting, @displayName!
+        </h1>
+
+        <p class="lead text-muted mt-3">
+            Welcome to <strong>AFHP News</strong> — your trusted source for the latest stories.
+        </p>
+
+        <!-- Subscription-specific content using claims -->
+        @if (User?.HasClaim("Subscription", "Free") ?? false)
+        {
+            <div class="alert alert-secondary mt-3">
+                <h4 class="fw-bold">Free Subscription</h4>
+                <p>
+                    You can read a limited number of articles each month.
+                    Change your plan to unlock full access to our reporting.
+                </p>
+
+                <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-primary mt-2">Choose Your Plan</button>
+                </form>
+
+                <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-success mt-2">Start Reading</button>
+                </form>
+            </div>
+        }
+        else if (User?.HasClaim("Subscription", "Basic") ?? false)
+        {
+            <div class="alert alert-info mt-3">
+                <h4 class="fw-bold">Basic Subscription</h4>
+                <p>
+                    You have access to most of our daily news coverage.
+                    Premium features like archives and ad‑free browsing are available with a change of plan.
+                </p>
+
+                <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-success mt-2">Start Reading</button>
+                </form>
+                <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
+                </form>
+               
+                <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
+                </form>
+            </div>
+        }
+        else if (User?.HasClaim("Subscription", "Premium") ?? false)
+        {
+            <div class="alert alert-success mt-3">
+                <h4 class="fw-bold">Premium Subscription</h4>
+                <p>
+                    Enjoy unlimited access to all articles, in‑depth analysis, and an <strong>ad‑free</strong> experience.
+                    Thank you for supporting quality journalism!
+                </p>
+
+                <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-info mt-2">Start Reading</button>
+                </form>
+
+                <!-- Exclusive Analysis button -->
+                <form asp-controller="Analysis" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-secondary mt-2">View Exclusive Analysis</button>
+                </form>
+                <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
+                </form>
+              
+                <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
+                </form>
+            </div>
+        }
+        else if (User?.HasClaim("Subscription", "PremiumPlus") ?? false)
+        {
+            <div class="alert alert-primary mt-3">
+                <h4 class="fw-bold">Premium Plus Subscription</h4>
+                <p>
+                    You’re part of our top tier! You get everything in Premium plus exclusive newsletters,
+                    early access to special reports, and invitations to live events 🚀
+                </p>
+
+                <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-info mt-2">Start Reading</button>
+                </form>
+
+                <form asp-controller="Events" asp-action="Upcoming" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-success mt-2">View Upcoming Events</button>
+                </form>
+
+                <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
+                </form>
+
+                <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-dark mt-3">
+                <h4 class="fw-bold">Unknown Subscription</h4>
+                <p>We couldn’t detect your subscription type. Please contact support.</p>
+
+                <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-primary mt-2">Choose a Plan</button>
+                </form>
+            </div>
+        }
+
+        <p class="fw-medium text-secondary mt-4">
+            Explore today’s headlines and make the most of your subscription.
+        </p>
+    </div>
+</div>
+

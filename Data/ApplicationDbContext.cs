@@ -21,11 +21,21 @@ namespace AFHP_NewsSite.Data
         public DbSet<ArticleStatus> ArticleStatuses => Set<ArticleStatus>();
         public DbSet<WeatherForecast> WeatherForecasts => Set<WeatherForecast>();
         public DbSet<HistoricalData> HistoricalData => Set<HistoricalData>();
-        public DbSet<ClaimMaster> ClaimMasters { get; set; }
+        public DbSet<ClaimMaster> ClaimMasters => Set<ClaimMaster>();
 
         protected override void OnModelCreating(ModelBuilder b)
         {
             base.OnModelCreating(b);
+
+            // map to existing table name
+            b.Entity<ClaimMaster>().ToTable("ClaimMaster");
+
+            // Link Subscription to ClaimMaster safely; prevent accidental cascade deletes
+            b.Entity<Subscription>()
+             .HasOne(s => s.ClaimMaster)
+             .WithMany()
+             .HasForeignKey(s => s.ClaimMasterId)
+             .OnDelete(DeleteBehavior.Restrict);
 
             // Ensure RegistrationDate defaults to current UTC in the DB
             b.Entity<ApplicationUser>()
@@ -51,15 +61,6 @@ namespace AFHP_NewsSite.Data
             .ToView((string?)null) // no table/view
             .HasNoKey();
 
-            // Decimal precision for Subscription pricing
-            b.Entity<Subscription>()
-             .Property(p => p.Price)
-             .HasColumnType("decimal(18,2)");
-
-            b.Entity<SubscriptionType>()
-             .Property(p => p.Price)
-             .HasColumnType("decimal(18,2)");
-
             // WeatherForecast values
             b.Entity<WeatherForecast>().Property(p => p.Humidity).HasPrecision(5, 2);
             b.Entity<WeatherForecast>().Property(p => p.TemperatureC).HasPrecision(6, 2);
@@ -79,10 +80,6 @@ namespace AFHP_NewsSite.Data
                 new ArticleStatus { Id = 5, StatusName = "Archived" },
                 new ArticleStatus { Id = 6, StatusName = "Rejected" }
             );
-
-            b.Entity<UserSummaryDto>()
-            .ToView((string?)null) // no table/view
-            .HasNoKey();
 
             b.Entity<Payment>()
             .Property(p => p.PaymentProcessor)

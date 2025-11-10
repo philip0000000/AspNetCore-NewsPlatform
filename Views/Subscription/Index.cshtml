@@ -29,11 +29,25 @@
                         <li>✔ Standard support</li>
                     </ul>
 
-                    <div class="mt-auto">
-                        <a href="/Subscription/Basic" class="btn btn-secondary w-100">
-                            Get Started
-                        </a>
-                    </div>
+                    @if (User?.HasClaim("Subscription", "Basic") ?? false)
+                    {
+                        <div class="mt-auto">
+                            <span class="badge bg-info text-light fs-5 px-3 py-2">
+                                Current Plan: Basic
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mt-auto">
+                            <a href="/Subscription/Basic" class="btn btn-secondary w-100">
+                                Get Started
+                            </a>
+                        </div>
+                    }
+
+
+                    
                 </div>
             </div>
         </div>
@@ -53,11 +67,23 @@
                         <li>✔ Personalized newsletter</li>
                         <li>✔ Priority breaking news</li>
                     </ul>
-                    <div class="mt-auto">
-                        <a href="/Subscription/Premium" class="btn btn-primary w-100">
-                            Get Started
-                        </a>
-                    </div>
+                    @if (User?.HasClaim("Subscription", "Premium") ?? false)
+                    {
+                        <div class="mt-auto">
+                            <span class="badge bg-info text-light fs-5 px-3 py-2">
+                                Current Plan: Premium
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mt-auto">
+                            <a href="/Subscription/Premium" class="btn btn-primary w-100">
+                                Get Started
+                            </a>
+                        </div>
+                    }
+                    
                     <span class="position-absolute top-0 end-0 translate-middle badge rounded-pill bg-danger" style="z-index: 1;">
                         Popular
                     </span>
@@ -80,11 +106,23 @@
                         <li>✔ Exclusive video content</li>
                         <li>✔ VIP events access</li>
                     </ul>
-                    <div class="mt-auto">
-                        <a href="/Subscription/PremiumPlus" class="btn btn-success w-100">
-                            Get Started
-                        </a>
-                    </div>
+                    @if (User?.HasClaim("Subscription", "PremiumPlus") ?? false)
+                    {
+                        <div class="mt-auto">
+                            <span class="badge bg-info text-light fs-5 px-3 py-2">
+                                Current Plan: PremiumPlus
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mt-auto">
+                            <a href="/Subscription/PremiumPlus" class="btn btn-success w-100">
+                                Get Started
+                            </a>
+                        </div>
+                    }
+                   
                 </div>
             </div>
         </div>
