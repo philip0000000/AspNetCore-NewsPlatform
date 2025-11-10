@@ -149,13 +149,13 @@ public class SubscriptionController : Controller
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
 
         // Show PremiumPlusLoggedIn if user is logged in OR has PremiumPlus subscription
-        if ((User?.Identity?.IsAuthenticated ?? false) || User.HasClaim("Subscription", "PremiumPlus"))
+        if ((User?.Identity?.IsAuthenticated ?? false) || User.HasClaim("Subscription", "Premium Plus"))
         {
             return View("PremiumPlusLoggedIn");
         }
 
         // Default: anonymous visitor → show public PremiumPlus view
-        return View("PremiumPlus");
+        return View("Premium Plus");
     }
 
 

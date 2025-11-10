@@ -1,19 +1,25 @@
-﻿@using AFHP_NewsSite.Services
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
-@inject SubscriptionStatusService SubscriptionStatusService;
 
 @{
     var isAuthenticated = SignInManager.IsSignedIn(User);
-    var user = UserManager.GetUserAsync(User).Result;
-    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
-    var userRoles = user!= null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
-    var isPrivilegedUser = userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer");
+    var user = isAuthenticated ? UserManager.GetUserAsync(User).Result : null;
+    var userRoles = user != null ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    
 
-    // UI Logic
-    var showSubscribeButton = !isPrivilegedUser && canSubscribe;
+    var isAdmin = userRoles.Contains("Admin");
+    var isEditor = userRoles.Contains("Editor");
+    var isWriter = userRoles.Contains("Writer");
+    var isPrivilegedUser = isAdmin || isEditor || isWriter;
+
+    var hasSubscription = User.HasClaim(c => c.Type == "Subscription");
+
+
+    var showSubscribeButton = isAuthenticated && !isPrivilegedUser && !hasSubscription;
+    var showDashboardButton = isPrivilegedUser;
+    var showMenuButton = isAuthenticated && !isPrivilegedUser && hasSubscription;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +32,6 @@
 </head>
 <body>
     <header>
-
         <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
             <div class="container-fluid">
                 <a class="navbar-brand logo-text" asp-controller="Home" asp-action="Index">
@@ -54,7 +59,39 @@
                             </li>
                         }
 
-                        
+                        @if (showDashboardButton)
+                        {
+                            <li class="nav-item">
+                                @if (isAdmin)
+                                {
+                                    <a class="btn btn-secondary mx-2" asp-controller="AdminDashboard" asp-action="Index">
+                                        <i class="bi bi-speedometer2"></i> Admin Dashboard
+                                    </a>
+                                }
+                                else if (isEditor)
+                                {
+                                    <a class="btn btn-secondary mx-2" asp-controller="EditorDashboard" asp-action="Index">
+                                        <i class="bi bi-pencil-square"></i> Editor Dashboard
+                                    </a>
+                                }
+                                else if (isWriter)
+                                {
+                                    <a class="btn btn-secondary mx-2" asp-controller="WriterDashboard" asp-action="Index">
+                                        <i class="bi bi-vector-pen"></i> Writer Dashboard
+                                    </a>
+                                }
+                            </li>
+                        }
+
+                        @if (showMenuButton)
+                        {
+                            <li class="nav-item">
+                                <a class="btn btn-secondary mx-2" asp-controller="SubscriberDashboard" asp-action="Index">
+                                    <i class="bi bi-list"></i> My Menu
+                                </a>
+                            </li>
+                        }
+
                         <li class="nav-item">
                             <partial name="_LoginPartial" />
                         </li>
@@ -62,8 +99,8 @@
                 </div>
             </div>
         </nav>
-
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -72,7 +109,7 @@
 
     <footer class="border-top footer text-muted mt-auto">
         <div class="container">
-            &copy; 2025 -  <i class="bi bi-globe-americas"></i> AFHP NEWS - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - <i class="bi bi-globe-americas"></i> AFHP NEWS - <a asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
 
@@ -82,4 +119,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-
