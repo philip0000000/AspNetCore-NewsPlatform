@@ -26,7 +26,7 @@ public class SubscriptionController : Controller
     private readonly SubscriptionStatusService _subscriptionStatusService;
     private readonly PaymentProcessorHandler _paymentProcessorHandler;
     private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly SubscriptionService _subscriptionService;
+    private readonly ISubscriptionService _subscriptionService;
 
 
     public SubscriptionController(
@@ -37,7 +37,8 @@ public class SubscriptionController : Controller
         IAntiforgery antiforgery,
         SubscriptionStatusService subscriptionStatusService,
         PaymentProcessorHandler paymentProcessorHandler,
-        SignInManager<ApplicationUser> signInManager
+        SignInManager<ApplicationUser> signInManager,
+        ISubscriptionService subscriptionService
       )
 
                 
@@ -50,7 +51,8 @@ public class SubscriptionController : Controller
         _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
         _signInManager = signInManager;
-        
+        _subscriptionService = subscriptionService;
+
 
     }
     //Displays Subscription Options
@@ -59,57 +61,36 @@ public class SubscriptionController : Controller
         return View();
     }
 
+    public IActionResult SubscriptionConfirmationEmail()
+    {
+        return View();
+    }
+
+
+    //TO DO: Cancel Subscription
     //[HttpPost]
     //[ValidateAntiForgeryToken]
-    //public async Task<IActionResult> Purchase(int subscriptionTypeId)
+    //public async Task<IActionResult> Cancel()
     //{
-    //    // 1️⃣ Get current user
     //    var user = await _userManager.GetUserAsync(User);
     //    if (user == null)
     //    {
     //        return RedirectToAction("Login", "Account", new { area = "Identity" });
     //    }
 
-    //    // 2️⃣ Assign subscription + claim
-    //    var result = await _subscriptionService.AssignSubscriptionToUserAsync(user.Id, subscriptionTypeId);
+    //    var result = await _subscriptionService.RemoveSubscriptionFromUserAsync(user.Id);
 
-    //    // 3️⃣ Handle result
     //    if (result.Success)
     //    {
     //        TempData["Success"] = result.Message;
-    //        return RedirectToAction("Welcome", "User"); // subscription dashboard
+    //        return RedirectToAction("Index", "Home");
     //    }
 
     //    TempData["Error"] = result.Message;
-    //    return RedirectToAction("Index", "Home"); // fallback if something failed
+    //    return RedirectToAction("Index", "Home");
     //}
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Cancel()
-    {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return RedirectToAction("Login", "Account", new { area = "Identity" });
-        }
 
-        var result = await _subscriptionService.RemoveSubscriptionFromUserAsync(user.Id);
-
-        if (result.Success)
-        {
-            TempData["Success"] = result.Message;
-            return RedirectToAction("Index", "Home");
-        }
-
-        TempData["Error"] = result.Message;
-        return RedirectToAction("Index", "Home");
-    }
-
-    public IActionResult SubscriptionConfirmationEmail()
-    {
-        return View();
-    }
 
     private async Task<bool> SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
@@ -261,14 +242,31 @@ public class SubscriptionController : Controller
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
+            //Added to to serve automatic claim assignment            
+            var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+
+            if (assignResult.IsSuccessful)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
+            }
+
+
             // Send confirmation email
             var success = await SendEmail(user);
-            // TODO: Check if sending email didn't succeed, display Retry button?
+            //In progress
+            
+            //// TODO: Check if sending email didn't succeed, display Retry button?
 
             cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
             ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important, or it will not get updated
 
             return PartialView("_CardPaymentForm", cardPaymentVM);
+            
         }
         catch (Exception ex)
         {
@@ -421,8 +419,22 @@ public class SubscriptionController : Controller
 
             _context.Subscriptions.Add(sub);
             await _context.SaveChangesAsync();
-
+            
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);//Added to to serve automatic claim assignment
             _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            //Added to to serve automatic claim assignment            
+            var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+
+            if (assignResult.IsSuccessful)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
+            }
 
             // Send confirmation email
             var success = await SendEmail(user);
