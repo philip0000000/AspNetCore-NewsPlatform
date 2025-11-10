@@ -51,7 +51,7 @@
                         <li>✔ VIP events access</li>
                     </ul>
 
-                    @if (hasSubscription && !(User?.HasClaim("Subscription", "PremiumPlus") ?? false))
+                    @if (hasSubscription && !(User?.HasClaim("Subscription", "Premium Plus") ?? false))
                     {
                         <div class="text-center mt-4">
                             <a href="/Subscription/ConfirmChange" class="btn btn-dark">

@@ -106,11 +106,11 @@
                         <li>✔ Exclusive video content</li>
                         <li>✔ VIP events access</li>
                     </ul>
-                    @if (User?.HasClaim("Subscription", "PremiumPlus") ?? false)
+                    @if (User?.HasClaim("Subscription", "Premium Plus") ?? false)
                     {
                         <div class="mt-auto">
                             <span class="badge bg-info text-light fs-5 px-3 py-2">
-                                Current Plan: PremiumPlus
+                                Current Plan: Premium Plus
                             </span>
                         </div>
                     }
