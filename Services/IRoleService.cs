@@ -23,6 +23,9 @@ namespace AFHP_NewsSite.Services
         //New methods for Role Claims Management
         Task<RoleClaimsEditVM?> GetClaimsForEditAsync(string roleId);
         Task<IdentityResult> UpdateClaimsAsync(string roleId, IEnumerable<Guid> selectedClaimIds);
+
+        
+
     }
 
 

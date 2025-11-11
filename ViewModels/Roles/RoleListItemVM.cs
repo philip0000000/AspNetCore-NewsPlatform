@@ -7,5 +7,7 @@
         public string? Description { get; init; }
         public bool IsActive { get; init; }
         public DateTime? CreatedOn { get; init; }
+
+        public List<string> Claims { get; init; } = new();
     }
 }
