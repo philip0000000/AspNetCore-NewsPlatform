@@ -261,6 +261,54 @@
                     }
                 </tbody>
             </table>
+
+            <h4 class="mt-5">Archived Articles</h4>
+            <!-- Table shows only user articles -->
+            <table class="table table-hover align-middle dashboard-table2">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Author Name</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var a in Model.Where(a => a.ArticleStatus.StatusName == "Archived"))
+                        {
+                            <tr>
+                                <!-- Link to public details page -->
+                                <td>
+                                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@a.Slug" asp-route-id="@a.Id" style="text-decoration: none;">
+                                        @a.Headline
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
+                                <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1 flex-wrap">
+                                        <a asp-controller="Editor" asp-action="DeleteArticle" asp-route-id="@a.Id"
+                                           class="btn btn-warning btn-sm px-2 py-1"
+                                           title="Delete this article"
+                                           onclick="return confirm('Are you sure you want to Delete this article?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No articles found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
         </div>
     </div>
 </div>
