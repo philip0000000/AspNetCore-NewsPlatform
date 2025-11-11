@@ -10,7 +10,9 @@
     var searchArchived = (bool)(@Model.SearchArchived ?? false);
     var articleCount = @Model.Articles.Count();
 
-    var subscribedUser = User.HasClaim("Subscription", "Active") || User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
+    var privilegedUser = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
+    var canSearchContent = privilegedUser || User.Claims.Any(c => c.Type == "Subscription");
+    var canSearchArchived = privilegedUser || User.HasClaim("Subscription", "Premium Plus");
 }
 
 <div class="category-title mb-4">
@@ -36,23 +38,39 @@
                 <label class="form-check-label fs-6" for="searchSummary">Summary</label>
             </div>
 
-            <!-- Show only for Subscribed User -->
-             @if (subscribedUser)
+             @if (canSearchContent)
              {
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" value="true" @(searchContent ? "checked" : "") />
                     <label class="form-check-label fs-6" for="searchContent">Content</label>
                 </div>
-             }
+            }
+            else
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="searchContent" name="searchContent" disabled />
+                    <label class="form-check-label fs-6" for="searchContent">Content <small><em>(Only for Subscribers)</em></small></label>
+                </div>
+            }
         </div>
 
-        <!-- Show only for Subscribed User -->
-        @if (subscribedUser)
+        @if (canSearchArchived)
         { 
             <div class="input-group mb-3">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" value="true" @(searchArchived ? "checked" : "") />
                     <label class="form-check-label fs-6" for="searchArchived">Include archived articles</label>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="input-group mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="searchArchived" name="searchArchived" disabled />
+                    <label class="form-check-label fs-6" for="searchArchived">
+                        Include archived articles <small><em>(Only for Premium Plus Subscribers)</em></small>
+                    </label>
                 </div>
             </div>
         }
