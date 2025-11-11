@@ -78,7 +78,7 @@ namespace AFHP_NewsSite.Controllers
             content = content && (privilegedUser || User.Claims.Any(c => c.Type == "Subscription"));
 
             // Only privileged or Premium Plus user can search archived articles
-            archived = archived && (privilegedUser || User.HasClaim("Subscription", "Premium Plus"));  
+            archived = archived && (privilegedUser || User.HasClaim("Subscription", "Premium Plus"));
 
             // Filter by headline/summary/content/archived
             IQueryable<Article> articles = _articleService.GetAllPublishedArticlesFiltered(searchString!, headlines, summary, content, archived);
