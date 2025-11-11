@@ -328,7 +328,7 @@ public class SubscriptionController : Controller
                 NextBillingUtc = currentPeriodEnd
             };
 
-            var typeName = cardPaymentVM.Type.Replace(" FirstMonth", "");
+            var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
             var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
 
             var sub = new AFHP_NewsSite.Models.Subscription
@@ -403,198 +403,220 @@ public class SubscriptionController : Controller
     }
 
 
-    //OLD METHOD WITHOUT ROLE ASSIGNMENT
-    //[HttpPost]
-    //[ValidateAntiForgeryToken]
-    //public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfo paymentInfo)
-    //{
-    //    if (User?.Identity?.IsAuthenticated != true)
-    //        return Json(new { success = false, message = "You must be logged in to subscribe!" });
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfo paymentInfo)
+    {
+        if (User?.Identity?.IsAuthenticated != true)
+            return Json(new { success = false, message = "You must be logged in to subscribe!" });
 
-    //    var userId = _userManager.GetUserId(User);
-    //    if (userId == null)
-    //        return Json(new { success = false, message = "Could not find User" });
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Json(new { success = false, message = "Could not find User" });
 
-    //    if (!await _subscriptionStatusService.CanSubscribe(userId))
-    //        return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
+        if (!await _subscriptionStatusService.CanSubscribe(userId))
+            return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
 
-    //    // Also check privileged role?
+        // Also check privileged role?
 
-    //    var user = await _context.Users
-    //        .Include(u => u.Subscriptions)
-    //        .ThenInclude(s => s.Payment)
-    //        .FirstOrDefaultAsync(u => u.Id == userId);
-    //    if (user == null)
-    //        return Json(new { success = false, message = "Could not find that user" });
+        var user = await _context.Users
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+            return Json(new { success = false, message = "Could not find that user" });
 
-    //    // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
-    //    //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
-    //    //    Or use daily cron function
+        // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
+        //  Must manually use "webhooks" (Azure Function HTTP trigger) to switch back after a month to Basic? (Sprint 3))
+        //    Or use daily cron function
 
-    //    var paymentProcessor = PaymentProcessor.Stripe;
-    //    StripeManager paymentManager = (StripeManager) _paymentProcessorHandler.GetPaymentManager(paymentProcessor);
+        var paymentProcessor = PaymentProcessor.Stripe;
+        StripeManager paymentManager = (StripeManager)_paymentProcessorHandler.GetPaymentManager(paymentProcessor);
 
-    //    try
-    //    {
-    //        // TODO: Should sanitize the User input
-    //        //   Or at least add string length to these in the form?
-    //        var address = new AddressOptions
-    //        {
-    //            Line1 = paymentInfo.address.line1,
-    //            City = paymentInfo.address.city,
-    //            PostalCode = paymentInfo.address.postalCode,
-    //            Country = paymentInfo.address.country
-    //        };
+        try
+        {
+            // TODO: Should sanitize the User input
+            //   Or at least add string length to these in the form?
+            var address = new AddressOptions
+            {
+                Line1 = paymentInfo.address.line1,
+                City = paymentInfo.address.city,
+                PostalCode = paymentInfo.address.postalCode,
+                Country = paymentInfo.address.country
+            };
 
-    //        // Find the Users latest Stripe Customer Id
-    //        string? stripeCustomerId = user.Subscriptions
-    //            .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
-    //            .OrderByDescending(s => s.Created)
-    //            .FirstOrDefault()
-    //            ?.Payment.CustomerId;
+            // Find the Users latest Stripe Customer Id
+            string? stripeCustomerId = user.Subscriptions
+                .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
+                .OrderByDescending(s => s.Created)
+                .FirstOrDefault()
+                ?.Payment.CustomerId;
 
-    //        if (stripeCustomerId != null)
-    //        {
-    //            // Try to update existing Stripe Customer
+            if (stripeCustomerId != null)
+            {
+                // Try to update existing Stripe Customer
 
-    //            var updateOptions = new CustomerUpdateOptions
-    //            {
-    //                InvoiceSettings = new CustomerInvoiceSettingsOptions
-    //                {
-    //                    DefaultPaymentMethod = paymentInfo.paymentMethodId
-    //                },
-    //                Email = user.Email,
-    //                Name = $"{user.FirstName} {user.LastName}",
-    //                Address = address,
-    //            };
+                var updateOptions = new CustomerUpdateOptions
+                {
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address,
+                };
 
-    //            stripeCustomerId = await paymentManager.UpdateCustomer(stripeCustomerId, updateOptions);
-    //        }
+                stripeCustomerId = await paymentManager.UpdateCustomer(stripeCustomerId, updateOptions);
+            }
 
-    //        // Either new customer or update failed
-    //        if (stripeCustomerId == null)
-    //        {
-    //            // Create new Stripe Customer
+            // Either new customer or update failed
+            if (stripeCustomerId == null)
+            {
+                // Create new Stripe Customer
 
-    //            var customerOptions = new CustomerCreateOptions
-    //            {
-    //                PaymentMethod = paymentInfo.paymentMethodId,
-    //                InvoiceSettings = new CustomerInvoiceSettingsOptions
-    //                {
-    //                    DefaultPaymentMethod = paymentInfo.paymentMethodId
-    //                },
-    //                Email = user.Email,
-    //                Name = $"{user.FirstName} {user.LastName}",
-    //                Address = address
-    //            };
+                var customerOptions = new CustomerCreateOptions
+                {
+                    PaymentMethod = paymentInfo.paymentMethodId,
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address
+                };
 
-    //            stripeCustomerId = await paymentManager.CreateCustomer(customerOptions);
-    //        }
+                stripeCustomerId = await paymentManager.CreateCustomer(customerOptions);
+            }
 
-    //        var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
+            var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
 
-    //        // Create Stripe Subscription
+            // Create Stripe Subscription
 
-    //        var subscriptionOptions = new SubscriptionCreateOptions
-    //        {
-    //            Customer = stripeCustomerId,
-    //            Items = new List<SubscriptionItemOptions> {
-    //                new SubscriptionItemOptions { Price = stripePriceId }
-    //            },
-    //            DefaultPaymentMethod = paymentInfo.paymentMethodId,
-    //            Expand = new List<string> { "latest_invoice", "latest_invoice.payment_intent" }
-    //        };
+            var subscriptionOptions = new SubscriptionCreateOptions
+            {
+                Customer = stripeCustomerId,
+                Items = new List<SubscriptionItemOptions> {
+                    new SubscriptionItemOptions { Price = stripePriceId }
+                },
+                DefaultPaymentMethod = paymentInfo.paymentMethodId,
+                Expand = new List<string> { "latest_invoice", "latest_invoice.payment_intent" }
+            };
 
-    //        var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
+            var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
 
 
-    //        // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
-    //        // but storing it below in the database fails
+            // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
+            // but storing it below in the database fails
 
-    //        // Create Payment and Models.Subscription
+            // Create Payment and Models.Subscription
 
-    //        var currentPeriodEnd = stripeSubscription.Items.Data[0].CurrentPeriodEnd;
-    //        var payment = new Payment
-    //        {
-    //            PaymentProcessor = paymentProcessor,
-    //            CustomerId = stripeCustomerId,
-    //            SubscriptionId = stripeSubscription.Id,
-    //            PriceId = stripePriceId,
-    //            PaidUntilUtc = currentPeriodEnd,
-    //            NextBillingUtc = currentPeriodEnd // Stripe bill right after current period ends
-    //        };
+            var currentPeriodEnd = stripeSubscription.Items.Data[0].CurrentPeriodEnd;
+            var payment = new Payment
+            {
+                PaymentProcessor = paymentProcessor,
+                CustomerId = stripeCustomerId,
+                SubscriptionId = stripeSubscription.Id,
+                PriceId = stripePriceId,
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd // Stripe bill right after current period ends
+            };
 
-    //        var isPaid = stripeSubscription.LatestInvoice?.Status == "paid";
+            var isPaid = stripeSubscription.LatestInvoice?.Status == "paid";
 
-    //        //TODO: If isPaid is false here
-    //        //   Schedule Azure Function to update flags later?
-    //        //   Easier: Display a Refresh button to the user?
-    //        // If isPaid = true: should set any previous subscription to IsActive = false
+            //TODO: If isPaid is false here
+            //   Schedule Azure Function to update flags later?
+            //   Easier: Display a Refresh button to the user?
+            // If isPaid = true: should set any previous subscription to IsActive = false
 
-    //        var typeName = paymentInfo.plan.Replace(" FirstMonth", ""); // TODO: Handle this better
-    //        var sub = new AFHP_NewsSite.Models.Subscription
-    //        {
-    //            User = user,
-    //            SubscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName),
-    //            Price = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 0,
-    //            Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
-    //            IsPaid = isPaid,
-    //            IsActive = isPaid,
-    //            Payment = payment
-    //        };
+            var typeName = paymentInfo.plan; // .Replace(" FirstMonth", "");
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
 
-    //        _context.Subscriptions.Add(sub);
-    //        await _context.SaveChangesAsync();
+            // TODO: If stripePrice != subscriptionType.Price we need to update Stripe with that price
+            var stripePrice = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 1;
 
-    //        var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);//Added to to serve automatic claim assignment
-    //        _logger.LogInformation("Saved new Subscription and Payment to database");
+            var sub = new AFHP_NewsSite.Models.Subscription
+            {
+                User = user,
+                SubscriptionType = subscriptionType,
+                Price = stripePrice,
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
+                IsPaid = isPaid,
+                IsActive = isPaid,
+                Payment = payment
+            };
 
-    //        //Added to to serve automatic claim assignment            
-    //        var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+            _context.Subscriptions.Add(sub);
+            await _context.SaveChangesAsync();
 
-    //        if (assignResult.IsSuccessful)
-    //        {
-    //            await _signInManager.RefreshSignInAsync(user);
-    //            _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
-    //        }
-    //        else
-    //        {
-    //            _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
-    //        }
+            _logger.LogInformation("Saved new Subscription and Payment to database");
 
-    //        // Send confirmation email
-    //        var success = await SendEmail(user);
-    //        // TODO: Check if sending email didn't succeed, display Retry button?
+            // 🔑 New reusable method for claim + role assignment
+            var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
 
-    //        var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
-    //        return Json(new
-    //        {
-    //            success = true,
-    //            clientSecret = clientSecret
-    //        });
-    //    }
-    //    catch (StripeException ex)
-    //    {
-    //        // Should already have been logged in StripeManager
-    //        var message = ex.StripeError?.Message ?? ex.Message;
+            if (assignResult.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Subscription claim and Reader role assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim/role assignment failed: {string.Join(", ", assignResult.Errors.Select(e => e.Description))}");
+                // TODO: If we end up here the user will have a subscription and money will be charged but the user can't access content...
+            }
 
-    //        return Json(new
-    //        {
-    //            success = false,
-    //            message = $"Stripe error: {message}"
-    //        });
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        _logger.LogError("Unexpected error: {Message}", ex.Message);
 
-    //        return Json(new
-    //        {
-    //            success = false,
-    //            message = $"Unexpected error: {ex.Message}"
-    //        });
-    //    }
-    //}
+            // OLD
+            //var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);//Added to to serve automatic claim assignment
+
+            ////Added to to serve automatic claim assignment            
+            //var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+
+            //if (assignResult.IsSuccessful)
+            //{
+            //    await _signInManager.RefreshSignInAsync(user);
+            //    _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
+            //}
+            //else
+            //{
+            //    _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
+            //}
+
+
+            // Send confirmation email
+            var success = await SendEmail(user);
+            // TODO: Check if sending email didn't succeed, display Retry button?
+
+            var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
+            return Json(new
+            {
+                success = true,
+                clientSecret = clientSecret
+            });
+        }
+        catch (StripeException ex)
+        {
+            // Should already have been logged in StripeManager
+            var message = ex.StripeError?.Message ?? ex.Message;
+
+            return Json(new
+            {
+                success = false,
+                message = $"Stripe error: {message}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
+
+            return Json(new
+            {
+                success = false,
+                message = $"Unexpected error: {ex.Message}"
+            });
+        }
+    }
 
     static bool IsExpiryInFuture(string expiry)
     {
