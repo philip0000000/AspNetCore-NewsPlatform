@@ -72,13 +72,13 @@ namespace AFHP_NewsSite.Controllers
             bool content = searchContent ?? false;
             bool archived = searchArchived ?? false;
 
-            // Only Subscribed User or in a Role can search content and archived
-            if (!(User.HasClaim("Subscription", "Active") ||
-                 User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer")))
-            {
-                content = false;
-                archived = false;
-            }
+            bool privilegedUser = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
+
+            // Only privileged or subscribed user can search content
+            content = content && (privilegedUser || User.Claims.Any(c => c.Type == "Subscription"));
+
+            // Only privileged or Premium Plus user can search archived articles
+            archived = archived && (privilegedUser || User.HasClaim("Subscription", "Premium Plus"));
 
             // Filter by headline/summary/content/archived
             IQueryable<Article> articles = _articleService.GetAllPublishedArticlesFiltered(searchString!, headlines, summary, content, archived);
