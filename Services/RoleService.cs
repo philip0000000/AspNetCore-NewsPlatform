@@ -12,12 +12,56 @@ namespace AFHP_NewsSite.Services
     {
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDbContext dbContext)
+        public RoleService(RoleManager<ApplicationRole> roleManager, ApplicationDbContext dbContext, UserManager<ApplicationUser> userManager)
         {
             _roleManager = roleManager;
             _context = dbContext;
+            _userManager = userManager;
         }
+
+        //public async Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter)
+        //{
+        //    var query = _roleManager.Roles.AsNoTracking();
+        //    var claims = _context.Set<IdentityRoleClaim<string>>() //Added
+        //        .AsNoTracking()
+        //        .Where(rc => rc.RoleId == rc.RoleId);
+
+        //    if (!string.IsNullOrWhiteSpace(filter.Search))
+        //    {
+        //        var s = filter.Search.Trim();
+        //        query = query.Where(r => r.Name!.Contains(s) || (r.Description ?? "").Contains(s));
+        //    }
+
+        //    if (filter.IsActive.HasValue)
+        //        query = query.Where(r => r.IsActive == filter.IsActive.Value);
+
+        //    var total = await query.CountAsync();
+
+        //    var items = await query
+        //        .OrderBy(r => r.Name)
+        //        .Skip((filter.PageNumber - 1) * filter.PageSize)
+        //        .Take(filter.PageSize)
+        //        .Select(r => new RoleListItemVM
+        //        {
+        //            Id = r.Id,
+        //            Name = r.Name!,
+        //            Description = r.Description,
+        //            IsActive = r.IsActive,
+        //            CreatedOn = r.CreatedOn,
+        //            Claims = claims.Select(c => c.ClaimValue).ToList()//Added
+        //        })
+        //        .ToListAsync();
+
+        //    return new PagedResultVM<RoleListItemVM>
+        //    {
+        //        Items = items,
+        //        TotalCount = total,
+        //        PageNumber = filter.PageNumber,
+        //        PageSize = filter.PageSize
+        //    };
+        //}
 
         public async Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter)
         {
@@ -34,19 +78,28 @@ namespace AFHP_NewsSite.Services
 
             var total = await query.CountAsync();
 
-            var items = await query
+            var roles = await query
                 .OrderBy(r => r.Name)
                 .Skip((filter.PageNumber - 1) * filter.PageSize)
                 .Take(filter.PageSize)
-                .Select(r => new RoleListItemVM
-                {
-                    Id = r.Id,
-                    Name = r.Name!,
-                    Description = r.Description,
-                    IsActive = r.IsActive,
-                    CreatedOn = r.CreatedOn
-                })
                 .ToListAsync();
+
+            var items = new List<RoleListItemVM>();
+
+            foreach (var role in roles)
+            {
+                var roleClaims = await _roleManager.GetClaimsAsync(role);
+
+                items.Add(new RoleListItemVM
+                {
+                    Id = role.Id,
+                    Name = role.Name!,
+                    Description = role.Description,
+                    IsActive = role.IsActive,
+                    CreatedOn = role.CreatedOn,
+                    Claims = roleClaims.Select(c => c.Value).ToList()
+                });
+            }
 
             return new PagedResultVM<RoleListItemVM>
             {
@@ -56,6 +109,7 @@ namespace AFHP_NewsSite.Services
                 PageSize = filter.PageSize
             };
         }
+
 
         public async Task<(IdentityResult Result, string? RoleId)> CreateAsync(RoleCreateVM model)
         {
@@ -286,5 +340,9 @@ namespace AFHP_NewsSite.Services
 
             return IdentityResult.Success;
         }
+
+       
+
+
     }
 }

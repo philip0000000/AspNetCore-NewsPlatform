@@ -79,8 +79,9 @@
                     <table class="table table-hover table-bordered table-striped align-middle mb-0">
                         <thead class="table-primary text-center">
                             <tr>
-                                <th style="width: 10%;">Name</th>
-                                <th style="width: 30%;">Description</th>
+                                <th style="width: 8%;">Name</th>
+                               <th style="width: 30%;">Description</th>                           
+                                @* <th style="width: 30%;">Default Claims</th>  *@                              
                                 <th style="width: 8%;">Status</th>
                                 <th style="width: 8%;">Created</th>
                                 <th class="text-center" style="width: 40%;">Actions</th>
@@ -93,9 +94,29 @@
                                 var shortDesc = desc.Length > 80 ? desc.Substring(0, 77) + "..." : desc;
                                 <tr>
                                     <td class="fw-semibold">@r.Name</td>
+                                    
                                     <td>
                                         <span data-bs-toggle="tooltip" title="@desc">@shortDesc</span>
                                     </td>
+                                    @* Default claims for each role *@
+                                    @* <td>
+                                        @if (r.Claims.Any())
+                                        {
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach (var claim in r.Claims)
+                                                {
+                                                    <span class="badge bg-success">@claim</span>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No claims assigned</span>
+                                        }
+                                    </td>
+ *@
+
+
                                     <td class="text-center">
                                         @if (r.IsActive)
                                         {

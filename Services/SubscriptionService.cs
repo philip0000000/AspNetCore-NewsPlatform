@@ -238,6 +238,7 @@ public class SubscriptionService : ISubscriptionService
         return sub?.SubscriptionType?.TypeName;
     }
 
+    //TO DO
     //public async Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId)
     //{
     //    var user = await _userManager.FindByIdAsync(userId);
@@ -260,6 +261,37 @@ public class SubscriptionService : ISubscriptionService
 
     //    return (true, "Subscription claim removed");
     //}
+
+    
+        public async Task<(bool IsSuccessful, string StatusMessage)> AssignClaimAndReaderRoleAsync(string userId, string subscriptionTypeName)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return (false, "User not found");
+
+            // Add subscription claim if not already present
+            var claims = await _userManager.GetClaimsAsync(user);
+            var hasSubscriptionClaim = claims.Any(c => c.Type == "Subscription");
+            if (!hasSubscriptionClaim)
+            {
+                var claimResult = await _userManager.AddClaimAsync(user, new Claim("Subscription", subscriptionTypeName));
+                if (!claimResult.Succeeded)
+                    return (false, "Failed to add subscription claim");
+            }
+
+            // Assign Reader role if not already assigned
+            var isInRole = await _userManager.IsInRoleAsync(user, "Reader");
+            if (!isInRole)
+            {
+                var roleResult = await _userManager.AddToRoleAsync(user, "Reader");
+                if (!roleResult.Succeeded)
+                    return (false, "Failed to assign Reader role");
+            }
+
+            return (true, "Subscription claim and Reader role assigned successfully");
+        }
+    
+
 
 
 
