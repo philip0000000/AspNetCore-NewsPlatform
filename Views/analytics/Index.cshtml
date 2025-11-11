@@ -5,52 +5,52 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-    <!-- Page Title -->
-    <div class="container-fluid py-4">
-        <h3 class="fw-bold mb-4">📊 Analytics Overview</h3>
+<!-- Page Title -->
+<div class="container-fluid py-4">
+    <h3 class="fw-bold mb-4">📊 Analytics Overview</h3>
 
-        <!-- Statistic Cards -->
-        <div class="row g-4">
-            <!-- Article Views -->
-            <div class="col-sm-6 col-lg-4">
-                <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
-                    <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
-                        <i class="bi bi-eye fs-2"></i>
-                    </div>
-                    <div class="text-end ms-3">
-                        <h4 class="mb-0 fw-bold">@Model.ArticleViews</h4>
-                        <p class="text-muted mb-0">Article Views</p>
-                    </div>
+    <!-- Statistic Cards -->
+    <div class="row g-4">
+        <!-- Article Views -->
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
+                    <i class="bi bi-eye fs-2"></i>
+                </div>
+                <div class="text-end ms-3">
+                    <h4 class="mb-0 fw-bold">@Model.ArticleViews</h4>
+                    <p class="text-muted mb-0">Article Views</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Published Articles -->
-            <div class="col-sm-6 col-lg-4">
-                <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
-                    <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
-                        <i class="bi bi-journal-text fs-2"></i>
-                    </div>
-                    <div class="text-end ms-3">
-                        <h4 class="mb-0 fw-bold">@Model.ArticlesPublished</h4>
-                        <p class="text-muted mb-0">Published Articles</p>
-                    </div>
+        <!-- Published Articles -->
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
+                    <i class="bi bi-journal-text fs-2"></i>
+                </div>
+                <div class="text-end ms-3">
+                    <h4 class="mb-0 fw-bold">@Model.ArticlesPublished</h4>
+                    <p class="text-muted mb-0">Published Articles</p>
                 </div>
             </div>
+        </div>
 
-            <!-- Likes -->
-            <div class="col-sm-6 col-lg-4">
-                <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
-                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
-                        <i class="bi bi-heart fs-2"></i>
-                    </div>
-                    <div class="text-end ms-3">
-                        <h4 class="mb-0 fw-bold">@Model.ArticleLikes</h4>
-                        <p class="text-muted mb-0">Likes</p>
-                    </div>
+        <!-- Likes -->
+        <div class="col-sm-6 col-lg-4">
+            <div class="card shadow-sm border-0 p-4 d-flex flex-row align-items-center justify-content-between h-100">
+                <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width:70px;height:70px;">
+                    <i class="bi bi-heart fs-2"></i>
+                </div>
+                <div class="text-end ms-3">
+                    <h4 class="mb-0 fw-bold">@Model.ArticleLikes</h4>
+                    <p class="text-muted mb-0">Likes</p>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
 
 <!-- Article Tables -->
@@ -159,6 +159,15 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="fw-semibold mb-3">Article Status</h5>
+                    <canvas id="articleStatusChart" style="height:300px;"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -235,3 +244,36 @@
         }
     });
 </script>
+
+<script>
+    const statusCtx = document.getElementById('articleStatusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Published', 'Pending', 'Draft'],
+            datasets: [{
+                data: [
+    @Model.PublishedArticlesTotal,
+    @Model.PendingArticlesTotal,
+    @Model.DraftArticlesTotal
+                ],
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.6)',  // Published
+                    'rgba(255, 205, 86, 0.6)',   // Pending
+                    'rgba(255, 99, 132, 0.6)'    // Draft
+                ],
+                borderColor: ['#4BC0C0', '#FFCD56', '#FF6384'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { enabled: true }
+            }
+        }
+    });
+</script>
+
+
