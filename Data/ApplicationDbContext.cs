@@ -26,7 +26,7 @@ namespace AFHP_NewsSite.Data
         protected override void OnModelCreating(ModelBuilder b)
         {
             base.OnModelCreating(b);
-
+          
             // map to existing table name
             b.Entity<ClaimMaster>().ToTable("ClaimMaster");
 
