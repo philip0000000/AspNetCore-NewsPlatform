@@ -42,7 +42,7 @@ namespace AFHP_NewsSite.Data
                   new() { Id = Guid.NewGuid(), ClaimType = "Subscription", ClaimValue = "Basic", Category = "Subscription", Description = "Access level for Basic users" },
                   new() { Id = Guid.NewGuid(), ClaimType = "Subscription", ClaimValue = "BasicDiscount", Category = "Subscription", Description = "Access level for discounted Basic users" },
                   new() { Id = Guid.NewGuid(), ClaimType = "Subscription", ClaimValue = "Premium", Category = "Subscription", Description = "Access level for Premium users" },
-                  new() { Id = Guid.NewGuid(), ClaimType = "Subscription", ClaimValue = "PremiumPlus", Category = "Subscription", Description = "Access level for Premium Plus users" }
+                  new() { Id = Guid.NewGuid(), ClaimType = "Subscription", ClaimValue = "Premium Plus", Category = "Subscription", Description = "Access level for Premium Plus users" }
 
                 };
 

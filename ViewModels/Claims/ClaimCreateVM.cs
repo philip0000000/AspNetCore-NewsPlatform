@@ -23,7 +23,7 @@ namespace AFHP_NewsSite.ViewModels.Claims
 
         [Display(Name = "Subscription Type")]
         [StringLength(100, ErrorMessage = "Subscription Type cannot exceed {1} characters.")]
-        [RegularExpression("^(Free|Basic|BasicDiscount|Premium|PremiumPlus)?$", ErrorMessage = "Subscription Type must be one of: Free, Basic, BasicDiscount, Premium, PremiumPlus.")]
+        [RegularExpression("^(Free|Basic|BasicDiscount|Premium|Premium Plus)?$", ErrorMessage = "Subscription Type must be one of: Free, Basic, BasicDiscount, Premium, PremiumPlus.")]
         public string? SubscriptionType { get; set; }
     }
 }
