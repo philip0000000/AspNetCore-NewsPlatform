@@ -1,0 +1,142 @@
+﻿@{
+    ViewBag.Title = "Weather";
+}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom, #87CEEB, #f0f8ff);
+        margin: 0;
+        padding: 0;
+        transition: background 0.5s ease;
+    }
+
+    h1 {
+        text-align: center;
+        color: #003366;
+        margin-top: 30px;
+    }
+
+    .weather-container {
+        max-width: 600px;
+        margin: 40px auto;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+        .weather-container input,
+        .weather-container button {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .weather-container button {
+            background-color: #007acc;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+            .weather-container button:hover {
+                background-color: #005f99;
+            }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    td {
+        padding: 8px;
+        font-size: 14px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    #imgWeatherIconUrl {
+        width: 120px;
+        height: 120px;
+    }
+
+</style>
+
+<h1>🌤️ Search City and Get Weather Forecast</h1>
+
+<div class="weather-container">
+    <div>
+        <label for="txtCity"><strong>City Name:</strong></label>
+        <input id="txtCity" type="text" placeholder="Enter city..." />
+        <button id="btnSubmit">Get Weather Forecast</button>
+    </div>   
+    <div id="forecastResult" style="display:none;">
+        <h2>Weather Forecast</h2>
+        <table>
+            <tr>
+                <td colspan="2" style="text-align:center;">
+                    <img id="imgWeatherIconUrl" src="" alt="Weather Icon" />
+                </td>
+            </tr>
+            <tr><td><strong>City:</strong></td><td><span id="lblCity"></span></td></tr>
+            <tr><td><strong>Summary:</strong></td><td><span id="lblSummary"></span></td></tr>
+            <tr><td><strong>Description:</strong></td><td><span id="lblDescription"></span></td></tr>
+            <tr><td><strong>Temperature (°C):</strong></td><td><span id="lblTempC"></span></td></tr>
+            <tr><td><strong>Temperature (°F):</strong></td><td><span id="lblTempF"></span></td></tr>
+            <tr><td><strong>Humidity:</strong></td><td><span id="lblHumidity"></span>%</td></tr>
+            <tr><td><strong>Wind Speed:</strong></td><td><span id="lblWindSpeed"></span> km/h</td></tr>
+            <tr><td><strong>Date:</strong></td><td><span id="lblDate"></span></td></tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById("btnSubmit").addEventListener("click", function () {
+        const cityname = document.getElementById("txtCity").value.trim();
+
+        if (cityname.length === 0) {
+            alert("Please enter a city name.");
+            return;
+        }
+
+        $("#forecastResult").hide();
+
+        $.ajax({
+            url: "/Weather/WeatherDetail?city=" + encodeURIComponent(cityname),
+            type: "POST",
+            success: function (data) {
+                $("#lblCity").text(data.city);
+                $("#lblSummary").text(data.summary);
+                $("#lblDescription").text(data.summary);
+                $("#lblTempC").text(data.temperatureC);
+                $("#lblTempF").text(data.temperatureF);
+                $("#lblHumidity").text(data.humidity);
+                $("#lblWindSpeed").text(data.windSpeed);
+                $("#lblDate").text(new Date(data.date).toLocaleString());
+                $("#imgWeatherIconUrl").attr("src", data.icon.url);
+
+
+                // 🌈 Dynamic background based on summary
+                const summary = data.summary.toLowerCase();
+                if (summary.includes("sun")) {
+                    document.body.style.background = "linear-gradient(to bottom, #FFD700, #FFFACD)";
+                } else if (summary.includes("cloud")) {
+                    document.body.style.background = "linear-gradient(to bottom, #B0C4DE, #f0f8ff)";
+                } else if (summary.includes("rain")) {
+                    document.body.style.background = "linear-gradient(to bottom, #778899, #d3d3d3)";
+                } else {
+                    document.body.style.background = "linear-gradient(to bottom, #87CEEB, #f0f8ff)";
+                }
+
+                $("#forecastResult").fadeIn();
+            },
+            error: function (xhr) {
+                alert("Error: " + xhr.responseText);
+            }
+        });
+    });
+</script>
