@@ -1,0 +1,41 @@
+name: Build on PR Created
+
+on:
+  pull_request:
+    types:          # Other types: edited (PR title etc), ready_for_review (draft mode ->), closed
+      - opened      # PR created
+      - synchronize # New commits pushed
+      - reopened    # Closed -> opened
+    branches:
+      - development
+      
+env:
+  APP_NAME: AFHP_NewsSite
+  CONFIGURATION: Release
+
+# GitHub spins up a clean Windows runner VM, installs basic OS tools, sets up environment variables, and prepares a temporary workspace
+# Windows: 2 cores, 7 GB, 14 GB SSD (?), 2000 free build minutes/month (Windows x2 expensive, Linux x1)
+jobs:
+  build:
+    name: Build PR
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      # git clone is executed and the specified branch is checked out
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      # Downloads .NET SDK if it is not cached
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+          cache: true
+
+      # Generates compiled binaries (.dll or .exe) in the default bin/ folder
+      - name: Build with dotnet
+        run: dotnet build --configuration ${{ env.CONFIGURATION }}
