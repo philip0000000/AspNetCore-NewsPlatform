@@ -33,4 +33,7 @@
     <None Include="wwwroot\css\AdminLayout.css" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
 </Project>
