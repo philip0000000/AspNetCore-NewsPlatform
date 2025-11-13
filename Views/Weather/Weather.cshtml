@@ -64,6 +64,20 @@
         height: 120px;
     }
 
+    .history-link {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+        .history-link a {
+            text-decoration: none;
+            color: #007acc;
+            font-weight: bold;
+        }
+
+            .history-link a:hover {
+                text-decoration: underline;
+            }
 </style>
 
 <h1>🌤️ Search City and Get Weather Forecast</h1>
@@ -73,7 +87,7 @@
         <label for="txtCity"><strong>City Name:</strong></label>
         <input id="txtCity" type="text" placeholder="Enter city..." />
         <button id="btnSubmit">Get Weather Forecast</button>
-    </div>   
+    </div>
     <div id="forecastResult" style="display:none;">
         <h2>Weather Forecast</h2>
         <table>
@@ -91,6 +105,10 @@
             <tr><td><strong>Wind Speed:</strong></td><td><span id="lblWindSpeed"></span> km/h</td></tr>
             <tr><td><strong>Date:</strong></td><td><span id="lblDate"></span></td></tr>
         </table>
+        <!-- 📈 Historical Data Link -->
+        <div class="history-link">
+            <a id="historyLink" href="#" target="_blank">📈 View Historical Data</a>
+        </div>
     </div>
 </div>
 
@@ -119,7 +137,6 @@
                 $("#lblDate").text(new Date(data.date).toLocaleString());
                 $("#imgWeatherIconUrl").attr("src", data.icon.url);
 
-
                 // 🌈 Dynamic background based on summary
                 const summary = data.summary.toLowerCase();
                 if (summary.includes("sun")) {
@@ -131,6 +148,9 @@
                 } else {
                     document.body.style.background = "linear-gradient(to bottom, #87CEEB, #f0f8ff)";
                 }
+
+                // 📈 Update history link dynamically
+                $("#historyLink").attr("href", "/api/weatherstorage/historyview/" + encodeURIComponent(cityname));
 
                 $("#forecastResult").fadeIn();
             },
