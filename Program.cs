@@ -42,6 +42,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 

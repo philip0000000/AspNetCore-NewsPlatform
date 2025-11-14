@@ -1,0 +1,55 @@
+﻿@using AFHP_NewsSite.ViewModels.API;  
+@model ElPriceViewModel;  
+
+<h2>Electric Prices</h2>  
+
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Zone</th>
+                <th>Date</th>
+                <th>Hour</th>
+                <th>Price (EUR)</th>
+                <th>Price (SEK)</th>
+                <th>KMeans</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>SE1</td>
+                <td>@Model.date.ToLower()</td>
+                <td>@Model.SE1[0].hour</td>
+                <td>@Model.SE1[0].price_eur</td>
+                <td>@Model.SE1[0].price_sek</td>
+                <td class="fw-bold text-primary">@Model.SE1[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE2</td>
+                <td>@Model.date.ToLower()</td>
+                <td>@Model.SE2[0].hour</td>
+                <td>@Model.SE2[0].price_eur</td>
+                <td>@Model.SE2[0].price_sek</td>
+                <td class="fw-bold text-success">@Model.SE2[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE3</td>
+                <td>@Model.date.ToLower()</td>
+                <td>@Model.SE3[0].hour</td>
+                <td>@Model.SE3[0].price_eur</td>
+                <td>@Model.SE3[0].price_sek</td>
+                <td class="fw-bold text-warning">@Model.SE3[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE4</td>
+                <td>@Model.date.ToLower()</td>
+                <td>@Model.SE4[0].hour</td>
+                <td>@Model.SE4[0].price_eur</td>
+                <td>@Model.SE4[0].price_sek</td>
+                <td class="fw-bold text-danger">@Model.SE4[0].kmeans</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
