@@ -35,6 +35,7 @@ namespace AFHP_NewsSite.Controllers
 
         public IActionResult Welcome()
         {
+            
             // Check subscription claim
             if (!User.HasClaim(c => c.Type == "Subscription"))
             {

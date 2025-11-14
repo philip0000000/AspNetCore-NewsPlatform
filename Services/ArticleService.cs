@@ -175,7 +175,7 @@ namespace AFHP_NewsSite.Services
 
             return await _context.Articles
                 .Include(a => a.Category)
-                .Include(a => a.Author)
+                .Include(a => a.Author)                
                 .FirstOrDefaultAsync(a => a.Id == id && 
                 a.Slug.ToLower() == slug.ToLower());
         }
