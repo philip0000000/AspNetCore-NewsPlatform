@@ -214,13 +214,13 @@ public static class SeedData
 
     private static readonly string[] _loremParagraphs =
     {
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sollicitudin dignissim lobortis. Donec imperdiet ligula at mollis pulvinar. Sed ultricies faucibus mauris, sed consectetur enim rutrum vel. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc est lorem, molestie ac commodo in, dignissim et eros. Vivamus commodo luctus congue. Proin tincidunt sapien vel sem dignissim venenatis. Donec ultrices viverra quam id dignissim. Ut iaculis a metus et efficitur. Proin mollis mauris ac nisi tempor, nec vulputate elit finibus. Curabitur eleifend turpis massa, quis rhoncus augue fringilla at. Nunc vel sapien quis purus laoreet gravida.",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque sollicitudin dignissim lobortis. Donec imperdiet ligula at mollis pulvinar. Sed ultricies faucibus mauris, sed consectetur enim rutrum vel. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc est lorem, molestie ac commodo in, dignissim et eros. Vivamus commodo luctus congue. Proin tincidunt sapien vel sem dignissim venenatis. Donec ultrices viverra quam id dignissim. Ut iaculis a metus et efficitur. Proin mollis mauris ac nisi tempor, nec vulputate elit finibus. Curabitur eleifend turpis massa, quis rhoncus augue fringilla at. Nunc vel sapien quis purus laoreet gravida.\n\n",
 
-        "Curabitur eleifend eros lectus, in porttitor risus porta quis. Donec enim arcu, posuere ut hendrerit a, pharetra eget urna. Praesent in eleifend libero. Curabitur non velit non tortor tempor volutpat. Ut ullamcorper, nisi sed vestibulum tempus, eros justo tempus urna, varius congue sapien lacus tincidunt risus. Quisque et cursus elit, non mattis velit. In hac habitasse platea dictumst. Nullam sagittis et eros id sagittis. Ut volutpat fermentum rhoncus. Proin tempor congue porttitor. Vivamus commodo diam magna, vitae dapibus felis tincidunt at. Duis luctus ac neque sollicitudin bibendum. Vivamus ornare enim eu ipsum porta, non condimentum est tristique. Cras nec purus pharetra, dictum lacus eget, eleifend velit. Fusce purus metus, varius id lacus vel, aliquet laoreet nisi. Vivamus lacinia ut orci vel fermentum.",
+        "Curabitur eleifend eros lectus, in porttitor risus porta quis. Donec enim arcu, posuere ut hendrerit a, pharetra eget urna. Praesent in eleifend libero. Curabitur non velit non tortor tempor volutpat. Ut ullamcorper, nisi sed vestibulum tempus, eros justo tempus urna, varius congue sapien lacus tincidunt risus. Quisque et cursus elit, non mattis velit. In hac habitasse platea dictumst. Nullam sagittis et eros id sagittis. Ut volutpat fermentum rhoncus. Proin tempor congue porttitor. Vivamus commodo diam magna, vitae dapibus felis tincidunt at. Duis luctus ac neque sollicitudin bibendum. Vivamus ornare enim eu ipsum porta, non condimentum est tristique. Cras nec purus pharetra, dictum lacus eget, eleifend velit. Fusce purus metus, varius id lacus vel, aliquet laoreet nisi. Vivamus lacinia ut orci vel fermentum.\n\n",
 
-        "Vivamus nibh lorem, feugiat eu ultrices in, posuere nec magna. Proin varius tellus et imperdiet finibus. Duis eu elementum tortor. Pellentesque sed semper lorem. Aliquam hendrerit nisl magna. Donec at pharetra magna, et maximus lorem. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nullam vehicula turpis vel libero dapibus porttitor. Vestibulum sed ornare diam. Maecenas non erat non tortor varius congue. Etiam tempus, quam sit amet pharetra gravida, massa odio commodo justo, ac fringilla justo turpis in eros. Pellentesque ac diam laoreet, congue nulla vitae, cursus purus. Morbi tempor consequat enim, quis lacinia neque luctus ac. Curabitur tortor orci, laoreet sit amet hendrerit sit amet, interdum vitae risus. Fusce blandit sed diam quis suscipit.",
+        "Vivamus nibh lorem, feugiat eu ultrices in, posuere nec magna. Proin varius tellus et imperdiet finibus. Duis eu elementum tortor. Pellentesque sed semper lorem. Aliquam hendrerit nisl magna. Donec at pharetra magna, et maximus lorem. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nullam vehicula turpis vel libero dapibus porttitor. Vestibulum sed ornare diam. Maecenas non erat non tortor varius congue. Etiam tempus, quam sit amet pharetra gravida, massa odio commodo justo, ac fringilla justo turpis in eros. Pellentesque ac diam laoreet, congue nulla vitae, cursus purus. Morbi tempor consequat enim, quis lacinia neque luctus ac. Curabitur tortor orci, laoreet sit amet hendrerit sit amet, interdum vitae risus. Fusce blandit sed diam quis suscipit.\n\n",
 
-        "Nunc aliquet commodo lectus, vitae luctus ex mattis egestas. Integer sagittis neque sed diam facilisis imperdiet. Donec in nibh urna. Vestibulum vestibulum dolor lacus, nec sollicitudin diam viverra in. Ut eu tortor id ante mattis aliquet sed id magna. Fusce eget vehicula mauris. Curabitur non urna iaculis mi ornare sollicitudin eget eget odio. Nam venenatis sem a nunc ornare volutpat. Maecenas ornare sagittis justo sed mollis. Duis suscipit, nisi non sodales suscipit, arcu libero aliquam magna, vel volutpat nibh sapien eu ex. Morbi aliquet metus id mi dapibus, sed malesuada augue euismod. Vestibulum in pretium arcu, eu bibendum tortor. In id vehicula massa.",
+        "Nunc aliquet commodo lectus, vitae luctus ex mattis egestas. Integer sagittis neque sed diam facilisis imperdiet. Donec in nibh urna. Vestibulum vestibulum dolor lacus, nec sollicitudin diam viverra in. Ut eu tortor id ante mattis aliquet sed id magna. Fusce eget vehicula mauris. Curabitur non urna iaculis mi ornare sollicitudin eget eget odio. Nam venenatis sem a nunc ornare volutpat. Maecenas ornare sagittis justo sed mollis. Duis suscipit, nisi non sodales suscipit, arcu libero aliquam magna, vel volutpat nibh sapien eu ex. Morbi aliquet metus id mi dapibus, sed malesuada augue euismod. Vestibulum in pretium arcu, eu bibendum tortor. In id vehicula massa.\n\n",
 
         "Morbi hendrerit nulla ex. Praesent ultricies nec justo non eleifend. Vestibulum semper bibendum leo, et euismod orci porttitor non. In hendrerit ligula ut accumsan ultricies. Nunc sodales laoreet tortor, sed faucibus nisi aliquam laoreet. Etiam volutpat sapien et sagittis fermentum. Curabitur sed rhoncus mauris, at ultrices enim. Aenean interdum nunc massa, et tristique nisl volutpat sed. Morbi eget faucibus quam, iaculis feugiat dolor. In posuere eros in ligula commodo malesuada."
     };
@@ -290,8 +290,8 @@ public static class SeedData
             var lastEdited = created.AddHours(_rand.Next(0, 72));
 
             DateTime? published = null;
-            if (string.Equals(statusName, "Published", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(statusName, "Archived", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(statusName, ArticleStatusIds.Published, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(statusName, ArticleStatusIds.Archived, StringComparison.OrdinalIgnoreCase))
             {
                 var maxHours = (int)Math.Max(1, (utcNow - created).TotalHours);
                 published = created.AddHours(_rand.Next(0, maxHours));
@@ -310,12 +310,26 @@ public static class SeedData
             var author = authors[_rand.Next(authors.Count)];
 
             // Views / Likes
-            var views = _rand.Next(0, 5000);
-            var likes = _rand.Next(0, Math.Min(views + 1, 500)); // cannot exceed views
+            int views;
+            int likes;
+
+            // Draft articles start with 0 views
+            if (string.Equals(statusName, ArticleStatusIds.Draft, StringComparison.OrdinalIgnoreCase))
+            {
+                views = 0;
+                likes = 0;
+            }
+            else
+            {
+                views = _rand.Next(0, 5000);
+                likes = views == 0
+                    ? 0
+                    : _rand.Next(0, Math.Min(views + 1, 500)); // cannot exceed views
+            }
 
             // Editor's choice: only for published, random 20 %
             var isEditorChoice =
-                string.Equals(statusName, "Published", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(statusName, ArticleStatusIds.Published, StringComparison.OrdinalIgnoreCase) &&
                 _rand.NextDouble() < 0.2;
 
             // Cycle image URLs

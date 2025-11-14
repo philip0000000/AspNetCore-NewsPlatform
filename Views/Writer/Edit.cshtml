@@ -16,7 +16,11 @@
         </div>
     }
 
-    <a asp-action="Index" asp-controller="Writer" class="btn btn-secondary mb-3">← Back to Writer Dashboard</a>
+    <div class="mb-3">
+        <a asp-action="Index" asp-controller="Writer" class="btn btn-primary btn-sm">
+            ← Back to Writer Dashboard
+        </a>
+    </div>
 
     <form asp-action="Edit" asp-controller="Writer" asp-route-id="@id" method="post">
         @Html.AntiForgeryToken()

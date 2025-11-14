@@ -1,15 +1,16 @@
 ﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
+@using AFHP_NewsSite.Models
 @{
     ViewData["Title"] = "Writer Dashboard";
 
     // Split by status
     var drafts = Model?.Where(a =>
-        a.ArticleStatus?.StatusName == "Draft" ||
-        a.ArticleStatus?.StatusName == "Rejected"
+        a.ArticleStatus?.StatusName == ArticleStatusIds.Draft ||
+        a.ArticleStatus?.StatusName == ArticleStatusIds.Rejected
     ) ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
-    var reviews = Model?.Where(a => a.ArticleStatus?.StatusName == "Review") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
-    var published = Model?.Where(a => a.ArticleStatus?.StatusName == "Published") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
-    var archived = Model?.Where(a => a.ArticleStatus?.StatusName == "Archived") ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var reviews = Model?.Where(a => a.ArticleStatus?.StatusName == ArticleStatusIds.Review) ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var published = Model?.Where(a => a.ArticleStatus?.StatusName == ArticleStatusIds.Published) ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
+    var archived = Model?.Where(a => a.ArticleStatus?.StatusName == ArticleStatusIds.Archived) ?? Enumerable.Empty<AFHP_NewsSite.Models.Article>();
 }
 
 <!-- Hidden form used by JS to send the delete POST -->
@@ -69,7 +70,7 @@
                                 </td>
                                 <td><span class="badge bg-secondary text-capitalize">@a.Category?.Name</span></td>
                                 <td>
-                                    @if (a.ArticleStatus?.StatusName == "Rejected")
+                                    @if (a.ArticleStatus?.StatusName == ArticleStatusIds.Rejected)
                                     {
                                         <span class="badge bg-danger text-uppercase">REJECTED</span>
                                     }
@@ -86,14 +87,18 @@
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
 
-                                    <!-- submit draft -> review -->
-                                    <form asp-action="SubmitForReview" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@a.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-success me-2" title="Submit for review">
-                                            <i class="bi bi-send"></i>
-                                        </button>
-                                    </form>
+                                    @* submit only when status is Draft *@
+                                    @if (a.ArticleStatus?.StatusName == ArticleStatusIds.Draft)
+                                    {
+                                        <!-- submit draft for review -->
+                                        <form asp-action="SubmitForReview" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@a.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success me-2" title="Submit for review">
+                                                <i class="bi bi-send"></i>
+                                            </button>
+                                        </form>
+                                    }
 
                                     <!-- delete draft -->
                                     <button type="button"
