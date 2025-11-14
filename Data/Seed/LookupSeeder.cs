@@ -37,19 +37,27 @@ namespace AFHP_NewsSite.Data.Seed
             {
                 // If no article statuses exist yet, add default statuses for the news site
                 await context.ArticleStatuses.AddRangeAsync(
-                    new ArticleStatus { StatusName = "Draft" },
-                    new ArticleStatus { StatusName = "Review" },
-                    new ArticleStatus { StatusName = "Published" },
-                    new ArticleStatus { StatusName = "Archived" }
+                    new ArticleStatus { StatusName = ArticleStatusIds.Draft },
+                    new ArticleStatus { StatusName = ArticleStatusIds.Review },
+                    new ArticleStatus { StatusName = ArticleStatusIds.Published },
+                    new ArticleStatus { StatusName = ArticleStatusIds.Archived },
+                    new ArticleStatus { StatusName = ArticleStatusIds.Approved },
+                    new ArticleStatus { StatusName = ArticleStatusIds.Rejected }
                 );
                 await context.SaveChangesAsync(); // Save to database
             }
 
             // Makes sure the “Review” status exists even if the database already had other statuses.
             // (Can prevents crashes when Editor dashboard loads.)
-            if (!await context.ArticleStatuses.AnyAsync(s => s.StatusName == "Review"))
+            if (!await context.ArticleStatuses.AnyAsync(s => s.StatusName == ArticleStatusIds.Review))
             {
-                context.ArticleStatuses.Add(new ArticleStatus { StatusName = "Review" });
+                context.ArticleStatuses.Add(new ArticleStatus { StatusName = ArticleStatusIds.Review });
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.ArticleStatuses.AnyAsync(s => s.StatusName == ArticleStatusIds.Rejected))
+            {
+                context.ArticleStatuses.Add(new ArticleStatus { StatusName = ArticleStatusIds.Rejected });
                 await context.SaveChangesAsync();
             }
         }

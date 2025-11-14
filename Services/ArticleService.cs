@@ -58,7 +58,7 @@ namespace AFHP_NewsSite.Services
                 .Include(a => a.Category)
                 .Include(a => a.ArticleStatus)
                 .Where(a => a.Category.Name == categoryName)
-                .Where(a => a.ArticleStatus.StatusName == "Published")
+                .Where(a => a.ArticleStatus.StatusName == ArticleStatusIds.Published)
                 .Include(a => a.Author)
                 .OrderByDescending(a=> a.CreatedTime)
                 .ToListAsync();
@@ -186,7 +186,9 @@ namespace AFHP_NewsSite.Services
         {
             return _context.Articles
                 .Include(a => a.ArticleStatus)
-                .Where(a => a.ArticleStatus.StatusName == "Published" || (includeArchived && a.ArticleStatus.StatusName == "Archived"))
+                .Where(a =>
+                    a.ArticleStatus.StatusName == ArticleStatusIds.Published ||
+                    (includeArchived && a.ArticleStatus.StatusName == ArticleStatusIds.Archived))
                 .Include(a => a.Category)
                 .OrderByDescending(a => a.PublishedTime);
         }
@@ -236,7 +238,7 @@ namespace AFHP_NewsSite.Services
 
             var now = DateTime.UtcNow;
             // get status id for "Draft"
-            var draftId = _context.ArticleStatuses.Single(s => s.StatusName == "Draft").Id;
+            var draftId = _context.ArticleStatuses.Single(s => s.StatusName == ArticleStatusIds.Draft).Id;
 
             // make a simple slug based on headline
             string MakeSlug(string s)
@@ -297,6 +299,16 @@ namespace AFHP_NewsSite.Services
             a.Content = dto.Content;
             a.ImageUrl = dto.ImageUrl;
             a.CategoryId = dto.CategoryId;
+            // if it was rejected, move back to draft
+            if (a.ArticleStatusId == 6) // Rejected
+            {
+                var draftId = _context.ArticleStatuses
+                    .Single(s => s.StatusName == ArticleStatusIds.Draft)
+                    .Id;
+
+                a.ArticleStatusId = draftId;
+                a.FeedbackNote = null; // old rejection note no longer valid
+            }
             a.LastEditedTime = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
@@ -309,8 +321,20 @@ namespace AFHP_NewsSite.Services
             var (a, err) = await GetDraftForEditAsync(id, userId);
             if (a == null) return (false, err);
 
+            // only pure Draft can be submitted
+            var draftId = _context.ArticleStatuses
+                .Single(s => s.StatusName == ArticleStatusIds.Draft)
+                .Id;
+
+            if (a.ArticleStatusId != draftId)
+                return (false, "Only drafts can be submitted for review.");
+
             // Change status to 'Review'
-            var reviewId = 2; // Review
+            //var reviewId = 2; // Review           // Old version (hard-coded id)
+            var reviewId = _context.ArticleStatuses // Get status id by name to avoid magic numbers
+                .Single(s => s.StatusName == ArticleStatusIds.Review)
+                .Id;
+
             a.ArticleStatusId = reviewId;
             a.FeedbackNote = null; // clear the rejection feedback
             a.LastEditedTime = DateTime.UtcNow;
