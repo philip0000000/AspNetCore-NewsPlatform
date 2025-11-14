@@ -1,4 +1,5 @@
 using AFHP_NewsSite.Data;
+using AFHP_NewsSite.Data.Seed;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services;
@@ -41,6 +42,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
@@ -103,6 +105,20 @@ namespace AFHP_NewsSite
                 {
                     await ClaimSeeder.SeedClaimsMaster(services);
                     await SeedData.InitializeAsync(services);
+
+                    // Generate X amount of Reader users
+                    const int addNumberOfReaderUsers = 50;
+                    if (addNumberOfReaderUsers > 0)
+                    {
+                        await SeedData.SeedStressReadersAsync(services, addNumberOfReaderUsers);
+                    }
+
+                    // Generate X amount of Articles
+                    const int addNumberOfArticles = 5;
+                    if (addNumberOfArticles > 0)
+                    {
+                        await SeedData.SeedStressArticlesAsync(services, addNumberOfArticles);
+                    }
                 }
             }
 
