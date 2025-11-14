@@ -1,45 +1,67 @@
 ﻿@model AFHP_NewsSite.Models.Article
 
+@{
+    // Privileged roles
+    bool privilegedUser = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
+
+    // Archived access: only if article is archived AND user is privileged OR has Premium Plus subscription
+    bool canViewArchived = privilegedUser || User.HasClaim("Subscription", "Premium Plus");
+
+    // ArticleStatusId = 4 means Archived
+    bool isArchived = Model.ArticleStatusId == 4;
+}
+
 <div class="container py-4">
     <div class="mb-3">
-        <a href="javascript:history.back()" class="btn btn-primary btn-sm">
-            ← Back to Previous Page
-        </a>
+        <a href="javascript:history.back()" class="btn btn-primary btn-sm">← Back to Previous Page</a>
     </div>
-
 
     <div class="row">
-
         <div class="col-md-8">
-            <div class="col">
+            <!-- Article Image -->
+            <div class="mb-3">
                 <img src="@Model.ImageUrl" alt="@Model.Headline" class="img-fluid rounded shadow-sm" />
             </div>
-            <div class="col-md-8">
-                <h1 class="fw-bold mb-3">@Model.Headline</h1>
 
-                <p class="lead">@Model.ContentSummary</p>
+            <!-- Headline -->
+            <h1 class="fw-bold mb-3">@Model.Headline</h1>
 
+            <!-- Summary -->
+            <p class="lead">@Model.ContentSummary</p>
+
+            <!-- Content -->
+            @if (!isArchived)
+            {
                 <p class="lead">@Model.Content</p>
+            }
+            else if (canViewArchived)
+            {
+                <p class="lead">@Model.Content</p>
+            }
+            else
+            {
+                <div class="alert alert-danger mt-3">
+                    <strong>Access Restricted:</strong> You cannot read this archived article.
+                    Only users with <span class="fw-bold">Premium Plus</span> subscription can view full content.
+                    <br />
+                    Want to change your plan?
+                    <a href="/Subscription/Index" class="btn btn-link">Upgrade Subscription</a>
+                </div>
+            }
 
-                <p class="text-muted small">
-                    Published: @(Model.PublishedTime.HasValue
-                                        ? Model.PublishedTime.Value.ToString("MMMM dd, yyyy")
-                                        : "Not published")
-                    Category: @Model.Category?.Name |
-                    Views: @Model.Views |
-                    Likes: @Model.Likes
-                </p>
+            <!-- Metadata -->
+            <p class="text-muted small">
+                Published: @(Model.PublishedTime?.ToString("MMMM dd, yyyy") ?? "Not published") |
+                Category: @Model.Category?.Name |
+                Views: @Model.Views |
+                Likes: @Model.Likes
+            </p>
 
-                @if (Model.IsEditorChoice)
-                {
-                    <span class="badge bg-warning text-dark">Editor’s Choice</span>
-                }
-            </div>
-
-            
+            <!-- Editor’s Choice Badge -->
+            @if (Model.IsEditorChoice)
+            {
+                <span class="badge bg-warning text-dark">Editor’s Choice</span>
+            }
         </div>
-
-
     </div>
 </div>
-
