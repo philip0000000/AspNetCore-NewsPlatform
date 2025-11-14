@@ -42,14 +42,14 @@
             gap: 20px;
         }
 
-        .ad-banner {
+        /* .ad-banner {
             background: #fffbcc;
             height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
             border: 1px solid #ddd;
-        }
+        } */
         .subscribe-box {
             background: #00c389;
             color: #fff;
@@ -67,6 +67,7 @@
                 border: none;
                 border-radius: 4px;
                 margin-top: 8px;
+                height: auto;
             }
 
             .subscribe-box button {
@@ -78,6 +79,7 @@
                 border: none;
                 border-radius: 4px;
                 cursor: pointer;
+                height:auto;
             }
 
         .tabs {
@@ -101,6 +103,19 @@
         {
             grid-template-columns: 1fr;
         }
+
+        .resizable-image {
+            margin-top: 15px;
+            width: 100%;
+            max-width: 400px;
+            height: auto; 
+        }
+
+        .api-icons{
+            width:80%;
+            height:auto;
+        }
+
     </style>
 </head>
 <body>
@@ -123,16 +138,51 @@
         </section>
 
         <aside class="sidebar">
-            <div class="ad-banner">
-                <p>Ads Banner</p>
+
+            <div style="display: flex; gap: 20px; margin-top:40px; ">
+                <a href="/Weather/Weather" target="_blank">
+                    <img src="~/context/images/copilot_20251114_092122.png" class="api-icons" />
+                </a>
+                <a href="ElPrice/ElPrice" target="_blank">
+                    <img src="~/context/images/copilot_20251114_093109.png" class="api-icons" />
+                </a>
             </div>
+
+
+            @if (User.HasClaim("Subscription", "Premium") ||
+                 User.HasClaim("Subscription", "Premium Plus"))                                                
+            {
+                <div class="welcome-box">
+                    <h3>Welcome!</h3>
+                    <p>We’re glad to have you here. Enjoy your premium experience 🚀</p>
+                </div>
+            }
+            else if (User.IsInRole("Admin") ||
+            User.IsInRole("Writer") ||
+            User.IsInRole("Editor"))
+            {
+                <div class="welcome-box">
+                    <h3>Welcome!</h3>
+                    <p>We’re happy to have you here. Have a wonderful day 😊</p>
+                </div>
+                
+            }
+            else
+            {
+                <div class="ad-banner">
+                    <img src="~/context/images/copilot_20251113_235922.png" class="resizable-image" />
+                </div>
+            }
+
             <div class="subscribe-box">
                 <h3>Subscribe to Newsletter</h3>
                 <p>Get the latest news delivered to your inbox</p>
                 <input type="email" placeholder="Enter your email">
                 <button>Subscribe</button>
             </div>
+            
         </aside>
+
     </main>
 
 </body>
