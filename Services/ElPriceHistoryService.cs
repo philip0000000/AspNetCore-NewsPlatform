@@ -29,19 +29,53 @@ namespace AFHP_NewsSite.Services
         
         public async Task AddSnapshotAsync(ElPriceViewModel dto)
         {
-            await EnsureTableAsync();
+            Console.WriteLine(">>> AddSnapshotAsync CALLED");
 
-            ElPriceHistoryEntity entity = new ElPriceHistoryEntity
+            try
             {
-                PartitionKey = DateTime.UtcNow.ToString("yyyyMMdd"),
-                RowKey = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "-" + Guid.NewGuid().ToString("N"),
-                Date = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-                SE1Json = JsonSerializer.Serialize(dto.SE1),
-                SE2Json = JsonSerializer.Serialize(dto.SE2),
-                SE3Json = JsonSerializer.Serialize(dto.SE3),
-                SE4Json = JsonSerializer.Serialize(dto.SE4),
-            };
-            await _tableClient.AddEntityAsync(entity);
+                var createResponse = await _tableClient.CreateIfNotExistsAsync();
+                Console.WriteLine(">>> CreateIfNotExistsAsync: " + (createResponse == null ? "Table already exists" : "Table created"));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(">>> ERROR creating table: " + ex);
+                throw;
+            }
+
+            try
+            {
+                ElPriceHistoryEntity entity = new ElPriceHistoryEntity
+                {
+                    PartitionKey = DateTime.UtcNow.ToString("yyyyMMdd"),
+                    RowKey = $"{Guid.NewGuid():N}-{DateTime.UtcNow:yyyyMMddHHmmssfff}",
+                    Date = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                    SE1Json = JsonSerializer.Serialize(dto.SE1),
+                    SE2Json = JsonSerializer.Serialize(dto.SE2),
+                    SE3Json = JsonSerializer.Serialize(dto.SE3),
+                    SE4Json = JsonSerializer.Serialize(dto.SE4),
+                };
+
+                await _tableClient.AddEntityAsync(entity);
+                Console.WriteLine(">>> ENTITY ADDED OK");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(">>> ERROR ADDING ENTITY: " + ex);
+                throw;
+            }
+            //await EnsureTableAsync();
+
+            //ElPriceHistoryEntity entity = new ElPriceHistoryEntity
+            //{
+            //    PartitionKey = DateTime.UtcNow.ToString("yyyyMMdd"),
+            //    RowKey = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "-" + Guid.NewGuid().ToString("N"),
+            //    Date = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+            //    SE1Json = JsonSerializer.Serialize(dto.SE1),
+            //    SE2Json = JsonSerializer.Serialize(dto.SE2),
+            //    SE3Json = JsonSerializer.Serialize(dto.SE3),
+            //    SE4Json = JsonSerializer.Serialize(dto.SE4),
+            //};
+            //await _tableClient.AddEntityAsync(entity);
         }
         public async Task<IEnumerable<ElPriceViewModel>> GetLatestSnapshotsAsync(int count = 10)
         {
