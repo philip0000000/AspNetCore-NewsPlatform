@@ -30,7 +30,6 @@ namespace AFHP_NewsSite.Services
         public async Task AddSnapshotAsync(ElPriceViewModel dto)
         {
             Console.WriteLine(">>> AddSnapshotAsync CALLED");
-
             try
             {
                 var createResponse = await _tableClient.CreateIfNotExistsAsync();
@@ -41,7 +40,6 @@ namespace AFHP_NewsSite.Services
                 Console.WriteLine(">>> ERROR creating table: " + ex);
                 throw;
             }
-
             try
             {
                 ElPriceHistoryEntity entity = new ElPriceHistoryEntity
@@ -54,7 +52,6 @@ namespace AFHP_NewsSite.Services
                     SE3Json = JsonSerializer.Serialize(dto.SE3),
                     SE4Json = JsonSerializer.Serialize(dto.SE4),
                 };
-
                 await _tableClient.AddEntityAsync(entity);
                 Console.WriteLine(">>> ENTITY ADDED OK");
             }
@@ -63,20 +60,8 @@ namespace AFHP_NewsSite.Services
                 Console.WriteLine(">>> ERROR ADDING ENTITY: " + ex);
                 throw;
             }
-            //await EnsureTableAsync();
-
-            //ElPriceHistoryEntity entity = new ElPriceHistoryEntity
-            //{
-            //    PartitionKey = DateTime.UtcNow.ToString("yyyyMMdd"),
-            //    RowKey = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + "-" + Guid.NewGuid().ToString("N"),
-            //    Date = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-            //    SE1Json = JsonSerializer.Serialize(dto.SE1),
-            //    SE2Json = JsonSerializer.Serialize(dto.SE2),
-            //    SE3Json = JsonSerializer.Serialize(dto.SE3),
-            //    SE4Json = JsonSerializer.Serialize(dto.SE4),
-            //};
-            //await _tableClient.AddEntityAsync(entity);
         }
+
         public async Task<IEnumerable<ElPriceViewModel>> GetLatestSnapshotsAsync(int count = 10)
         {
             await EnsureTableAsync();
@@ -85,19 +70,16 @@ namespace AFHP_NewsSite.Services
             var query = _tableClient.QueryAsync<ElPriceHistoryEntity>(
                 filter: "PartitionKey ne ''"
             );
-
             // Collect entities
             var entities = new List<ElPriceHistoryEntity>();
             await foreach (var entity in query)
             {
                 entities.Add(entity);
             }
-
             // Sort descending by RowKey (timestamp) and take top N
             var latestEntities = entities
                 .OrderByDescending(e => e.RowKey)
                 .Take(count);
-
             // Map to ElPriceViewModel and deserialize JSON
             var snapshots = latestEntities.Select(e => new ElPriceViewModel
             {
@@ -107,7 +89,6 @@ namespace AFHP_NewsSite.Services
                 SE3 = JsonSerializer.Deserialize<SEItem[]>(e.SE3Json)!,
                 SE4 = JsonSerializer.Deserialize<SEItem[]>(e.SE4Json)!,
             });
-
             return snapshots;
         }
 
