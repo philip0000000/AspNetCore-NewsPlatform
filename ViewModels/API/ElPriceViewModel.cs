@@ -2,7 +2,7 @@
 
 public class ElPriceViewModel
 {
-    public string date { get; set; }
+    public string? Date { get; set; }
 
     [JsonPropertyName("SE1")]
     public SEItem[] SE1 { get; set; }
