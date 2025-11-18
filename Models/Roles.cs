@@ -1,6 +1,6 @@
 ﻿namespace AFHP_NewsSite.Models
 {
-    public class Roles
+    public static class Roles
     {
         public const string Reader = "Reader";
         public const string Writer = "Writer";

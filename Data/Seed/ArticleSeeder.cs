@@ -31,24 +31,24 @@ namespace AFHP_NewsSite.Data.Seed
             // Gets the database IDs for statuses.
             var draftId = await context.ArticleStatuses
                 .AsNoTracking()
-                .Where(s => s.StatusName == "Draft")
+                .Where(s => s.StatusName == ArticleStatusIds.Draft)
                 .Select(s => s.Id)
                 .SingleAsync();
 
             var reviewId = await context.ArticleStatuses
-                .Where(s => s.StatusName == "Review")
+                .Where(s => s.StatusName == ArticleStatusIds.Review)
                 .Select(s => s.Id)
                 .SingleAsync();
 
             var publishedId = await context.ArticleStatuses
                 .AsNoTracking() // Make the query fast, nothing else.
-                .Where(s => s.StatusName == "Published")
+                .Where(s => s.StatusName == ArticleStatusIds.Published)
                 .Select(s => s.Id)
                 .SingleAsync(); // Get one record only (fails if none or more than one is found).
 
             var archivedId = await context.ArticleStatuses
                 .AsNoTracking()
-                .Where(s => s.StatusName == "Archived")
+                .Where(s => s.StatusName == ArticleStatusIds.Archived)
                 .Select(s => s.Id)
                 .SingleAsync();
 

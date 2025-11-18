@@ -18,9 +18,21 @@ namespace AFHP_NewsSite
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
+            var useAzure = builder.Configuration.GetValue<bool>("UseAzureDb");
+
+            // Choose local or Azure database based on config (example with User Secrets).
+            // This only switches the connection string and does not change any other logic.
+            var connectionString = useAzure
+                ? builder.Configuration.GetConnectionString("AzureConnection")
+                : builder.Configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString)) // Stop app if no connection string is found
+            {
+                throw new InvalidOperationException("Connection string not found. Check UseAzureDb and your configuration.");
+            }
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options => // Use the chosen connection string for the database
                 options.UseSqlServer(connectionString));
+
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services
