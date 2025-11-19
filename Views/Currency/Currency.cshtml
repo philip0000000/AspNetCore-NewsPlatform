@@ -1,2 +1,68 @@
-﻿@{
+﻿@model CurrencyVM;
+
+@{
+    ViewBag.Title = "Currency";
+
+    var baseCurrencyList = (List<SelectListItem>)ViewBag.BaseCurrencyList;
+    var currencyList = (List<SelectListItem>)ViewBag.CurrencyList;
+}
+
+<style>
+    .currency-container {
+        margin: 40px auto;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+</style>
+
+<h2>Convert Currency</h2>
+
+<div class="currency-container">
+    <form method="post" asp-action="Currency" class="row g-2 align-items-end mb-3">
+
+        <div class="col-md-1">
+            <label asp-for="Amount" class="form-label"></label>
+            <input asp-for="Amount" class="form-control" />
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="SelectedBaseCurrency" class="form-label"></label>
+            <select asp-for="SelectedBaseCurrency" class="form-select" asp-items="@baseCurrencyList">
+                <!--<option value="">Choose Currency</option>-->
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="SelectedCurrency" class="form-label"></label>
+            <select asp-for="SelectedCurrency" class="form-select" asp-items="@currencyList">
+                <option value="">Top 5 Currencies</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-grid d-sm-flex gap-2">
+            <button class="btn btn-primary" type="submit">
+                Convert
+            </button>
+            <a asp-action="Currency" class="btn btn-info">
+                <i class="bi bi-x-circle me-1"></i> Clear
+            </a>
+        </div>
+
+        <span asp-validation-for="Amount" class="text-danger"></span>
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    </form>
+</div>
+@if (Model.ConvertionList.Count > 0)
+{
+    <div class="currency-container">
+        @foreach (var currency in Model.ConvertionList)
+        {
+            <div class="row">
+                <p class="col-4">@currency.Country (@currency.Name)</p>
+                <p class="col-1">@currency.Code</p>
+                <p class="col-1 text-end">@currency.AmountToString()</p>
+            </div>
+        }
+</div>
 }
