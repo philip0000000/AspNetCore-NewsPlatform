@@ -57,6 +57,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
             builder.Services.AddScoped<IWeatherHistoryService, WeatherHistoryService>();
             builder.Services.AddScoped<IElPriceHistoryService, ElPriceHistoryService>();
+            builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
