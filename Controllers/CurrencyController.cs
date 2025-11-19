@@ -43,6 +43,8 @@ namespace AFHP_NewsSite.Controllers
 
             if (ModelState.IsValid)
             {
+                currencyVM.Amount = Math.Abs(currencyVM.Amount); 
+
                 var baseCurrency = currencyVM.SelectedBaseCurrency != null ? currencyVM.SelectedBaseCurrency : "SEK";
 
                 var defaultCurrencies = new List<string> { "EUR", "USD", "GBP", "JPY", "CNY" };
