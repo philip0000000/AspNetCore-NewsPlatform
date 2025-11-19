@@ -1,0 +1,55 @@
+﻿@model IEnumerable<ElPriceViewModel>
+
+<h2>Electricity Price History</h2>
+
+
+<table class="table table-striped table-bordered table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Zone</th>
+            <th>Date</th>
+            <th>Hour</th>
+            <th>Price (EUR)</th>
+            <th>Price (SEK)</th>
+            <th>KMeans</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>SE1</td>
+                <td>@item.Date.ToLower()</td>
+                <td>@item.SE1[0].hour</td>
+                <td>@item.SE1[0].price_eur</td>
+                <td>@item.SE1[0].price_sek</td>
+                <td class="fw-bold text-primary">@item.SE1[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE2</td>
+                <td>@item.Date.ToLower()</td>
+                <td>@item.SE2[0].hour</td>
+                <td>@item.SE2[0].price_eur</td>
+                <td>@item.SE2[0].price_sek</td>
+                <td class="fw-bold text-success">@item.SE2[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE3</td>
+                <td>@item.Date.ToLower()</td>
+                <td>@item.SE3[0].hour</td>
+                <td>@item.SE3[0].price_eur</td>
+                <td>@item.SE3[0].price_sek</td>
+                <td class="fw-bold text-warning">@item.SE3[0].kmeans</td>
+            </tr>
+            <tr>
+                <td>SE4</td>
+                <td>@item.Date.ToLower()</td>
+                <td>@item.SE4[0].hour</td>
+                <td>@item.SE4[0].price_eur</td>
+                <td>@item.SE4[0].price_sek</td>
+                <td class="fw-bold text-danger">@item.SE4[0].kmeans</td>
+            </tr>
+        }
+    </tbody>
+</table>
+}

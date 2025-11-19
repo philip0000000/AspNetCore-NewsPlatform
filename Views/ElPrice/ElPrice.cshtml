@@ -19,7 +19,7 @@
         <tbody>
             <tr>
                 <td>SE1</td>
-                <td>@Model.date.ToLower()</td>
+                <td>@Model.Date.ToLower()</td>
                 <td>@Model.SE1[0].hour</td>
                 <td>@Model.SE1[0].price_eur</td>
                 <td>@Model.SE1[0].price_sek</td>
@@ -27,7 +27,7 @@
             </tr>
             <tr>
                 <td>SE2</td>
-                <td>@Model.date.ToLower()</td>
+                <td>@Model.Date.ToLower()</td>
                 <td>@Model.SE2[0].hour</td>
                 <td>@Model.SE2[0].price_eur</td>
                 <td>@Model.SE2[0].price_sek</td>
@@ -35,7 +35,7 @@
             </tr>
             <tr>
                 <td>SE3</td>
-                <td>@Model.date.ToLower()</td>
+                <td>@Model.Date.ToLower()</td>
                 <td>@Model.SE3[0].hour</td>
                 <td>@Model.SE3[0].price_eur</td>
                 <td>@Model.SE3[0].price_sek</td>
@@ -43,7 +43,7 @@
             </tr>
             <tr>
                 <td>SE4</td>
-                <td>@Model.date.ToLower()</td>
+                <td>@Model.Date.ToLower()</td>
                 <td>@Model.SE4[0].hour</td>
                 <td>@Model.SE4[0].price_eur</td>
                 <td>@Model.SE4[0].price_sek</td>
@@ -51,5 +51,9 @@
             </tr>
         </tbody>
     </table>
+</div>
+
+<div>
+    <a asp-controller="ElPriceHistory" asp-action="Index" class="btn btn-primary">View Price History</a>
 </div>
 
