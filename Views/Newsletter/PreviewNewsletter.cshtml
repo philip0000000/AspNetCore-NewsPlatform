@@ -1,0 +1,56 @@
+﻿@model NewsletterPreviewVM
+@{
+    ViewData["Title"] = "Newsletter Template Preview";
+}
+
+<div class="container mt-5">
+    <h2>Newsletter Template Preview</h2>
+
+    <form asp-action="PreviewNewsletter" method="post" class="mb-4">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label>Tier</label>
+            <select asp-for="Tier" class="form-control">
+                <option>Basic</option>
+                <option>Premium</option>
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label>Category</label>
+            <select asp-for="Category" class="form-control">
+                <option>Local</option>
+                <option>Sweden</option>
+                <option>World</option>
+                <option>Economy</option>
+                <option>Sport</option>
+                <option>Weather</option>
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label>First Name (optional)</label>
+            <input asp-for="FirstName" class="form-control" />
+        </div>
+
+        <div class="form-group mt-3">
+            <label>Username (fallback)</label>
+            <input asp-for="UserName" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4">Preview Template</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.HtmlContent))
+    {
+        <div class="card border-info shadow-sm">
+            <div class="card-header bg-info text-white">
+                <strong>Rendered Newsletter</strong>
+            </div>
+            <div class="card-body bg-light">
+                @Html.Raw(Model.HtmlContent)
+            </div>
+        </div>
+    }
+</div>

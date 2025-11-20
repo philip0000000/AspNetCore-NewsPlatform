@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Newsletter Subscribed";
+}
+
+<div class="card border-success mt-5 shadow-lg" style="max-width:700px; margin:auto;">
+    <div class="card-header bg-success text-white">
+        <h2 class="mb-0">🎉 Subscription Confirmed</h2>
+    </div>
+    <div class="card-body bg-light text-dark">
+        <p class="lead">
+            Thank you, <strong>@User.Identity.Name</strong>, for subscribing to our weekly newsletter!
+        </p>
+        <p>
+            You’ll now receive the latest news, updates, and premium content directly in your inbox.
+        </p>
+        <hr />
+        <p class="text-muted">
+            If you ever change your mind, you can unsubscribe at any time from your account settings.
+        </p>
+        <div class="mt-4 text-center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-success btn-lg">
+                ⬅ Back to Home
+            </a>
+        </div>
+    </div>
+</div>

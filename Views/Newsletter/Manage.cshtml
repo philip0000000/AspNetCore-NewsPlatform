@@ -1,0 +1,45 @@
+﻿@model NewsletterViewModel
+@{
+    ViewData["Title"] = "Newsletter Management";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Newsletter Management</h2>
+
+    <p>
+        Account subscription:
+        @(Model.UserDetails.HasActiveSubscription ? "Active ✅" : "Inactive ❌")
+    </p>
+
+    <p>
+        Newsletter status:
+        @(Model.IsSubscribed ? "Subscribed ✅" : "Not Subscribed ❌")
+    </p>
+
+
+    @if (Model.UserDetails.HasActiveSubscription && !User.IsInRole("Admin"))
+    {
+        <form asp-controller="Newsletter" asp-action="ToggleNewsletter" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="subscribe" value="@(Model.IsSubscribed ? "false" : "true")" />
+            <button type="submit" class="btn btn-primary">
+                @(Model.IsSubscribed ? "Unsubscribe from Newsletter" : "Subscribe to Newsletter")
+            </button>
+        </form>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <form asp-controller="Newsletter" asp-action="SendWeeklyNewsletter" method="post" class="mt-3">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-info">Send Weekly Newsletter (Test)</button>
+        </form>
+        <form asp-controller="Newsletter" asp-action="PreviewNewsletter" method="post" class="mt-3">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-info">Preview test</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-muted">You need an active subscription plan to manage newsletters.</p>
+    }
+</div>
