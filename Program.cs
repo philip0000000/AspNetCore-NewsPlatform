@@ -57,6 +57,8 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
             builder.Services.AddScoped<IWeatherHistoryService, WeatherHistoryService>();
             builder.Services.AddScoped<IElPriceHistoryService, ElPriceHistoryService>();
+            builder.Services.AddScoped<INewsletterService, AzureNewsletterService>();
+            builder.Services.AddScoped<INewsletterTemplateService, NewsletterTemplateService>();
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 

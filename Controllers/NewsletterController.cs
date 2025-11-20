@@ -1,0 +1,126 @@
+﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Services;
+using AFHP_NewsSite.ViewModels;
+using AFHP_NewsSite.ViewModels.Employee;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+public class NewsletterController : Controller
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly INewsletterService _newsletterService;
+    private readonly IUserService _userService;
+    private readonly IAnalyticsService _analyticsService;
+    private readonly INewsletterTemplateService _templateService;
+
+    public NewsletterController(
+        UserManager<ApplicationUser> userManager,
+        INewsletterService newsletterService,
+        IUserService userService,
+        IAnalyticsService analyticsService,
+        INewsletterTemplateService templateService)
+    {
+        _userManager = userManager;
+        _newsletterService = newsletterService;
+        _userService = userService;
+        _analyticsService = analyticsService;
+        _templateService = templateService;
+    }
+
+    // GET: /Newsletter/Manage
+    public async Task<IActionResult> Manage()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null || string.IsNullOrWhiteSpace(user.Id))
+            return RedirectToAction("Index", "Home");//Change
+
+        var userDetails = await _userService.GetUserDetailsAsync(user.Id);
+        if (userDetails == null)
+            return RedirectToAction("Index", "Home"); //Change
+
+        var isSubscribed = await _newsletterService.IsSubscribedAsync(user.Id);
+
+        return View(new NewsletterViewModel
+        {
+            IsSubscribed = isSubscribed,
+            UserDetails = userDetails
+        });
+    }
+
+    // POST: /Newsletter/ToggleNewsletter
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleNewsletter(bool subscribe, string tier = "Basic", string? category = null)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null || string.IsNullOrWhiteSpace(user.Email))
+            return RedirectToAction("Index", "Home");//Change 
+
+        var userDetails = await _userService.GetUserDetailsAsync(user.Id);
+        if (userDetails == null || !userDetails.HasActiveSubscription)
+            return RedirectToAction("Index", "Subscription");
+
+        if (subscribe)
+        {
+            await _newsletterService.SubscribeAsync(user.Id, tier, category);
+            await _newsletterService.SendConfirmationEmailAsync(user.Email, true, tier);
+            return View("NewsletterSubscribed");
+        }
+
+        await _newsletterService.UnsubscribeAsync(user.Id);
+        await _newsletterService.SendConfirmationEmailAsync(user.Email, false);
+        return View("NewsletterUnsubscribed");
+    }
+
+    // POST: /Newsletter/SendWeeklyNewsletter
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SendWeeklyNewsletter()
+    {
+        await _newsletterService.SendWeeklyNewsletterAsync(async sub =>
+        {
+            var userDetails = await _userService.GetUserDetailsAsync(sub.RowKey);
+            var mostViewed = await _analyticsService.GetMostViewedArticlesAsync();
+            var mostLiked = await _analyticsService.GetMostLikedArticlesAsync();
+
+            return _templateService.BuildWeeklyDigest(sub, userDetails, mostViewed, mostLiked);
+        });
+
+        return Ok("Weekly newsletter sent with analytics content.");
+    }
+
+    // GET: /Newsletter/PreviewNewsletter
+    [HttpGet]
+    public IActionResult PreviewNewsletter()
+    {
+        return View(new NewsletterPreviewVM());
+    }
+
+    // POST: /Newsletter/PreviewNewsletter
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PreviewNewsletter(NewsletterPreviewVM model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var sub = new NewsletterSubscriptionEntity
+        {
+            Tier = model.Tier,
+            Category = model.Category
+        };
+
+        var userDetails = new UserDetailsVM
+        {
+            FirstName = model.FirstName,
+            UserName = model.UserName ?? "Subscriber"
+        };
+
+        model.MostViewedArticles = await _analyticsService.GetMostViewedArticlesAsync();
+        model.MostLikedArticles = await _analyticsService.GetMostLikedArticlesAsync();
+
+        model.HtmlContent = _templateService.BuildWeeklyDigest(sub, userDetails, model.MostViewedArticles, model.MostLikedArticles);
+
+        return View(model);
+    }
+}

@@ -1,6 +1,9 @@
-﻿@{
+﻿@using AFHP_NewsSite.Models
+@{
     ViewData["Title"] = "Home Page";
+    bool isSubscribed = ViewBag.IsSubscribed ?? false;
 }
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -51,7 +54,7 @@
             border: 1px solid #ddd;
         } */
         .subscribe-box {
-            background: #00c389;
+            background: #8fe3d6;
             color: #fff;
             padding: 20px;
             border-radius: 8px;
@@ -73,7 +76,7 @@
             .subscribe-box button {
                 margin-top: 10px;
                 width: 100%;
-                background: #007b63;
+                background: #4a9187;
                 color: white;
                 padding: 8px;
                 border: none;
@@ -173,16 +176,18 @@
                     <img src="~/context/images/copilot_20251113_235922.png" class="resizable-image" />
                 </div>
             }
+           
 
             <div class="subscribe-box">
                 <h3>Subscribe to Newsletter</h3>
                 <p>Get the latest news delivered to your inbox</p>
-                <input type="email" placeholder="Enter your email">
-                <button>Subscribe</button>
+                <form asp-controller="Newsletter" asp-action="SubscribeNewsletter" method="post">
+                    <input type="email" name="email" placeholder="Enter your email" required />
+                    <button type="submit">Subscribe</button>
+                </form>
             </div>
-            
+           
         </aside>
-
     </main>
 
 </body>

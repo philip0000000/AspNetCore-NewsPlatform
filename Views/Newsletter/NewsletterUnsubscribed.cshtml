@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Newsletter Unsubscribed";
+}
+
+<div class="card border-warning mt-5 shadow-lg" style="max-width:700px; margin:auto;">
+    <div class="card-header bg-warning text-dark">
+        <h2 class="mb-0">📭 You’ve Unsubscribed</h2>
+    </div>
+    <div class="card-body bg-light text-dark">
+        <p class="lead">
+            Hi <strong>@User.Identity.Name</strong>, you’ve successfully opted out of our weekly newsletter.
+        </p>
+        <p>
+            You will no longer receive news updates in your inbox. Don’t worry — you can re‑subscribe anytime if you change your mind.
+        </p>
+        <hr />
+        <p class="text-muted">
+            Manage your preferences from your account settings or return to the home page to subscribe again.
+        </p>
+        <div class="mt-4 text-center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-warning btn-lg text-dark">
+                ⬅ Back to Home
+            </a>
+        </div>
+    </div>
+</div>
