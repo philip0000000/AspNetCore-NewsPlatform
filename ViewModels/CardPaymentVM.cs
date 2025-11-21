@@ -8,6 +8,9 @@ namespace AFHP_NewsSite.ViewModels
     {
         public string? Redirect { get; set; }
 
+        [ValidateNever]
+        public ApplicationUser User { get; set; }
+
         [Required]
         public string Type { get; set; } = string.Empty;
 

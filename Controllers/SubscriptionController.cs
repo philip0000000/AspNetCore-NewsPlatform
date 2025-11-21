@@ -9,10 +9,8 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
-using System;
 using System.Globalization;
 using System.Security.Claims;
-using static SubscriptionController;
 
 public class SubscriptionController : Controller
 {
@@ -27,8 +25,6 @@ public class SubscriptionController : Controller
     private readonly SubscriptionStatusService _subscriptionStatusService;
     private readonly PaymentProcessorHandler _paymentProcessorHandler;
     private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly ISubscriptionService _subscriptionService;
-
 
     public SubscriptionController(
         ApplicationDbContext context,
@@ -38,11 +34,8 @@ public class SubscriptionController : Controller
         IAntiforgery antiforgery,
         SubscriptionStatusService subscriptionStatusService,
         PaymentProcessorHandler paymentProcessorHandler,
-        SignInManager<ApplicationUser> signInManager,
-        ISubscriptionService subscriptionService
+        SignInManager<ApplicationUser> signInManager
       )
-
-                
     {
         _context = context;
         _userManager = userManager;
@@ -52,10 +45,8 @@ public class SubscriptionController : Controller
         _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
         _signInManager = signInManager;
-        _subscriptionService = subscriptionService;
-
-
     }
+
     //Displays Subscription Options
     public IActionResult Index()
     {
@@ -66,32 +57,6 @@ public class SubscriptionController : Controller
     {
         return View();
     }
-
-
-    //TO DO: Cancel Subscription
-    //[HttpPost]
-    //[ValidateAntiForgeryToken]
-    //public async Task<IActionResult> Cancel()
-    //{
-    //    var user = await _userManager.GetUserAsync(User);
-    //    if (user == null)
-    //    {
-    //        return RedirectToAction("Login", "Account", new { area = "Identity" });
-    //    }
-
-    //    var result = await _subscriptionService.RemoveSubscriptionFromUserAsync(user.Id);
-
-    //    if (result.Success)
-    //    {
-    //        TempData["Success"] = result.Message;
-    //        return RedirectToAction("Index", "Home");
-    //    }
-
-    //    TempData["Error"] = result.Message;
-    //    return RedirectToAction("Index", "Home");
-    //}
-
-
 
     private async Task<bool> SendEmail(ApplicationUser user) {
         var subject = "Subscription Confirmation";
@@ -158,129 +123,7 @@ public class SubscriptionController : Controller
         // Default: anonymous visitor → show public PremiumPlus view
         return View("Premium Plus");
     }
-
-
-    private async Task<string> GetViewForUser(string loggedInView, string defaultView)
-    {
-        if (User?.Identity?.IsAuthenticated != true)
-            return defaultView;
-
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-            return defaultView;
-
-        var canSubscribe = await _subscriptionStatusService.CanSubscribe(user.Id);
-        var roles = await _userManager.GetRolesAsync(user);
-        var isPrivilegedUser = roles.Contains("Admin") || roles.Contains("Editor") || roles.Contains("Writer");
-
-        if (isPrivilegedUser || !canSubscribe)
-            return defaultView;
-
-        return loggedInView;
-    }
-
-    //OLD METHOD WITHOUT ROLE ASSIGNMENT
-    //[HttpPost]
-    //[ValidateAntiForgeryToken]
-    //public async Task<IActionResult> CreateCardSubscription(CardPaymentVM cardPaymentVM)
-    //{
-    //    if (User?.Identity?.IsAuthenticated != true) {
-    //        ModelState.AddModelError(string.Empty, "You must be logged in to subscribe!");
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-
-    //    var user = await _userManager.GetUserAsync(User);
-    //    if (user == null) {
-    //        ModelState.AddModelError(string.Empty, "Could not find User");
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-
-    //    if (!await _subscriptionStatusService.CanSubscribe(user.Id)) {
-    //        ModelState.AddModelError(string.Empty, "Cannot subscribe, check if you already have a subscription");
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-
-    //    if (!ModelState.IsValid)
-    //    {
-    //        ModelState.AddModelError(string.Empty, "Invalid Input");
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-
-    //    if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
-    //    {
-    //        ModelState.AddModelError("ExpiryDate", "Date must be in the future");
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-
-    //    // Create Payment and Models.Subscription
-
-    //    try
-    //    {
-    //        var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
-    //        var payment = new Payment
-    //        {
-    //            PaymentProcessor = PaymentProcessor.Card,
-    //            SubscriptionId = Guid.NewGuid().ToString(),
-    //            PriceId = cardPaymentVM.Type,
-    //            PaidUntilUtc = currentPeriodEnd,
-    //            NextBillingUtc = currentPeriodEnd
-    //        };
-
-    //        var typeName = cardPaymentVM.Type.Replace(" FirstMonth", ""); // TODO: Handle this better
-    //        var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
-    //        var sub = new AFHP_NewsSite.Models.Subscription
-    //        {
-    //            User = user,
-    //            SubscriptionType = subscriptionType,
-    //            Price = subscriptionType.Price,
-    //            Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
-    //            IsPaid = true,
-    //            IsActive = true,
-    //            Payment = payment
-    //        };
-
-    //        _context.Subscriptions.Add(sub);
-    //        await _context.SaveChangesAsync();
-
-    //        _logger.LogInformation("Saved new Subscription and Payment to database");
-
-    //        //Added to to serve automatic claim assignment            
-    //        var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
-
-    //        if (assignResult.IsSuccessful)
-    //        {
-    //            await _signInManager.RefreshSignInAsync(user);
-    //            _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
-    //        }
-    //        else
-    //        {
-    //            _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
-    //        }
-
-
-    //        // Send confirmation email
-    //        var success = await SendEmail(user);
-    //        //In progress
-
-    //        //// TODO: Check if sending email didn't succeed, display Retry button?
-
-    //        cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
-    //        ModelState.Remove(nameof(cardPaymentVM.Redirect)); // Important, or it will not get updated
-
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        _logger.LogError("Unexpected error: {Message}", ex.Message);
-    //        ModelState.AddModelError(string.Empty, $"Unexpected error: {ex.Message}");
-
-    //        return PartialView("_CardPaymentForm", cardPaymentVM);
-    //    }
-    //}
-
-    //NEW METHOD WITH CLAIM + ROLE ASSIGNMENT
-
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateCardSubscription(CardPaymentVM cardPaymentVM)
@@ -347,7 +190,7 @@ public class SubscriptionController : Controller
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
-            // 🔑 New reusable method for claim + role assignment
+            // Reusable method for claim + role assignment
             var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
 
             if (assignResult.Succeeded)
@@ -376,19 +219,143 @@ public class SubscriptionController : Controller
         }
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeCardSubscription(CardPaymentVM cardPaymentVM)
+    {
+        if (User?.Identity?.IsAuthenticated != true)
+        {
+            ModelState.AddModelError(string.Empty, "You must be logged in to subscribe!");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
 
-    // 🆕 New private helper method
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            ModelState.AddModelError(string.Empty, "Could not find User");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (await _subscriptionStatusService.CanSubscribe(user.Id))
+        {
+            ModelState.AddModelError(string.Empty, "Cannot change subscription, check if you have a subscription");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ModelState.AddModelError(string.Empty, "Invalid Input");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
+        {
+            ModelState.AddModelError("ExpiryDate", "Date must be in the future");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        // Cancel and refund previous subscription
+        var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(user.Id)).FirstOrDefault();
+        if (currentSubscription != null)
+        {
+            var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
+            IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
+            var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+            if (!success)
+            {
+                ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
+                return PartialView("_CardPaymentForm", cardPaymentVM);
+            }
+
+            // Update old subscription
+            var now = DateTime.UtcNow;
+            currentSubscription.IsActive = false;
+            currentSubscription.Expires = now;
+            currentSubscription.Payment.NextBillingUtc = null;
+            currentSubscription.Payment.PaidUntilUtc = now;
+
+            _context.Subscriptions.Update(currentSubscription);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Cancelled previous Subscription");
+        }
+
+        // Same code as in CreateCardSubscription
+        try
+        {
+            var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
+            var payment = new Payment
+            {
+                PaymentProcessor = PaymentProcessor.Card,
+                SubscriptionId = Guid.NewGuid().ToString(),
+                PriceId = cardPaymentVM.Type,
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd
+            };
+
+            var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
+
+            var sub = new AFHP_NewsSite.Models.Subscription
+            {
+                User = user,
+                SubscriptionType = subscriptionType,
+                Price = subscriptionType.Price,
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD),
+                IsPaid = true,
+                IsActive = true,
+                Payment = payment
+            };
+
+            _context.Subscriptions.Add(sub);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            // Reusable method for claim + role assignment
+            var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
+
+            if (assignResult.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Subscription claim and Reader role assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim/role assignment failed: {string.Join(", ", assignResult.Errors.Select(e => e.Description))}");
+            }
+
+            // Send confirmation email
+            var success = await SendEmail(user);
+
+            cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
+            ModelState.Remove(nameof(cardPaymentVM.Redirect));
+
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
+            ModelState.AddModelError(string.Empty, $"Unexpected error: {ex.Message}");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+    }
+
     private async Task<IdentityResult> AssignSubscriptionClaimAndReaderRoleAsync(ApplicationUser user, string subscriptionTypeName)
     {
-        // Add subscription claim if not already present
+        // Add subscription claim if not already present, or update old
+
+        var newClaim = new Claim("Subscription", subscriptionTypeName);
+        
         var claims = await _userManager.GetClaimsAsync(user);
-        var hasSubscriptionClaim = claims.Any(c => c.Type == "Subscription");
-        if (!hasSubscriptionClaim)
-        {
-            var claimResult = await _userManager.AddClaimAsync(user, new Claim("Subscription", subscriptionTypeName));
-            if (!claimResult.Succeeded)
-                return claimResult;
-        }
+        var subscriptionClaim = claims.FirstOrDefault(c => c.Type == "Subscription");
+
+        var claimResult = subscriptionClaim != null ?
+            await _userManager.ReplaceClaimAsync(user, subscriptionClaim, newClaim) :
+            await _userManager.AddClaimAsync(user, newClaim);
+
+        if (!claimResult.Succeeded)
+            return claimResult;
 
         // Assign Reader role if not already assigned
         var isInRole = await _userManager.IsInRoleAsync(user, "Reader");
@@ -566,23 +533,221 @@ public class SubscriptionController : Controller
                 // TODO: If we end up here the user will have a subscription and money will be charged but the user can't access content...
             }
 
+            // Send confirmation email
+            var success = await SendEmail(user);
+            // TODO: Check if sending email didn't succeed, display Retry button?
 
-            // OLD
-            //var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);//Added to to serve automatic claim assignment
+            var clientSecret = stripeSubscription.LatestInvoice?.ConfirmationSecret?.ClientSecret;
+            return Json(new
+            {
+                success = true,
+                clientSecret = clientSecret
+            });
+        }
+        catch (StripeException ex)
+        {
+            // Should already have been logged in StripeManager
+            var message = ex.StripeError?.Message ?? ex.Message;
 
-            ////Added to to serve automatic claim assignment            
-            //var assignResult = await _subscriptionService.AssignClaimToUserWithSubscriptionAsync(user.Id, subscriptionType.TypeName);
+            return Json(new
+            {
+                success = false,
+                message = $"Stripe error: {message}"
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError("Unexpected error: {Message}", ex.Message);
 
-            //if (assignResult.IsSuccessful)
-            //{
-            //    await _signInManager.RefreshSignInAsync(user);
-            //    _logger.LogInformation($"Claim {subscriptionType.TypeName} assigned to {user.Email}");
-            //}
-            //else
-            //{
-            //    _logger.LogWarning($"Claim assignment failed: {assignResult.StatusMessage}");
-            //}
+            return Json(new
+            {
+                success = false,
+                message = $"Unexpected error: {ex.Message}"
+            });
+        }
+    }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStripeSubscription([FromBody] PaymentInfo paymentInfo)
+    {
+        if (User?.Identity?.IsAuthenticated != true)
+            return Json(new { success = false, message = "You must be logged in to subscribe!" });
+
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+            return Json(new { success = false, message = "Could not find User" });
+
+        if (!await _subscriptionStatusService.CanChangeSubscription(userId, paymentInfo.plan))
+            return Json(new { success = false, message = "Cannot change subscription, check if you have a subscription" });
+
+        var user = await _context.Users
+            .Include(u => u.Subscriptions)
+            .ThenInclude(s => s.Payment)
+            .FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+            return Json(new { success = false, message = "Could not find that User" });
+
+        // Cancel and refund previous subscription
+        var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(userId)).FirstOrDefault();
+        if (currentSubscription != null)
+        {
+            var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
+            IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
+            var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+            if (!success)
+                return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
+
+            // Update old subscription
+            var now = DateTime.UtcNow;
+            currentSubscription.IsActive = false;
+            currentSubscription.Expires = now;
+            currentSubscription.Payment.NextBillingUtc = null;
+            currentSubscription.Payment.PaidUntilUtc = now;
+
+            _context.Subscriptions.Update(currentSubscription);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Cancelled previous Subscription");
+
+        }
+
+        // Below is same code as in CreateStripeSubscription...
+
+        var paymentProcessor = PaymentProcessor.Stripe;
+        StripeManager paymentManager = (StripeManager)_paymentProcessorHandler.GetPaymentManager(paymentProcessor);
+
+        try
+        {
+            // TODO: Should sanitize the User input
+            //   Or at least add string length to these in the form?
+            var address = new AddressOptions
+            {
+                Line1 = paymentInfo.address.line1,
+                City = paymentInfo.address.city,
+                PostalCode = paymentInfo.address.postalCode,
+                Country = paymentInfo.address.country
+            };
+
+            // Find the Users latest Stripe Customer Id
+            string? stripeCustomerId = user.Subscriptions
+                .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
+                .OrderByDescending(s => s.Created)
+                .FirstOrDefault()
+                ?.Payment.CustomerId;
+
+            if (stripeCustomerId != null)
+            {
+                // Try to update existing Stripe Customer
+
+                var updateOptions = new CustomerUpdateOptions
+                {
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address,
+                };
+
+                stripeCustomerId = await paymentManager.UpdateCustomer(stripeCustomerId, updateOptions);
+            }
+
+            // Either new customer or update failed
+            if (stripeCustomerId == null)
+            {
+                // Create new Stripe Customer
+
+                var customerOptions = new CustomerCreateOptions
+                {
+                    PaymentMethod = paymentInfo.paymentMethodId,
+                    InvoiceSettings = new CustomerInvoiceSettingsOptions
+                    {
+                        DefaultPaymentMethod = paymentInfo.paymentMethodId
+                    },
+                    Email = user.Email,
+                    Name = $"{user.FirstName} {user.LastName}",
+                    Address = address
+                };
+
+                stripeCustomerId = await paymentManager.CreateCustomer(customerOptions);
+            }
+
+            var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
+
+            // Create Stripe Subscription
+
+            var subscriptionOptions = new SubscriptionCreateOptions
+            {
+                Customer = stripeCustomerId,
+                Items = new List<SubscriptionItemOptions> {
+                    new SubscriptionItemOptions { Price = stripePriceId }
+                },
+                DefaultPaymentMethod = paymentInfo.paymentMethodId,
+                Expand = new List<string> { "latest_invoice", "latest_invoice.payment_intent" }
+            };
+
+            var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
+
+            // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
+            // but storing it below in the database fails
+
+            // Create Payment and Models.Subscription
+
+            var currentPeriodEnd = stripeSubscription.Items.Data[0].CurrentPeriodEnd;
+            var payment = new Payment
+            {
+                PaymentProcessor = paymentProcessor,
+                CustomerId = stripeCustomerId,
+                SubscriptionId = stripeSubscription.Id,
+                PriceId = stripePriceId,
+                PaidUntilUtc = currentPeriodEnd,
+                NextBillingUtc = currentPeriodEnd // Stripe bill right after current period ends
+            };
+
+            var isPaid = stripeSubscription.LatestInvoice?.Status == "paid";
+
+            //TODO: If isPaid is false here
+            //   Schedule Azure Function to update flags later?
+            //   Easier: Display a Refresh button to the user?
+            // If isPaid = true: should set any previous subscription to IsActive = false
+
+            var typeName = paymentInfo.plan; // .Replace(" FirstMonth", "");
+            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
+
+            // TODO: If stripePrice != subscriptionType.Price we need to update Stripe with that price
+            var stripePrice = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 1;
+
+            var sub = new AFHP_NewsSite.Models.Subscription
+            {
+                User = user,
+                SubscriptionType = subscriptionType,
+                Price = stripePrice,
+                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD), // Add Grace Period
+                IsPaid = isPaid,
+                IsActive = isPaid,
+                Payment = payment
+            };
+
+            _context.Subscriptions.Add(sub);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Saved new Subscription and Payment to database");
+
+            // Reusable method for claim + role assignment
+            var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
+
+            if (assignResult.Succeeded)
+            {
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation($"Subscription claim and Reader role assigned to {user.Email}");
+            }
+            else
+            {
+                _logger.LogWarning($"Claim/role assignment failed: {string.Join(", ", assignResult.Errors.Select(e => e.Description))}");
+                // TODO: If we end up here the user will have a subscription and money will be charged but the user can't access content...
+            }
 
             // Send confirmation email
             var success = await SendEmail(user);

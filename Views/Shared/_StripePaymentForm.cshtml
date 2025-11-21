@@ -1,4 +1,11 @@
-﻿@model StripePaymentVM
+﻿@using AFHP_NewsSite.Services
+@model StripePaymentVM
+@inject SubscriptionStatusService _subscriptionStatusService;
+
+@{
+    var canChangeSubscription = await _subscriptionStatusService.CanChangeSubscription(@Model.User.Id, @Model.Type);
+    var submitAction = canChangeSubscription ? "ChangeStripeSubscription" : "CreateStripeSubscription";
+}
 
 <div class="card shadow-sm h-100">
     <div class="card-header bg-light py-2">
@@ -78,7 +85,7 @@
             document.getElementById('stripe-card-errors').textContent = error.message;
             this.querySelector('#stripe-submit-button').disabled = false;
         } else {
-            const response = await fetch('/Subscription/CreateStripeSubscription', {
+            const response = await fetch('/Subscription/@submitAction', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
