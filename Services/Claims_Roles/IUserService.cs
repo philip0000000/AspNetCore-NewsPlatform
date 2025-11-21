@@ -3,7 +3,7 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Claims_Roles
 {
     public interface IUserService
     {

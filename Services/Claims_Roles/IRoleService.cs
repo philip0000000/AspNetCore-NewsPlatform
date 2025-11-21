@@ -3,7 +3,7 @@ using AFHP_NewsSite.ViewModels.Roles;
 using Microsoft.AspNetCore.Identity;
 using static AFHP_NewsSite.ViewModels.Roles.RoleCreateVM;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Claims_Roles
 {    
     public interface IRoleService
     {

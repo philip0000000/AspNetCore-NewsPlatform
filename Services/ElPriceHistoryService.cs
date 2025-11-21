@@ -18,8 +18,8 @@ namespace AFHP_NewsSite.Services
         public ElPriceHistoryService(IConfiguration config)
         {
             _configuration = config;
-            _connectionString = _configuration["AzureWebJobStorage"]
-                ?? throw new ArgumentNullException("AzureWebJobStorage connection string is not configured.");
+            _connectionString = _configuration["AzureWebJobsStorage"]
+                ?? throw new ArgumentNullException("AzureWebJobsStorage connection string is not configured.");
             _tableServiceClient = new TableServiceClient(_connectionString);
             _tableClient = _tableServiceClient.GetTableClient(_tableName);
         }

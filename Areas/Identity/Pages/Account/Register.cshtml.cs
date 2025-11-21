@@ -137,8 +137,44 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account
                             values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
                             protocol: Request.Scheme);
 
-                        await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                        //await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
+                        //    $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                        await _emailSender.SendEmailAsync(
+    Input.Email,
+    "Confirm your AFHP News Account",
+    $@"
+        <div style='text-align:center; margin-bottom:20px;'>
+            <a href='https://afhpnewssite.azurewebsites.net/'>
+                <img src='https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png' 
+                     alt='AFHP News Logo' 
+                     style='max-width:150px; height:auto;' />
+            </a>
+        </div>
+
+        <h2 style='color:#0078d4; text-align:center;'>🔐 Confirm Your Email</h2>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Hi <strong>{Input.Email}</strong>,
+        </p>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Thank you for creating an account with <strong>AFHP News</strong>. 
+            To activate your account and start exploring, please confirm your email address by clicking the button below:
+        </p>
+
+        <div style='text-align:center; margin:20px 0;'>
+            <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'
+               style='background-color:#00c380; color:#fff; padding:10px 20px; 
+                      text-decoration:none; border-radius:6px; font-weight:bold;'>
+                Confirm Email
+            </a>
+        </div>
+
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:13px; color:#555;'>
+            If you did not create this account, you can safely ignore this email.
+        </p>
+
+        <p style='margin-top:20px;'><strong><em>Warm regards,<br/>The AFHP News Team</em></strong></p>
+    ");
+
                     }
                     else
                     {

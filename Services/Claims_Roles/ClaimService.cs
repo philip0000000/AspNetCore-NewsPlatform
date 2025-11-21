@@ -5,7 +5,7 @@ using AFHP_NewsSite.ViewModels.Claims;
 using ASPNETCoreIdentityDemo.ViewModels.Claims;
 using Microsoft.EntityFrameworkCore;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Claims_Roles
 {
     /// <summary>
     /// Application service for managing ClaimMasters.
@@ -39,7 +39,7 @@ namespace AFHP_NewsSite.Services
                     query = query.Where(c =>
                         c.ClaimType.Contains(search) ||
                         c.ClaimValue.Contains(search) ||
-                        (c.Description != null && c.Description.Contains(search)));
+                        c.Description != null && c.Description.Contains(search));
                 }
 
                 if (!string.IsNullOrWhiteSpace(category))

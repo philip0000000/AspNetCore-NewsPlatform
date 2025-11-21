@@ -1,7 +1,7 @@
-﻿using AFHP_NewsSite.Services;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AFHP_NewsSite.ViewModels.Roles;
+using AFHP_NewsSite.Services.Claims_Roles;
 
 namespace AFHP_NewsSite.Controllers
 {

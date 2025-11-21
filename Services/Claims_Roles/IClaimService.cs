@@ -3,7 +3,7 @@ using AFHP_NewsSite.ViewModels.Claims;
 using ASPNETCoreIdentityDemo.ViewModels.Claims;
 
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Claims_Roles
 {    
     
     public interface IClaimsService
