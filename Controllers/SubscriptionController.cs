@@ -141,24 +141,55 @@ public class SubscriptionController : Controller
             return PartialView("_CardPaymentForm", cardPaymentVM);
         }
 
+        if (!ModelState.IsValid)
+        {
+            ModelState.AddModelError(string.Empty, "Invalid Input");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
+        {
+            ModelState.AddModelError("ExpiryDate", "Date must be in the future");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
+        // This will deny changing to the same plan
+        if (await _subscriptionStatusService.CanChangeSubscription(user.Id, cardPaymentVM.Type))
+        {
+            // Cancel and refund previous subscription
+            var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(user.Id)).FirstOrDefault();
+            if (currentSubscription != null)
+            {
+                var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
+                IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
+                var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+                if (!success)
+                {
+                    ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
+                    return PartialView("_CardPaymentForm", cardPaymentVM);
+                }
+
+                // Update old subscription
+                var now = DateTime.UtcNow;
+                currentSubscription.IsActive = false;
+                currentSubscription.Expires = now;
+                currentSubscription.Payment.NextBillingUtc = null;
+                currentSubscription.Payment.PaidUntilUtc = now;
+
+                _context.Subscriptions.Update(currentSubscription);
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Cancelled previous Subscription");
+            }
+        }
+
+        // CanSubscribe will always be true if the old subscription was terminated above 
         if (!await _subscriptionStatusService.CanSubscribe(user.Id))
         {
             ModelState.AddModelError(string.Empty, "Cannot subscribe, check if you already have a subscription");
             return PartialView("_CardPaymentForm", cardPaymentVM);
         }
 
-        if (!ModelState.IsValid)
-        {
-            ModelState.AddModelError(string.Empty, "Invalid Input");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
-
-        if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
-        {
-            ModelState.AddModelError("ExpiryDate", "Date must be in the future");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
-
         try
         {
             var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
@@ -219,127 +250,127 @@ public class SubscriptionController : Controller
         }
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ChangeCardSubscription(CardPaymentVM cardPaymentVM)
-    {
-        if (User?.Identity?.IsAuthenticated != true)
-        {
-            ModelState.AddModelError(string.Empty, "You must be logged in to subscribe!");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
+    //[HttpPost]
+    //[ValidateAntiForgeryToken]
+    //public async Task<IActionResult> ChangeCardSubscription(CardPaymentVM cardPaymentVM)
+    //{
+    //    if (User?.Identity?.IsAuthenticated != true)
+    //    {
+    //        ModelState.AddModelError(string.Empty, "You must be logged in to subscribe!");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
 
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            ModelState.AddModelError(string.Empty, "Could not find User");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
+    //    var user = await _userManager.GetUserAsync(User);
+    //    if (user == null)
+    //    {
+    //        ModelState.AddModelError(string.Empty, "Could not find User");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
 
-        if (await _subscriptionStatusService.CanSubscribe(user.Id))
-        {
-            ModelState.AddModelError(string.Empty, "Cannot change subscription, check if you have a subscription");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
+    //    if (await _subscriptionStatusService.CanSubscribe(user.Id))
+    //    {
+    //        ModelState.AddModelError(string.Empty, "Cannot change subscription, check if you have a subscription");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
 
-        if (!ModelState.IsValid)
-        {
-            ModelState.AddModelError(string.Empty, "Invalid Input");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
+    //    if (!ModelState.IsValid)
+    //    {
+    //        ModelState.AddModelError(string.Empty, "Invalid Input");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
 
-        if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
-        {
-            ModelState.AddModelError("ExpiryDate", "Date must be in the future");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
+    //    if (!IsExpiryInFuture(cardPaymentVM.ExpiryDate))
+    //    {
+    //        ModelState.AddModelError("ExpiryDate", "Date must be in the future");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
 
-        // Cancel and refund previous subscription
-        var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(user.Id)).FirstOrDefault();
-        if (currentSubscription != null)
-        {
-            var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
-            IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
-            var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
-            if (!success)
-            {
-                ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
-                return PartialView("_CardPaymentForm", cardPaymentVM);
-            }
+    //    // Cancel and refund previous subscription
+    //    var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(user.Id)).FirstOrDefault();
+    //    if (currentSubscription != null)
+    //    {
+    //        var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
+    //        IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
+    //        var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+    //        if (!success)
+    //        {
+    //            ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
+    //            return PartialView("_CardPaymentForm", cardPaymentVM);
+    //        }
 
-            // Update old subscription
-            var now = DateTime.UtcNow;
-            currentSubscription.IsActive = false;
-            currentSubscription.Expires = now;
-            currentSubscription.Payment.NextBillingUtc = null;
-            currentSubscription.Payment.PaidUntilUtc = now;
+    //        // Update old subscription
+    //        var now = DateTime.UtcNow;
+    //        currentSubscription.IsActive = false;
+    //        currentSubscription.Expires = now;
+    //        currentSubscription.Payment.NextBillingUtc = null;
+    //        currentSubscription.Payment.PaidUntilUtc = now;
 
-            _context.Subscriptions.Update(currentSubscription);
-            await _context.SaveChangesAsync();
+    //        _context.Subscriptions.Update(currentSubscription);
+    //        await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Cancelled previous Subscription");
-        }
+    //        _logger.LogInformation("Cancelled previous Subscription");
+    //    }
 
-        // Same code as in CreateCardSubscription
-        try
-        {
-            var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
-            var payment = new Payment
-            {
-                PaymentProcessor = PaymentProcessor.Card,
-                SubscriptionId = Guid.NewGuid().ToString(),
-                PriceId = cardPaymentVM.Type,
-                PaidUntilUtc = currentPeriodEnd,
-                NextBillingUtc = currentPeriodEnd
-            };
+    //    // Same code as in CreateCardSubscription
+    //    try
+    //    {
+    //        var currentPeriodEnd = DateTime.UtcNow.AddDays(30);
+    //        var payment = new Payment
+    //        {
+    //            PaymentProcessor = PaymentProcessor.Card,
+    //            SubscriptionId = Guid.NewGuid().ToString(),
+    //            PriceId = cardPaymentVM.Type,
+    //            PaidUntilUtc = currentPeriodEnd,
+    //            NextBillingUtc = currentPeriodEnd
+    //        };
 
-            var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
-            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
+    //        var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
+    //        var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
 
-            var sub = new AFHP_NewsSite.Models.Subscription
-            {
-                User = user,
-                SubscriptionType = subscriptionType,
-                Price = subscriptionType.Price,
-                Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD),
-                IsPaid = true,
-                IsActive = true,
-                Payment = payment
-            };
+    //        var sub = new AFHP_NewsSite.Models.Subscription
+    //        {
+    //            User = user,
+    //            SubscriptionType = subscriptionType,
+    //            Price = subscriptionType.Price,
+    //            Expires = payment.PaidUntilUtc.AddDays(GRACE_PERIOD),
+    //            IsPaid = true,
+    //            IsActive = true,
+    //            Payment = payment
+    //        };
 
-            _context.Subscriptions.Add(sub);
-            await _context.SaveChangesAsync();
+    //        _context.Subscriptions.Add(sub);
+    //        await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Saved new Subscription and Payment to database");
+    //        _logger.LogInformation("Saved new Subscription and Payment to database");
 
-            // Reusable method for claim + role assignment
-            var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
+    //        // Reusable method for claim + role assignment
+    //        var assignResult = await AssignSubscriptionClaimAndReaderRoleAsync(user, subscriptionType.TypeName);
 
-            if (assignResult.Succeeded)
-            {
-                await _signInManager.RefreshSignInAsync(user);
-                _logger.LogInformation($"Subscription claim and Reader role assigned to {user.Email}");
-            }
-            else
-            {
-                _logger.LogWarning($"Claim/role assignment failed: {string.Join(", ", assignResult.Errors.Select(e => e.Description))}");
-            }
+    //        if (assignResult.Succeeded)
+    //        {
+    //            await _signInManager.RefreshSignInAsync(user);
+    //            _logger.LogInformation($"Subscription claim and Reader role assigned to {user.Email}");
+    //        }
+    //        else
+    //        {
+    //            _logger.LogWarning($"Claim/role assignment failed: {string.Join(", ", assignResult.Errors.Select(e => e.Description))}");
+    //        }
 
-            // Send confirmation email
-            var success = await SendEmail(user);
+    //        // Send confirmation email
+    //        var success = await SendEmail(user);
 
-            cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
-            ModelState.Remove(nameof(cardPaymentVM.Redirect));
+    //        cardPaymentVM.Redirect = "/Subscription/SubscriptionConfirmationEmail";
+    //        ModelState.Remove(nameof(cardPaymentVM.Redirect));
 
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError("Unexpected error: {Message}", ex.Message);
-            ModelState.AddModelError(string.Empty, $"Unexpected error: {ex.Message}");
-            return PartialView("_CardPaymentForm", cardPaymentVM);
-        }
-    }
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        _logger.LogError("Unexpected error: {Message}", ex.Message);
+    //        ModelState.AddModelError(string.Empty, $"Unexpected error: {ex.Message}");
+    //        return PartialView("_CardPaymentForm", cardPaymentVM);
+    //    }
+    //}
 
     private async Task<IdentityResult> AssignSubscriptionClaimAndReaderRoleAsync(ApplicationUser user, string subscriptionTypeName)
     {

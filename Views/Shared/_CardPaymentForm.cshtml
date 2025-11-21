@@ -2,18 +2,12 @@
 @model CardPaymentVM
 @inject SubscriptionStatusService _subscriptionStatusService;
 
-@{
-    // This will be called again when redirercting and then @Model.User is null
-    var canChangeSubscription = @Model.User == null ? false : await _subscriptionStatusService.CanChangeSubscription(@Model.User.Id, @Model.Type);
-    var submitAction = canChangeSubscription ? "ChangeCardSubscription" : "CreateCardSubscription";
-}
-
 <div class="card shadow-sm h-100">
     <div class="card-header bg-light py-2">
         <h5 class="mb-0">Card Payment Information</h5>
     </div>
     <div class="card-body py-3">
-        <form id="card-subscription-form" asp-action="@submitAction" method="post">
+        <form id="card-subscription-form" asp-action="CreateCardSubscription" method="post">
             <div class="mb-3">
                 <label asp-for="CardNumber" class="form-label"></label>
                 <input asp-for="CardNumber" type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19">
