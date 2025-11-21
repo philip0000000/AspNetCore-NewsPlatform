@@ -1,7 +1,5 @@
 ﻿
 using Stripe;
-using Stripe.TestHelpers;
-using static SubscriptionController;
 
 namespace AFHP_NewsSite.Services
 {
@@ -9,23 +7,84 @@ namespace AFHP_NewsSite.Services
     {
         private readonly Stripe.SubscriptionService _subscriptionService;
         private readonly Stripe.CustomerService _customerService;
-        private readonly PaymentMethodService _paymentMethodService;
+        private readonly Stripe.PaymentMethodService _paymentMethodService;
+        private readonly Stripe.PriceService _priceService;
+        private readonly Stripe.ProductService _productService;
 
         public StripeService()
         {
             _subscriptionService = new Stripe.SubscriptionService();
             _customerService = new Stripe.CustomerService();
             _paymentMethodService = new Stripe.PaymentMethodService();
+            _priceService = new Stripe.PriceService();
+            _productService = new Stripe.ProductService();
         }
 
-        public async Task SetCancelAtPeriodEnd(string subscriptionId, bool cancel)
+        public async Task SetCancelAtPeriodEnd(string subscriptionId, SubscriptionUpdateOptions cancelOptions)
         {
-            var options = new SubscriptionUpdateOptions
-            {
-                CancelAtPeriodEnd = cancel
-            };
+            var subscription = await _subscriptionService.UpdateAsync(subscriptionId, cancelOptions);
+        }
 
-            var subscription = await _subscriptionService.UpdateAsync(subscriptionId, options);
+        // Will cancel and refund
+        // TODO: Test that refund works
+        public async Task Cancel(string subscriptionId)
+        {
+            // Prorates (gives credit)
+            var cancelOptions = new SubscriptionCancelOptions
+            {
+                Prorate = true,
+                InvoiceNow = true,
+            };
+            var subscription = await _subscriptionService.CancelAsync(subscriptionId, cancelOptions);
+
+            // Get customer balance (negative = credit owed)
+            var customer = await _customerService.GetAsync(subscription.CustomerId);
+            if (customer.Balance >= 0)
+                return; // No refund needed
+
+            // To refund we need the PaymentIntentId
+            var invoice = await new InvoiceService().GetAsync(subscription.LatestInvoiceId);
+            var intents = await new PaymentIntentService().ListAsync(new PaymentIntentListOptions
+            {
+                Customer = customer.Id,
+                Limit = 5
+            });
+            var paymentIntentId = intents.Data.FirstOrDefault(pi => pi.Id == invoice.Id && pi.Status == "succeeded")?.Id;
+
+            if (string.IsNullOrEmpty(paymentIntentId))
+                return; // Nothing to refund
+
+            var refundOptions = new RefundCreateOptions
+            {
+                PaymentIntent = paymentIntentId,
+                Amount = Math.Abs(customer.Balance),
+                Reason = "requested_by_customer"
+            };
+            var refund = await new RefundService().CreateAsync(refundOptions);
+        }
+
+        // Create new Plan with price
+        public async Task<string> CreatePlan(string planName, int newPrice)
+        {
+            var productOptions = new ProductCreateOptions
+            {
+                Name = planName
+            };
+            var product = await _productService.CreateAsync(productOptions);
+
+            var priceOptions = new PriceCreateOptions
+            {
+                UnitAmount = newPrice*100,
+                Currency = "sek",
+                Recurring = new PriceRecurringOptions
+                {
+                    Interval = "month"
+                },
+                Product = product.Id
+            };
+            var price = await _priceService.CreateAsync(priceOptions);
+
+            return price.Id;
         }
 
         /////////////////////////////////////

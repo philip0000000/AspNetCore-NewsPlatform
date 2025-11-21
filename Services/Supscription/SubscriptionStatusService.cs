@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Services.Supscription
@@ -67,6 +68,32 @@ namespace AFHP_NewsSite.Services.Supscription
 
             // Cancelled and still in paid period (not expired)
             return sub.IsActive && sub.IsPaid && payment.Cancelled && !payment.Expired;
+        }
+
+        public async Task<bool> CanChangeSubscription(string userId, string newPlan)
+        {
+            var subscriptions = await GetUserSubscriptions(userId);
+
+            return CanChangeSubscription(subscriptions, newPlan);
+        }
+
+        public bool CanChangeSubscription(List<Subscription> subscriptions, string newPlan)
+        {
+            if (subscriptions.Count == 0)
+                return false;
+
+            var currentSubscription = subscriptions[0];
+            if (!currentSubscription.IsActive)
+                return false;
+
+            // Can't change to the same plan
+            if (currentSubscription.SubscriptionType.TypeName == newPlan)
+                return false;
+
+            var payment = currentSubscription.Payment;
+
+            // Not Cancelled and in Grace period (since it is still active)
+            return !(payment.Cancelled && payment.Expired);
         }
     }
 }

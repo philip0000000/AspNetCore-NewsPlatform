@@ -52,11 +52,11 @@
                     </ul>
                     @if (hasSubscription && !(User?.HasClaim("Subscription", "Basic") ?? false))
                     {
-                        <div class="text-center mt-4">
+                        <!---<div class="text-center mt-4">
                             <a href="/Subscription/ConfirmChange" class="btn btn-dark">
                                 <i class="bi bi-check-square"></i> Confirm Change
                             </a>
-                        </div>
+                        </div>-->
 
                         <div class="text-center mt-4">
                             <a href="/Subscription/Index" class="btn btn-secondary">

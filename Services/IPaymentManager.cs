@@ -6,5 +6,7 @@ namespace AFHP_NewsSite.Services
     {
         PaymentProcessor PaymentProcessor { get; }
         Task<bool> SetCancelAtPeriodEnd(string subscriptionId, bool cancel);
+        Task<bool> Cancel(string subscriptionId); // Assumes this will refund
+        Task<bool> CreatePlan(string planName, int newPrice);
     }
 }

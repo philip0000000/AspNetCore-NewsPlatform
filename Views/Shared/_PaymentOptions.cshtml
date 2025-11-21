@@ -14,7 +14,7 @@
             </button>
              <div id="cardFormContainer" class="mt-3" style="display: none;">
                 <div id="card-partial-container" class="border rounded p-3 bg-light">
-                    @await Html.PartialAsync("_CardPaymentForm", new CardPaymentVM { Type = @Model.Type })
+                    @await Html.PartialAsync("_CardPaymentForm", new CardPaymentVM { User = @Model.User,  Type = @Model.Type })
                 </div>
             </div>
 
