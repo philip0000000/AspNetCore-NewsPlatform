@@ -153,33 +153,17 @@ public class SubscriptionController : Controller
             return PartialView("_CardPaymentForm", cardPaymentVM);
         }
 
+        // SubscriptionType and Payment included
+        var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+
         // This will deny changing to the same plan
         if (await _subscriptionStatusService.CanChangeSubscription(user.Id, cardPaymentVM.Type))
         {
-            // Cancel and refund previous subscription
-            var currentSubscription = (await _subscriptionStatusService.GetUserSubscriptions(user.Id)).FirstOrDefault();
-            if (currentSubscription != null)
+            var cancelled = await CancelSubscriptionAsync(userSubscriptions.FirstOrDefault());
+            if (!cancelled)
             {
-                var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
-                IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
-                var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
-                if (!success)
-                {
-                    ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
-                    return PartialView("_CardPaymentForm", cardPaymentVM);
-                }
-
-                // Update old subscription
-                var now = DateTime.UtcNow;
-                currentSubscription.IsActive = false;
-                currentSubscription.Expires = now;
-                currentSubscription.Payment.NextBillingUtc = null;
-                currentSubscription.Payment.PaidUntilUtc = now;
-
-                _context.Subscriptions.Update(currentSubscription);
-                await _context.SaveChangesAsync();
-
-                _logger.LogInformation("Cancelled previous Subscription");
+                ModelState.AddModelError("ExpiryDate", "Could not cancel previous subscription, try again later");
+                return PartialView("_CardPaymentForm", cardPaymentVM);
             }
         }
 
@@ -400,6 +384,34 @@ public class SubscriptionController : Controller
         return IdentityResult.Success;
     }
 
+    // Cancel and refund previous subscription
+    private async Task<bool> CancelSubscriptionAsync(AFHP_NewsSite.Models.Subscription? currentSubscription)
+    {
+        if (currentSubscription != null)
+        {
+            var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
+            IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
+            var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+            if (!success)
+                // return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
+                return false;
+
+            // Update old subscription
+            var now = DateTime.UtcNow;
+            currentSubscription.IsActive = false;
+            currentSubscription.Expires = now;
+            currentSubscription.Payment.NextBillingUtc = null;
+            currentSubscription.Payment.PaidUntilUtc = now;
+
+            _context.Subscriptions.Update(currentSubscription);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Cancelled previous Subscription");
+        }
+
+        return true;
+    }
+
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -412,34 +424,15 @@ public class SubscriptionController : Controller
         if (user == null)
             return Json(new { success = false, message = "Could not find User" });
 
+        // SubscriptionType and Payment included
         var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
         
         // This will deny changing to the same plan
         if (await _subscriptionStatusService.CanChangeSubscription(user.Id, paymentInfo.plan))
         {
-
-            // Cancel and refund previous subscription
-            var currentSubscription = userSubscriptions.FirstOrDefault();
-            if (currentSubscription != null)
-            {
-                var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
-                IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
-                var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
-                if (!success)
-                    return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
-
-                // Update old subscription
-                var now = DateTime.UtcNow;
-                currentSubscription.IsActive = false;
-                currentSubscription.Expires = now;
-                currentSubscription.Payment.NextBillingUtc = null;
-                currentSubscription.Payment.PaidUntilUtc = now;
-
-                _context.Subscriptions.Update(currentSubscription);
-                await _context.SaveChangesAsync();
-
-                _logger.LogInformation("Cancelled previous Subscription");
-            }
+            var cancelled = await CancelSubscriptionAsync(userSubscriptions.FirstOrDefault());
+            if (!cancelled)
+                return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
         }
 
         // CanSubscribe will always be true if the old subscription was terminated above 
@@ -466,9 +459,9 @@ public class SubscriptionController : Controller
             };
 
             // Find the Users latest Stripe Customer Id
-            string? stripeCustomerId = user.Subscriptions
+            string? stripeCustomerId = userSubscriptions
                 .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
-                .OrderByDescending(s => s.Created)
+                // .OrderByDescending(s => s.Created)
                 .FirstOrDefault()
                 ?.Payment.CustomerId;
 
