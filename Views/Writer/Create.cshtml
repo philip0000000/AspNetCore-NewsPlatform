@@ -13,7 +13,7 @@
         </a>
     </div>
 
-    <form asp-action="Create" asp-controller="Writer" method="post">
+    <form asp-action="Create" asp-controller="Writer" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
 
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>

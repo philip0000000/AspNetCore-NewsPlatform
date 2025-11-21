@@ -22,7 +22,7 @@
         </a>
     </div>
 
-    <form asp-action="Edit" asp-controller="Writer" asp-route-id="@id" method="post">
+    <form asp-action="Edit" asp-controller="Writer" asp-route-id="@id" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
 
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -49,6 +49,11 @@
             <label>Image URL*</label>
             <input type="text" class="form-control" asp-for="ImageUrl" />
             <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        </div>
+
+        <div class="my-2">
+            <label>Upload Image (optional)</label>
+            <input type="file" class="form-control" asp-for="ImageFile" />
         </div>
 
         <div class="mb-3">

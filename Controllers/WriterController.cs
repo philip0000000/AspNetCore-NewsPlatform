@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,15 +12,17 @@ public class WriterController : Controller
     private readonly IArticleService _articles;
     private readonly UserManager<ApplicationUser> _users;
     private readonly ICategoryService _categories;
+    private readonly IBlobStorageService _storage;
 
     // get logged in user id
     private string CurrentUserId => _users.GetUserId(User)!;
 
-    public WriterController(IArticleService articles, UserManager<ApplicationUser> users, ICategoryService categories)
+    public WriterController(IArticleService articles, UserManager<ApplicationUser> users, ICategoryService categories, IBlobStorageService storage)
     {
         _articles = articles;
         _users = users;
         _categories = categories;
+        _storage = storage;
     }
 
     // show all articles for this writer
@@ -63,18 +66,32 @@ public class WriterController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateArticleDto dto, string redirectTo = "list")
     {
+        // Validate image
+        if (dto.ImageFile != null)
+        {
+            if (!IsValidFile(dto.ImageFile))
+            {
+                ModelState.AddModelError("ImageFile", "Invalid file type or size.");
+                ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
+                return View(dto);
+            }
+
+            dto.ImageUrl = await _storage.UploadAsync(dto.ImageFile);
+        }
+
+        // Save draft in database via service
         var result = await _articles.CreateDraftAsync(CurrentUserId, dto);
 
         if (!result.Ok)
         {
-            // reload dropdown when validation fails
+            // Reload dropdown when validation fails
             ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
             ModelState.AddModelError(string.Empty, result.Error ?? "Unable to create draft.");
             return View(dto);
         }
 
         TempData["Msg"] = "Draft saved.";
-        return redirectTo == "new" ? RedirectToAction(nameof(Create)) : RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index));
     }
 
     // show edit draft form
@@ -110,16 +127,41 @@ public class WriterController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, CreateArticleDto dto)
     {
+        // Load old draft (needed for image handling + feedback note)
+        var (old, _) = await _articles.GetDraftForEditAsync(id, CurrentUserId);
+
+        // Handle uploaded image
+        if (dto.ImageFile != null)
+        {
+            if (!IsValidFile(dto.ImageFile))
+            {
+                ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
+                ViewBag.ArticleId = id;
+                ViewBag.FeedbackNote = old?.FeedbackNote;
+
+                ModelState.AddModelError("ImageFile", "Invalid file type or size.");
+                return View(dto);
+            }
+
+            // Remove old image if any
+            if (!string.IsNullOrWhiteSpace(old?.ImageUrl))
+                await _storage.DeleteAsync(old.ImageUrl);
+
+            // Upload new image
+            dto.ImageUrl = await _storage.UploadAsync(dto.ImageFile);
+        }
+        // If no new file: keep old URL (service will use dto.ImageUrl)
+
         var (ok, err) = await _articles.UpdateDraftAsync(id, CurrentUserId, dto);
 
+        // This runs when failed. Reload view data so the edit page shows correctly after a failed update.
         if (!ok)
         {
             ViewBag.Categories = new SelectList(_categories.GetAllCategories(), "Id", "Name", dto.CategoryId);
             ViewBag.ArticleId = id;
 
-            // fetch note so it still shows after a validation error
-            var (a2, _) = await _articles.GetDraftForEditAsync(id, CurrentUserId);
-            ViewBag.FeedbackNote = a2?.FeedbackNote;
+            // Keep feedback note if draft was previously rejected
+            ViewBag.FeedbackNote = old?.FeedbackNote;
 
             ModelState.AddModelError(string.Empty, err ?? "Update failed.");
             return View(dto);
@@ -127,5 +169,21 @@ public class WriterController : Controller
 
         TempData["Msg"] = "Draft updated.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private bool IsValidFile(IFormFile file)
+    {
+        var allowedFileTypes = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var fileExtension = Path.GetExtension(file.FileName).ToLower(); // Get the file extension
+
+        // Check file type
+        if (!allowedFileTypes.Contains(fileExtension))
+            return false;
+
+        // Check file size
+        if (file.Length > 10 * 1024 * 1024) // max 10 MB
+            return false;
+
+        return true;
     }
 }

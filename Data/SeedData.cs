@@ -13,9 +13,15 @@ public static class SeedData
     {
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("SeedData");
         var env = services.GetRequiredService<IHostEnvironment>();
+        var config = services.GetRequiredService<IConfiguration>();
 
-        // Prevent seeding in production
-        if (!env.IsDevelopment())
+        // Prevent seeding when using Azure SQL
+        var useAzure = config.GetValue<bool>("UseAzureDb");
+
+        // Allow seeding ONLY when:
+        // * Environment is Development
+        // * AND we are using Local DB
+        if (!env.IsDevelopment() || useAzure)
         {
             logger.LogInformation("Skipping database seed: environment is not Development.");
             return;
@@ -66,6 +72,13 @@ public static class SeedData
     /// </summary>
     public static async Task SeedStressReadersAsync(IServiceProvider services, int readerCount)
     {
+        var config = services.GetRequiredService<IConfiguration>();
+        var env = services.GetRequiredService<IHostEnvironment>();
+
+        // Do not use this method if we are using Azure
+        if (!env.IsDevelopment() || config.GetValue<bool>("UseAzureDb"))
+            return;
+
         var context = services.GetRequiredService<ApplicationDbContext>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
@@ -233,6 +246,13 @@ public static class SeedData
     public static async Task SeedStressArticlesAsync(IServiceProvider services, int articleCount)
     {
         if (articleCount <= 0) return;
+
+        var config = services.GetRequiredService<IConfiguration>();
+        var env = services.GetRequiredService<IHostEnvironment>();
+
+        // Do not use this method if we are using Azure
+        if (!env.IsDevelopment() || config.GetValue<bool>("UseAzureDb"))
+            return;
 
         var context = services.GetRequiredService<ApplicationDbContext>();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();

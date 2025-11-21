@@ -6,6 +6,7 @@ using AFHP_NewsSite.Services;
 using AFHP_NewsSite.Services.API;
 using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.Services.Storage;
 using AFHP_NewsSite.Services.Newsletter;
 using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.Supscription;
@@ -81,6 +82,16 @@ namespace AFHP_NewsSite
             builder.Services.AddSingleton<IPaymentManager, CardManager>();
 
             builder.Services.AddRazorPages();
+
+            // Storage
+            if (builder.Configuration.GetValue<bool>("UseAzureBlob")) // (You can set UseAzureBlob true/false in "User Secrets")
+            {
+                builder.Services.AddSingleton<IBlobStorageService, AzureBlobStorageService>(); // Azure cloud upload
+            }
+            else
+            {
+                builder.Services.AddSingleton<IBlobStorageService, LocalFileStorageService>(); // Local file upload
+            }
 
             if (builder.Environment.IsDevelopment())
             {
