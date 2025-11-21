@@ -1,6 +1,6 @@
 ﻿using AFHP_NewsSite.Enums;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Payment
 {
     public interface IPaymentManager
     {

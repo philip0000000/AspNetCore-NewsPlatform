@@ -1,23 +1,22 @@
-﻿
-using Stripe;
+﻿using Stripe;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Payment
 {
     public class StripeService
     {
         private readonly Stripe.SubscriptionService _subscriptionService;
-        private readonly Stripe.CustomerService _customerService;
-        private readonly Stripe.PaymentMethodService _paymentMethodService;
-        private readonly Stripe.PriceService _priceService;
-        private readonly Stripe.ProductService _productService;
+        private readonly CustomerService _customerService;
+        private readonly PaymentMethodService _paymentMethodService;
+        private readonly PriceService _priceService;
+        private readonly ProductService _productService;
 
         public StripeService()
         {
             _subscriptionService = new Stripe.SubscriptionService();
-            _customerService = new Stripe.CustomerService();
-            _paymentMethodService = new Stripe.PaymentMethodService();
-            _priceService = new Stripe.PriceService();
-            _productService = new Stripe.ProductService();
+            _customerService = new CustomerService();
+            _paymentMethodService = new PaymentMethodService();
+            _priceService = new PriceService();
+            _productService = new ProductService();
         }
 
         public async Task SetCancelAtPeriodEnd(string subscriptionId, SubscriptionUpdateOptions cancelOptions)

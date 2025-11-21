@@ -1,10 +1,8 @@
 ﻿using AFHP_NewsSite.Enums;
 using Stripe;
-using Stripe.TestHelpers;
-using System.Threading.Channels;
 using static SubscriptionController;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Payment
 {
     public class StripeManager : IPaymentManager
     {
