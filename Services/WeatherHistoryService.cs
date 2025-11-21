@@ -17,7 +17,7 @@
         public WeatherHistoryService(IConfiguration config)
         {
             _configuration = config;
-            _connectionString = _configuration["AzureWebJobStorage"] 
+            _connectionString = _configuration["AzureWebJobsStorage"] 
                 ?? throw new ArgumentNullException("AzureWebJobStorage connection string is not configured.");
             _tableServiceClient = new TableServiceClient(_connectionString);
             _tableClient = _tableServiceClient.GetTableClient(_tableName);
