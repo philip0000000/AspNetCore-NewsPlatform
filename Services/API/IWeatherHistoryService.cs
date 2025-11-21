@@ -1,4 +1,4 @@
-﻿namespace AFHP_NewsSite.Services
+﻿namespace AFHP_NewsSite.Services.API
 {
     using AFHP_NewsSite.ViewModels.API;
     using AFHP_NewsSite.Models.Tables;

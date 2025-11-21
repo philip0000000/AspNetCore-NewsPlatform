@@ -1,4 +1,4 @@
-﻿namespace AFHP_NewsSite.Services
+﻿namespace AFHP_NewsSite.Services.Newsletter
 {
     public interface INewsletterService
     {

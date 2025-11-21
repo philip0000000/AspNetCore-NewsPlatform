@@ -1,4 +1,4 @@
-﻿using AFHP_NewsSite.Services;
+﻿using AFHP_NewsSite.Services.Supscription;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Subscription;
 using Microsoft.AspNetCore.Authorization;
