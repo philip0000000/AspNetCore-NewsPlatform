@@ -1,5 +1,5 @@
-﻿using AFHP_NewsSite.Services;
-using AFHP_NewsSite.ViewModels;
+﻿using AFHP_NewsSite.Services.API;
+using AFHP_NewsSite.ViewModels.API;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 

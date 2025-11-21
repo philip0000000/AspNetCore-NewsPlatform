@@ -1,6 +1,6 @@
-﻿using AFHP_NewsSite.ViewModels;
+﻿using AFHP_NewsSite.ViewModels.API;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.API
 {
     public interface ICurrencyService
     {

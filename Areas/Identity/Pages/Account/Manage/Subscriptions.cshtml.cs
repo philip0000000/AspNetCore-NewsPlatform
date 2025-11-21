@@ -1,6 +1,6 @@
 using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
-using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.Supscription;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

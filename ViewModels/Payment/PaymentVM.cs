@@ -1,6 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 
-namespace AFHP_NewsSite.ViewModels
+namespace AFHP_NewsSite.ViewModels.Payment
 {
     public class PaymentVM
     {

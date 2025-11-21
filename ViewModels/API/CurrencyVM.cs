@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
-namespace AFHP_NewsSite.ViewModels
+namespace AFHP_NewsSite.ViewModels.API
 {
     public class CurrencyVM
     {
