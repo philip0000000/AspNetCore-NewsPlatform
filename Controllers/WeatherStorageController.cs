@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AFHP_NewsSite.Controllers
 {
-    using AFHP_NewsSite.Services;
+    using AFHP_NewsSite.Services.API;
     using AFHP_NewsSite.ViewModels.API;
     using Microsoft.AspNetCore.Mvc;
 

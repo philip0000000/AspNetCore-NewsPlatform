@@ -2,7 +2,7 @@
 using AFHP_NewsSite.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Supscription
 {
     // NOTE:
     // This code assumes that only the last subscription created can have IsActive = true

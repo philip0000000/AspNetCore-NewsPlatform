@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Claims_Roles
 {
     public class RoleService : IRoleService
     {

@@ -2,6 +2,7 @@
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.Supscription;
 using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
@@ -92,31 +93,50 @@ public class SubscriptionController : Controller
     //}
 
 
-
-    private async Task<bool> SendEmail(ApplicationUser user) {
+    private async Task<bool> SendEmail(ApplicationUser user)
+    {
         var subject = "Subscription Confirmation";
+
+        // ✅ Shared logo block
+        var logo = @"<div style=""text-align:center; margin-bottom:20px;"">
+                    <a href=""https://afhpnewssite.azurewebsites.net/"">
+                        <img src=""https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png"" 
+                             alt=""AFHP News Logo"" 
+                             style=""max-width:150px; height:auto;"" />
+                    </a>
+                 </div>";
+
+        // ✅ Styled HTML message
         var htmlMessage = $@"
-        <h3>Hi {user.UserName},</h2>
-        <p>Thank you for subscribing to our service!</p>
-        <p>You can now access your dashboard and enjoy your benefits.</p>
-        <p>Best regards,<br/>The AFHP News Team</p>
-        ";
+        {logo}
+        <h2 style='color:#0078d4; text-align:center;'>🎉 Subscription Confirmed</h2>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Hi <strong>{user.UserName}</strong>,
+        </p>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Thank you for subscribing to our service! You can now access your dashboard and enjoy your benefits.
+        </p>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Visit your dashboard here: 
+            <a href='https://afhpnewssite.azurewebsites.net/User/Welcome' style='color:#00c380;'>Go to Dashboard</a>
+        </p>
+        <p style='margin-top:20px;'><strong><em>Warm regards,<br/>The AFHP News Team</em></strong></p>
+    ";
 
         try
         {
             await _emailSender.SendEmailAsync(user.Email, subject, htmlMessage);
             _logger.LogInformation($"Confirmation email sent to {user.Email}");
-
             return true;
         }
         catch (Exception ex)
         {
             _logger.LogError($"Email sending failed: {ex.Message}");
-
             return false;
         }
     }
-  public async Task<IActionResult> Basic()
+
+    public async Task<IActionResult> Basic()
     {
         var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
         ViewData["RequestVerificationToken"] = tokens.RequestToken;
