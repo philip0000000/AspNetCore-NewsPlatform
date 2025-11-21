@@ -56,10 +56,16 @@
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
                     <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
                 </form>
-               
+
+                <!--
                 <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
                     <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
                 </form>
+                -->
+                <a asp-area="Identity" asp-page="/Account/Manage/Subscriptions"
+                   class="btn btn-secondary mt-2" style="text-decoration: none;">
+                    My Subscriptions
+                </a>
             </div>
         }
         else if (User?.HasClaim("Subscription", "Premium") ?? false)
@@ -82,10 +88,16 @@
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
                     <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
                 </form>
-              
+
+                <!--
                 <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
                     <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
                 </form>
+                -->
+                <a asp-area="Identity" asp-page="/Account/Manage/Subscriptions"
+                   class="btn btn-secondary mt-2" style="text-decoration: none;">
+                    My Subscriptions
+                </a>
             </div>
         }
         else if (User?.HasClaim("Subscription", "Premium Plus") ?? false)
@@ -109,9 +121,15 @@
                     <button type="submit" class="btn btn-dark mt-2">Change Your Plan</button>
                 </form>
 
+                <!--
                 <form asp-controller="Subscription" asp-action="Cancel" method="post" class="d-inline">
                     <button type="submit" class="btn btn-danger mt-2">Cancel Subscription</button>
                 </form>
+                -->
+                <a asp-area="Identity" asp-page="/Account/Manage/Subscriptions"
+                   class="btn btn-secondary mt-2" style="text-decoration: none;">
+                    My Subscriptions
+                </a>
             </div>
         }
         else

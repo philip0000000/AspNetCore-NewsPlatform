@@ -53,11 +53,11 @@
 
                     @if (hasSubscription && !(User?.HasClaim("Subscription", "Premium Plus") ?? false))
                     {
-                        <div class="text-center mt-4">
+                        <!--<div class="text-center mt-4">
                             <a href="/Subscription/ConfirmChange" class="btn btn-dark">
                                 <i class="bi bi-check-square"></i> Confirm Change
                             </a>
-                        </div>
+                        </div>-->
                         <div class="text-center mt-4">
                             <a href="/Subscription/Index" class="btn btn-success">
                                 ← Back to Subscription Options
