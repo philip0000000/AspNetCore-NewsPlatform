@@ -112,9 +112,9 @@
       },
       "Stripe.net": {
         "type": "Direct",
-        "requested": "[49.0.0, )",
-        "resolved": "49.0.0",
-        "contentHash": "cETS35+ebUI9Jy/XapirLp11P7fd5ibzM8uckhVBl09K0vKCPyoJ8MNMZpK7+bg3zPzmyxd5aCg1L/aWejB5zQ==",
+        "requested": "[50.0.0, )",
+        "resolved": "50.0.0",
+        "contentHash": "MOKk1mB3HlAxBkhfMRBwCrAN8Jv42eoM/8RATQbt5u1jQceVvtdde/Pn0p+bBtKIiVzOPvPlCdDCxetMsI6B8Q==",
         "dependencies": {
           "Newtonsoft.Json": "13.0.3",
           "System.Configuration.ConfigurationManager": "8.0.0"

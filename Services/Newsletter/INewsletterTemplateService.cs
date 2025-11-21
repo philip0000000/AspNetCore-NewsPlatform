@@ -1,7 +1,7 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.ViewModels.Employee;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Newsletter
 {
     public interface INewsletterTemplateService
     {

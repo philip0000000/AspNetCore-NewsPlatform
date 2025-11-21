@@ -1,6 +1,7 @@
-﻿@using AFHP_NewsSite.Services
+﻿@using AFHP_NewsSite.Models
+@using AFHP_NewsSite.Services
+@using AFHP_NewsSite.Services.Supscription
 @using Microsoft.AspNetCore.Identity
-@using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject SubscriptionStatusService SubscriptionStatusService;
@@ -143,18 +144,7 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="topNavbar">
-                    <ul class="navbar-nav me-auto"></ul>
-                   @*  <div style="display: flex; justify-content: center; align-items: center; gap: 20px; ">
-                        <a href="/Weather/Weather" target="_blank">
-                            <img src="/context/images/copilot_20251114_092122.png" class="logo" style="height:40px;" />
-                        </a>
-                        <a href="/ElPrice/ElPrice" target="_blank">
-                            <img src="/context/images/copilot_20251114_093109.png" class="logo" style="height:40px;" />
-                        </a>
-                        <a href="/Currency/Currency" target="_blank">
-                            <img src="/context/images/Copilot_20251119_083225.png" class="logo" style="height:40px;" />
-                        </a>
-                    </div> *@
+                    <ul class="navbar-nav me-auto"></ul>                  
                     <ul class="navbar-nav ms-auto d-flex align-items-center">
                         
                         <li class="nav-item">                            
@@ -255,6 +245,7 @@
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_NewsletterPopup" />
 </body>
 </html>
 

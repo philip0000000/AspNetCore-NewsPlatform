@@ -1,7 +1,7 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.ViewModels.Employee;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.Newsletter
 {
     public class NewsletterTemplateService : INewsletterTemplateService
     {
@@ -11,10 +11,15 @@ namespace AFHP_NewsSite.Services
             List<Article> mostViewed,
             List<Article> mostLiked)
         {
-            
-            //var header = sub.Tier?.Equals("Premium", StringComparison.OrdinalIgnoreCase) == true
-            //    ? "<h2 style='color:#00c380; text-align:center;'>🌟 Premium Weekly Digest</h2>"
-            //    : "<h2 style='color:#0078d4; text-align:center;'>Weekly Digest</h2>";
+
+            var logo = @"<div style=""text-align:center; margin-bottom:20px;"">
+                        <a href=""https://afhpnewssite.azurewebsites.net/"">
+                       <img src=""https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png"" 
+                        alt=""AFHP News Logo"" 
+                        style=""max-width:150px; height:auto;"" />
+                       </a>
+                       </div>
+                        ";
             var header = "<h2 style='color:#0078d4; text-align:center;'>🌟 Weekly Digest</h2>";
 
             var greeting = userDetails != null
@@ -39,16 +44,9 @@ namespace AFHP_NewsSite.Services
 
             var signature = "<p><strong><em>Warm regards,<br/>The AFHP News Team</em></strong></p>";
 
-            var logo = @"<div style=""text-align:start; margin-bottom:20px;"">
-                        <a href=""https://afhpnewssite.azurewebsites.net/"">
-                       <img src=""https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png"" 
-                        alt=""AFHP News Logo"" 
-                        style=""max-width:150px; height:auto;"" />
-                       </a>
-                       </div>
-                        ";
+           
 
-            return $"{header}{greeting}{categoryIntro}{viewedHtml}{likedHtml}{signature}{logo}";
+            return $"{logo}{header}{greeting}{categoryIntro}{viewedHtml}{likedHtml}{signature}";
         }
     }
 }

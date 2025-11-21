@@ -37,6 +37,17 @@
                 <a class="navbar-brand logo-text" asp-controller="Home" asp-action="Index">
                     <img src="~/context/images/screenshot 2025-10-15 103611.png" class="logo" />
                 </a>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 20px; ">
+                    <a href="/Weather/Weather" target="_blank">
+                        <img src="/context/images/copilot_20251114_092122.png" class="logo" style="height:60px;" />
+                    </a>
+                    <a href="/ElPrice/ElPrice" target="_blank">
+                        <img src="/context/images/copilot_20251114_093109.png" class="logo" style="height:60px;" />
+                    </a>
+                    <a href="/Currency/Currency" target="_blank">
+                        <img src="/context/images/Copilot_20251119_083225.png" class="logo" style="height:60px;" />
+                    </a>
+                </div>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -117,5 +128,6 @@
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <partial name="_NewsletterPopup" />
 </body>
 </html>

@@ -1,6 +1,7 @@
 ﻿using AFHP_NewsSite.Enums;
 using Stripe;
 using Stripe.TestHelpers;
+using System.Threading.Channels;
 using static SubscriptionController;
 
 namespace AFHP_NewsSite.Services
@@ -25,7 +26,12 @@ namespace AFHP_NewsSite.Services
         {
             try
             {
-                await _stripeService.SetCancelAtPeriodEnd(subscriptionId, cancel);
+                var cancelOptions = new SubscriptionUpdateOptions
+                {
+                    CancelAtPeriodEnd = cancel
+                };
+
+                await _stripeService.SetCancelAtPeriodEnd(subscriptionId, cancelOptions);
                 return true;
             }
             catch (StripeException ex)
@@ -34,6 +40,36 @@ namespace AFHP_NewsSite.Services
                 return false;
             }
         }
+
+        public async Task<bool> Cancel(string subscriptionId)
+        {
+            try
+            {
+
+                await _stripeService.Cancel(subscriptionId);
+                return true;
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError("StripeException: {Message}", ex.StripeError?.Message ?? ex.Message);
+                return false;
+            }
+        }
+
+        public async Task<bool> CreatePlan(string planName, int newPrice)
+        {
+            try
+            {
+                await _stripeService.CreatePlan(planName, newPrice);
+                return true;
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError("StripeException: {Message}", ex.StripeError?.Message ?? ex.Message);
+                return false;
+            }
+        }
+
 
         /////////////////////////////////////////////
 
