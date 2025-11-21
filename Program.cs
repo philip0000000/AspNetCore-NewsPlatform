@@ -4,6 +4,7 @@ using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.Services.Interfaces;
+using AFHP_NewsSite.Services.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -76,6 +77,16 @@ namespace AFHP_NewsSite
             builder.Services.AddSingleton<IPaymentManager, CardManager>();
 
             builder.Services.AddRazorPages();
+
+            // Storage
+            if (builder.Configuration.GetValue<bool>("UseAzureBlob")) // (You can set UseAzureBlob true/false in "User Secrets")
+            {
+                builder.Services.AddSingleton<IBlobStorageService, AzureBlobStorageService>(); // Azure cloud upload
+            }
+            else
+            {
+                builder.Services.AddSingleton<IBlobStorageService, LocalFileStorageService>(); // Local file upload
+            }
 
             if (builder.Environment.IsDevelopment())
             {
