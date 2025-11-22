@@ -7,7 +7,7 @@ using AFHP_NewsSite.Services.API;
 using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.Services.Newsletter;
-using AFHP_NewsSite.Services.Supscription;
+using AFHP_NewsSite.Services.SubscriptionActions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;

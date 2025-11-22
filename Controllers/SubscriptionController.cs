@@ -2,7 +2,7 @@
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
-using AFHP_NewsSite.Services.Supscription;
+using AFHP_NewsSite.Services.SubscriptionActions;
 using AFHP_NewsSite.ViewModels;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;

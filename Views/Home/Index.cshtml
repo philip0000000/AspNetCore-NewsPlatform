@@ -1,4 +1,5 @@
 ﻿@using AFHP_NewsSite.Models
+@model AFHP_NewsSite.ViewModels.NewsletterViewModel
 @{
     ViewData["Title"] = "Home Page";
     bool isSubscribed = ViewBag.IsSubscribed ?? false;
@@ -136,19 +137,6 @@
 
         <aside class="sidebar">
 
-           @*  <div style="display: flex; gap: 20px; margin-top:40px; ">
-                <a href="/Weather/Weather" target="_blank">
-                    <img src="~/context/images/copilot_20251114_092122.png" class="api-icons" />
-                </a>
-                <a href="ElPrice/ElPrice" target="_blank">
-                    <img src="~/context/images/copilot_20251114_093109.png" class="api-icons" />
-                </a>
-                <a href="Currency/Currency" target="_blank">
-                    <img src="~/context/images/Copilot_20251119_083225.png" class="api-icons" />
-                </a>
-            </div>
- *@
-
             @if (User.HasClaim("Subscription", "Premium") ||
                  User.HasClaim("Subscription", "Premium Plus"))                                                
             {
@@ -185,21 +173,11 @@
             }
             
 
-@* 
-            <div class="subscribe-box">
-                <h3>Subscribe to Newsletter</h3>
-                <p>Get the latest news delivered to your inbox</p>
-                <form asp-controller="Newsletter" asp-action="SubscribeNewsletter" method="post">
-                    <input type="email" name="email" placeholder="Enter your email" required />
-                    <button type="submit">Subscribe</button>
-                </form>
-            </div> *@
-           
+
         </aside>
     </main>
 
-    <partial name="_NewsletterPopup" />
-
+    @await Html.PartialAsync("_NewsletterPopup", Model)
 </body>
 </html>
 

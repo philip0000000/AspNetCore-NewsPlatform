@@ -1,7 +1,7 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.Services.Claims_Roles;
-using AFHP_NewsSite.Services.Supscription;
+using AFHP_NewsSite.Services.SubscriptionActions;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
