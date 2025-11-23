@@ -60,9 +60,9 @@
         @foreach (var currency in Model.ConvertionList)
         {
             <div class="row">
-                <p class="col-4">@currency.Country (@currency.Name)</p>
-                <p class="col-1">@currency.Code</p>
-                <p class="col-1 text-end">@currency.AmountToString()</p>
+                <p class="col-md-4">@currency.Country (@currency.Name)</p>
+                <p class="col-md-1">@currency.Code</p>
+                <p class="col-md-1 text-end" style="white-space: nowrap;">@currency.AmountToString()</p>
             </div>
         }
 </div>

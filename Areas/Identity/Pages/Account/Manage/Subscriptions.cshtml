@@ -53,14 +53,14 @@
                         @foreach (var sub in Model.Subscriptions)
                         {
                             <tr>
-                                <td>
-                                    @sub.Created.ToLocalTime().ToShortDateString()
+                                <td style="white-space: nowrap;">
+                                    @sub.Created.ToString("yyyy-MM-dd")
                                 </td>
                                 <td>
                                     <span class="badge bg-info text-capitalize">@sub.SubscriptionType.TypeName</span>
                                 </td>
                                 <td>
-                                    @sub.Price.ToString("C")
+                                    @sub.Price.ToString("F2")
                                 </td>
                                 <td>
                                     @sub.Payment.PaymentProcessor.ToString()
@@ -75,14 +75,14 @@
                                         <i class="bi bi-dash-circle-fill text-secondary"></i>
                                     }
                                 </td>
-                                <td>
+                                <td style="white-space: nowrap;">
                                     @if (sub.IsActive)
                                     {
-                                        @sub.Payment.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                        @sub.Payment.NextBillingUtc?.ToString("yyyy-MM-dd")
                                     }
                                 </td>
-                                <td>
-                                    @sub.Expires.ToLocalTime().ToShortDateString()
+                                <td style="white-space: nowrap;">
+                                    @sub.Expires.ToString("yyyy-MM-dd")
                                 </td>
                                 <td>
                                     @if (sub.IsActive)
