@@ -52,7 +52,7 @@
                     <table class="table table-hover table-bordered table-striped align-middle mb-0">
                         <thead class="table-dark text-center">
                             <tr>
-                                <th style="width: 11%;">Created</th>
+                                <th>Created</th>
                                 <th>Type</th>
                                 <th style="width: 10%;">Price / Month</th>
                                 <th>Payment</th>
@@ -60,9 +60,9 @@
                                 <th>Sub. Id</th>
                                 <th>Price Id</th>
                                 <th>Paid</th>
-                                <th style="width: 11%;">Paid Until</th>
-                                <th style="width: 11%;">Next Billing</th>
-                                <th style="width: 11%;">Ends/Ended</th>
+                                <th>Paid Until</th>
+                                <th>Next Billing</th>
+                                <th>Ends/Ended</th>
                                 <th>Active</th>
                                 <!-- <th style="width: 5%;">Actions</th> -->
                             </tr>
@@ -78,14 +78,14 @@
                                 var priceId = @payment.PriceId.Length > 8 ? $"{@payment.PriceId.Substring(0, 8)}..." : @payment.PriceId;
 
                                 <tr>
-                                    <td>
-                                        @sub?.Created.ToLocalTime().ToShortDateString()
+                                    <td style="white-space: nowrap;">
+                                        @sub?.Created.ToString("yyyy-MM-dd")
                                     </td>
                                     <td>
                                         <span class="badge bg-success text-capitalize">@sub?.SubscriptionType.TypeName</span>
                                     </td>
                                     <td class="text-end">
-                                        @sub?.Price.ToString("C")
+                                        @sub?.Price.ToString("F2")
                                     </td>
                                     <td>
                                         @payment?.PaymentProcessor.ToString()
@@ -112,23 +112,17 @@
                                             }
                                         }
                                     </td>
-                                    <td>
-                                        @payment.PaidUntilUtc.ToLocalTime().ToShortDateString()
+                                    <td style="white-space: nowrap;">
+                                        @payment.PaidUntilUtc.ToString("yyyy-MM-dd")
                                     </td>
-                                    <td>
+                                    <td style="white-space: nowrap;">
                                         @if (sub?.IsActive == true)
                                         {
-                                            @payment?.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                            @payment?.NextBillingUtc?.ToString("yyyy-MM-dd")
                                         }
                                     </td>
-                                    <td>
-                                        @if (sub?.Expires > now) {
-                                            <strong class="text-bg-success">@sub?.Expires.ToLocalTime().ToShortDateString()</strong>
-                                        }
-                                        else
-                                        {
-                                            @sub?.Expires.ToLocalTime().ToShortDateString()
-                                        }
+                                    <td style="white-space: nowrap;">
+                                        @sub?.Expires.ToString("yyyy-MM-dd")
                                     </td>
                                     <td  class="text-center">
                                         @if (sub != null) {
