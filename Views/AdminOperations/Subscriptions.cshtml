@@ -69,13 +69,13 @@
                                 <th style="width: 5%;">#</th>
                                 <th style="width: 15%;">Email</th>
                                 <th style="width: 15%;">Full Name</th>
-                                <th style="width: 11%;">Created</th>
+                                <th>Created</th>
                                 <th>Type</th>
                                 <th style="width: 10%;">Price / Month</th>
                                 <th>Payment</th>
                                 <th>Paid</th>
-                                <th style="width: 11%;">Next Billing</th>
-                                <th style="width: 11%;">Ends/Ended</th>
+                                <th>Next Billing</th>
+                                <th>Ends/Ended</th>
                                 <th>Active</th>
                                 <th style="width: 5%;">Actions</th>
                             </tr>
@@ -92,12 +92,14 @@
                                     <td class="text-center">@((Model.PageSize * (Model.PageNumber - 1)) + i + 1)</td>
                                     <td title="@user.Id">@user.Email</td>
                                     <td>@user.FirstName @user.LastName</td>
-                                    <td>@latestSub?.Created.ToLocalTime().ToShortDateString()</td>
+                                    <td style="white-space: nowrap;">
+                                        @latestSub?.Created.ToString("yyyy-MM-dd")
+                                    </td>
                                     <td>
                                         <span class="badge bg-success text-capitalize">@latestSub?.SubscriptionType.TypeName</span>
                                     </td>
-                                    <td  class="text-end">
-                                        @latestSub?.Price.ToString("C")
+                                    <td class="text-end">
+                                        @latestSub?.Price.ToString("F2")
                                     </td>
                                     <td>
                                         @latestPayment?.PaymentProcessor.ToString()
@@ -115,22 +117,22 @@
                                             }
                                         }
                                     </td>
-                                    <td>
+                                    <td style="white-space: nowrap;">
                                         @if (latestSub?.IsActive == true)
                                         {
-                                            @latestPayment?.NextBillingUtc?.ToLocalTime().ToShortDateString()
+                                            @latestPayment?.NextBillingUtc?.ToString("yyyy-MM-dd")
                                         }
                                     </td>
-                                    <td>
+                                    <td style="white-space: nowrap;">
                                         @if (latestSub?.Expires > now) {
-                                            <strong class="text-bg-success">@latestSub?.Expires.ToLocalTime().ToShortDateString()</strong>
+                                            <strong class="text-bg-success">@latestSub?.Expires.ToString("yyyy-MM-dd")</strong>
                                         }
                                         else
                                         {
-                                            @latestSub?.Expires.ToLocalTime().ToShortDateString()
+                                            @latestSub?.Expires.ToString("yyyy-MM-dd")
                                         }
                                     </td>
-                                    <td  class="text-center">
+                                    <td class="text-center">
                                         @if (latestSub != null) {
                                             @if (latestSub?.IsActive == true)
                                             {

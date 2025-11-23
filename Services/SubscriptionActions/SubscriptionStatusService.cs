@@ -3,7 +3,7 @@ using AFHP_NewsSite.Models;
 using AFHP_NewsSite.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
-namespace AFHP_NewsSite.Services.Supscription
+namespace AFHP_NewsSite.Services.SubscriptionActions
 {
     // NOTE:
     // This code assumes that only the last subscription created can have IsActive = true

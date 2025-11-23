@@ -134,7 +134,7 @@
                                     </a>
                                 </th>
 
-                                <th style="width: 9%;">
+                                <th>
                                     <a asp-action="Index"
                                        asp-route-sortColumn="4"
                                        asp-route-sortOrder="@sortOrder[4]"
@@ -148,7 +148,7 @@
                                     </a>
                                 </th>
 
-                                <th style="width: 9%;">
+                                <th>
                                     <a asp-action="Index"
                                        asp-route-sortColumn="5"
                                        asp-route-sortOrder="@sortOrder[5]"
@@ -162,7 +162,7 @@
                                     </a>
                                 </th>
 
-                                <th style="width: 9%;">
+                                <th>
                                     <a asp-action="Index"
                                        asp-route-sortColumn="6"
                                        asp-route-sortOrder="@sortOrder[6]"
@@ -239,9 +239,9 @@
                                     <td title="@article.AuthorId">@article.Author.FirstName @article.Author.LastName</td>
                                     <td><span class="badge bg-secondary text-light me-1">@article.Category.Name</span></td>
                                     <td><span class="badge bg-info me-1">@article.ArticleStatus.StatusName</span></td>
-                                    <td>@article.CreatedTime.ToShortDateString()</td>
-                                    <td>@article.LastEditedTime.ToShortDateString()</td>
-                                    <td>@(article.PublishedTime?.ToShortDateString() ?? "-")</td>
+                                    <td style="white-space: nowrap;">@article.CreatedTime.ToString("yyyy-MM-dd")</td>
+                                    <td style="white-space: nowrap;">@article.LastEditedTime.ToString("yyyy-MM-dd")</td>
+                                    <td style="white-space: nowrap;">@(article.PublishedTime?.ToString("yyyy-MM-dd") ?? "-")</td>
                                     <td>@article.Views</td>
                                     <td>@article.Likes</td>
                                     <td>
