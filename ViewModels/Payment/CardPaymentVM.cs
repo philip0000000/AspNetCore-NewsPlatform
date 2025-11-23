@@ -2,11 +2,14 @@
 using AFHP_NewsSite.Models;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
-namespace AFHP_NewsSite.ViewModels
+namespace AFHP_NewsSite.ViewModels.Payment
 {
     public class CardPaymentVM
     {
         public string? Redirect { get; set; }
+
+        [ValidateNever]
+        public ApplicationUser User { get; set; }
 
         [Required]
         public string Type { get; set; } = string.Empty;

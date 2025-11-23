@@ -1,7 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
-using System.ComponentModel.DataAnnotations;
 
-namespace AFHP_NewsSite.ViewModels
+namespace AFHP_NewsSite.ViewModels.Payment
 {
     public class PaymentVM
     {

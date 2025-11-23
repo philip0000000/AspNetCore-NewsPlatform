@@ -1,8 +1,7 @@
-﻿using AFHP_NewsSite.ViewModels;
+﻿using AFHP_NewsSite.ViewModels.API;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
-namespace AFHP_NewsSite.Services
+namespace AFHP_NewsSite.Services.API
 {
     public class CurrencyService : ICurrencyService
     {

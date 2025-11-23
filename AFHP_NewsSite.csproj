@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.Data.Tables" Version="12.11.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.26.0" />
     <PackageReference Include="MailKit" Version="4.14.1" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="8.0.18" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.18" />
@@ -21,7 +22,7 @@
 
 	<PackageReference Include="MimeKit" Version="4.14.0" />
 
-	<PackageReference Include="Stripe.net" Version="49.0.0" />
+	<PackageReference Include="Stripe.net" Version="50.0.0" />
 	<PackageReference Include="System.Text.Json" Version="9.0.9" />
   </ItemGroup>
 
