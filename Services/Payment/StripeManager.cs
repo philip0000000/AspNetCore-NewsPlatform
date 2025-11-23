@@ -39,7 +39,7 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<bool> Cancel(string subscriptionId)
+        public async Task<bool> CancelAndRefund(string subscriptionId)
         {
             try
             {

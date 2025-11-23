@@ -11,7 +11,7 @@ namespace AFHP_NewsSite.Services.Payment
             return Task.FromResult(true);
         }
 
-        public Task<bool> Cancel(string subscriptionId)
+        public Task<bool> CancelAndRefund(string subscriptionId)
         {
             return Task.FromResult(true);
         }

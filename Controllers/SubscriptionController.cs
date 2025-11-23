@@ -290,7 +290,7 @@ public class SubscriptionController : Controller
         {
             var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
             IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
-            var success = await previousPaymentManager.Cancel(currentSubscription.Payment.SubscriptionId);
+            var success = await previousPaymentManager.CancelAndRefund(currentSubscription.Payment.SubscriptionId);
             if (!success)
                 // return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
                 return false;

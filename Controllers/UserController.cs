@@ -193,32 +193,49 @@ namespace AFHP_NewsSite.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        public async Task<IActionResult> EditUserSubscription(string userId, string paymentSubscriptionId)
+        public async Task<IActionResult> EditUserSubscription(string userId, string paymentSubscriptionId, string action)
         {
             var viewModel = await _userService.GetUserSubscriptionsAsync(userId);
             if (viewModel == null)
                 return NotFound();
 
             var subscriptions = viewModel.Subscriptions ?? new();
-            var subscription = subscriptions.FirstOrDefault(s => s.Payment.SubscriptionId == paymentSubscriptionId);
-            if (subscription == null)
+            var currentSubscription = subscriptions.FirstOrDefault(s => s.Payment.SubscriptionId == paymentSubscriptionId);
+            if (currentSubscription == null)
                 return View(viewModel);
 
-            if (!_subscriptionStatusService.CanCancel(subscription))
+            if (!_subscriptionStatusService.CanCancel(currentSubscription))
                 return View(viewModel);
 
-            var currentPayment = subscription.Payment;
+            var currentPayment = currentSubscription.Payment;
             var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
 
             try
             {
-                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
-
-                if (success)
+                if (action == "cancel")
                 {
-                    // Update database
-                    currentPayment.NextBillingUtc = null;
-                    await _userService.UpdateSubscriptionAsync(subscription);
+                    var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+                    if (success)
+                    {
+                        // Update database
+                        currentPayment.NextBillingUtc = null;
+                        await _userService.UpdateSubscriptionAsync(currentSubscription);
+                    }
+                }
+
+                if (action == "refund")
+                {
+                    var success = await paymentService.CancelAndRefund(currentPayment.SubscriptionId);
+                    if (success)
+                    {
+                        // Update old subscription
+                        var now = DateTime.UtcNow;
+                        currentSubscription.IsActive = false;
+                        currentSubscription.Expires = now;
+                        currentSubscription.Payment.NextBillingUtc = null;
+                        currentSubscription.Payment.PaidUntilUtc = now;
+                        await _userService.UpdateSubscriptionAsync(currentSubscription);
+                    }
                 }
             }
             catch (Exception ex)
