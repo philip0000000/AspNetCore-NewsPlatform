@@ -29,6 +29,7 @@ public class NewsletterController : Controller
         _templateService = templateService;
     }
 
+   
     // GET: /Newsletter/Manage
     public async Task<IActionResult> Manage()
     {
@@ -47,6 +48,7 @@ public class NewsletterController : Controller
             IsSubscribed = isSubscribed,
             UserDetails = userDetails
         });
+       
     }
 
     // POST: /Newsletter/ToggleNewsletter
@@ -73,6 +75,34 @@ public class NewsletterController : Controller
         await _newsletterService.SendConfirmationEmailAsync(user.Email, false);
         return View("NewsletterUnsubscribed");
     }
+
+    //[HttpPost]
+    //[ValidateAntiForgeryToken]
+    //public async Task<IActionResult> ToggleNewsletter(bool subscribe, string tier = "Basic", string? category = null)
+    //{
+    //    var user = await _userManager.GetUserAsync(User);
+    //    if (user == null || string.IsNullOrWhiteSpace(user.Email))
+    //        return RedirectToAction("Index", "Home");
+
+    //    var userDetails = await _userService.GetUserDetailsAsync(user.Id);
+    //    if (userDetails == null || !userDetails.HasActiveSubscription)
+    //        return RedirectToAction("Index", "Subscription");
+
+    //    if (subscribe)
+    //    {
+    //        await _newsletterService.SubscribeAsync(user.Id, tier, category);
+    //        await _newsletterService.SendConfirmationEmailAsync(user.Email, true, tier);
+    //    }
+    //    else
+    //    {
+    //        await _newsletterService.UnsubscribeAsync(user.Id);
+    //        await _newsletterService.SendConfirmationEmailAsync(user.Email, false);
+    //    }
+
+    //    // Always redirect back to Manage so the view model shows current state
+    //    return RedirectToAction(nameof(Manage));
+    //}
+
 
     // POST: /Newsletter/SendWeeklyNewsletter
     [HttpPost]

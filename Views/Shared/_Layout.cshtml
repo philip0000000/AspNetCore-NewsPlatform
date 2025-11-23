@@ -1,7 +1,10 @@
 ﻿@using AFHP_NewsSite.Models
 @using AFHP_NewsSite.Services
-@using AFHP_NewsSite.Services.Supscription
+@using AFHP_NewsSite.Services.SubscriptionActions
 @using Microsoft.AspNetCore.Identity
+@model AFHP_NewsSite.ViewModels.NewsletterViewModel
+
+ 
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject SubscriptionStatusService SubscriptionStatusService;
@@ -245,7 +248,7 @@
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    <partial name="_NewsletterPopup" />
+   
 </body>
 </html>
 

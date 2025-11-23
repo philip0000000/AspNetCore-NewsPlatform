@@ -2,6 +2,8 @@
 @using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
+@* @model AFHP_NewsSite.ViewModels.NewsletterViewModel
+ *@
 
 @{
     var isAuthenticated = SignInManager.IsSignedIn(User);
@@ -128,6 +130,6 @@
     <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    <partial name="_NewsletterPopup" />
+    
 </body>
 </html>

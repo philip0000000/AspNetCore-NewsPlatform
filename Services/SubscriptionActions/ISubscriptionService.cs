@@ -1,6 +1,6 @@
 ﻿using AFHP_NewsSite.ViewModels.Subscription;
 
-namespace AFHP_NewsSite.Services.Supscription
+namespace AFHP_NewsSite.Services.SubscriptionActions
 {
     public interface ISubscriptionService
     {
