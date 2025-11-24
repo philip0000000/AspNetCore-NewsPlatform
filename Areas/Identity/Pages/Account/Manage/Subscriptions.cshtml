@@ -101,16 +101,16 @@
                                 <td class="text-end">
                                     @if (Model.CanCancel(sub))
                                     {
-                                        <form method="post" asp-page-handler="Cancel">
+                                        <form id="cancelForm" method="post" asp-page-handler="Cancel">
                                             <input type="hidden" name="subscriptionId" value="@sub.Payment.SubscriptionId" />
-                                            <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                            <button id="cancel-button" type="submit" class="btn btn-sm btn-danger">Cancel</button>
                                         </form>
                                     }
                                     else if (Model.CanRenew(sub))
                                     {
-                                        <form method="post" asp-page-handler="Renew">
+                                        <form id="renewForm" method="post" asp-page-handler="Renew">
                                             <input type="hidden" name="subscriptionId" value="@sub.Payment.SubscriptionId" />
-                                            <button type="submit" class="btn btn-sm btn-success">Don't Cancel</button>
+                                            <button id="renew-button" type="submit" class="btn btn-sm btn-success">Don't Cancel</button>
                                         </form>
                                     }
                                 </td>
@@ -125,3 +125,78 @@
         </div>
     </div>
 </div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+<!-- Cancel subscription modal -->
+<div class="modal" id="confirmCancelModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are  you sure?</h4>
+                <button class="btn btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel your subscription?</p>
+                <p>You will lose access to all exclusive subscriber content at the end of your paid period.</p>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-secondary" data-bs-dismiss="modal">Abort</a>
+                <a id="confirmCancelButton" class="btn btn-danger">Cancel Subscription</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Renew subscription modal -->
+<div class="modal" id="confirmRenewModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are  you sure?</h4>
+                <button class="btn btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>We are glad that you decided to continue your Subscription!</p>
+                <p>From here on you will be billed monthly according to the cost of your current Subscription Plan.</p>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-secondary" data-bs-dismiss="modal">Abort</a>
+                <a id="confirmRenewButton" class="btn btn-success">Confirm Subscription</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    jQuery(function () {
+        $('#cancel-button').on('click', function (e) {
+            e.preventDefault();
+
+            $('#confirmCancelModal').modal('show');
+        });
+
+        $('#confirmCancelButton').on('click', function (e) {
+            $('#confirmCancelModal').modal('hide');
+
+            setTimeout(function () {
+                $('#cancelForm').submit();
+            }, 300);
+        });
+
+        $('#renew-button').on('click', function (e) {
+            e.preventDefault();
+
+            $('#confirmRenewModal').modal('show');
+        });
+
+        $('#confirmRenewButton').on('click', function (e) {
+            $('#confirmRenewModal').modal('hide');
+
+            setTimeout(function () {
+                $('#renewForm').submit();
+            }, 300);
+        });
+    });
+</script>
+}
