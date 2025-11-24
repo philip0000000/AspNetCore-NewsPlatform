@@ -1,12 +1,12 @@
 # Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 
-name: Build and deploy ASP.Net Core app to Azure Web App - afhpnewssite
+name: Build & Deploy Web App - afhpnewssite
 
 on:
-  push:
-    branches:
-      - development
+  #push:
+  #  branches:
+  #    - development
   workflow_dispatch:
 
 jobs:
@@ -52,4 +52,5 @@ jobs:
           app-name: 'afhpnewssite'
           slot-name: 'Production'
           package: .
+
           publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_D8A59F1202D54C108D74FDBAD82041CB }}
