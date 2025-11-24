@@ -1,16 +1,16 @@
 ﻿using AFHP_NewsSite.Enums;
+using AFHP_NewsSite.Models;
 using Stripe;
-using static SubscriptionController;
 
 namespace AFHP_NewsSite.Services.Payment
 {
     public class StripeManager : IPaymentManager
     {
-        private readonly ILogger<SubscriptionController> _logger;
+        private readonly ILogger<StripeManager> _logger;
 
         private readonly StripeService _stripeService;
 
-        public StripeManager(ILogger<SubscriptionController> logger)
+        public StripeManager(ILogger<StripeManager> logger)
         {
             _logger = logger;
             _stripeService = new StripeService();
@@ -43,7 +43,6 @@ namespace AFHP_NewsSite.Services.Payment
         {
             try
             {
-
                 await _stripeService.Cancel(subscriptionId);
                 return true;
             }
@@ -54,6 +53,19 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
+        public async Task<string?> GetCustomerPortalUrl(string customerId, string returnUrl)
+        {
+            try
+            {
+                var portalUrl = await _stripeService.GetCustomerPortalUrl(customerId, returnUrl);
+                return portalUrl;
+            }
+            catch (StripeException ex)
+            {
+                _logger.LogError("StripeException: {Message}", ex.StripeError?.Message ?? ex.Message);
+                return null;
+            }
+        }
         public async Task<bool> CreatePlan(string planName, int newPrice)
         {
             try
@@ -101,7 +113,7 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<Subscription> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
+        public async Task<Stripe.Subscription> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
         {
             try
             {
