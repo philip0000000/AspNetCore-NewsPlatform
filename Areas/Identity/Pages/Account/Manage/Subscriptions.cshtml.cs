@@ -1,13 +1,10 @@
 using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services.Payment;
-using AFHP_NewsSite.Services;
 using AFHP_NewsSite.Services.SubscriptionActions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using Stripe;
 
 namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
 {
@@ -35,6 +32,8 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
 
         public List<Models.Subscription> Subscriptions { get; set; } = new List<Models.Subscription>();
 
+        public string? CustomerPortalUrl { get; set; } = null;
+
         public bool CanSubscribe() => _subscriptionStatusService.CanSubscribe(Subscriptions);
 
         public bool CanCancel(Models.Subscription sub) => _subscriptionStatusService.CanCancel(sub);
@@ -49,7 +48,26 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
 
             Subscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
 
+            if (Subscriptions.Count > 0)
+            {
+                var subscription = Subscriptions[0];
+                var currentPayment = subscription.Payment;
+                var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
+
+                var portalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+                CustomerPortalUrl = portalUrl;
+            }
+
             return Page();
+        }
+
+        private string GetReturnUrl()
+        {
+            var request = HttpContext.Request;
+            var baseUrl = $"{request.Scheme}://{request.Host.Value}";
+            var returnUrl = $"{baseUrl}/Identity/Account/Manage/Subscriptions";
+
+            return returnUrl;
         }
 
         public async Task<IActionResult> OnPostCancelAsync(string subscriptionId)
@@ -69,11 +87,13 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             }
 
             var subscription = Subscriptions[0];
-            if (!CanCancel(subscription))
-                return Page();
-
             var currentPayment = subscription.Payment;
             var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
+
+            CustomerPortalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+
+            if (!CanCancel(subscription))
+                return Page();
             
             try
             {
@@ -113,11 +133,13 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             }
 
             var subscription = Subscriptions[0];
-            if (!CanRenew(subscription))
-                return Page();
-
             var currentPayment = subscription.Payment;
             var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
+
+            CustomerPortalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+
+            if (!CanRenew(subscription))
+                return Page();
 
             try
             {

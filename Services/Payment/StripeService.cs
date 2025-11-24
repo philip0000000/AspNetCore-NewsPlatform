@@ -1,4 +1,5 @@
 ﻿using Stripe;
+using Stripe.BillingPortal;
 
 namespace AFHP_NewsSite.Services.Payment
 {
@@ -60,6 +61,22 @@ namespace AFHP_NewsSite.Services.Payment
                 Reason = "requested_by_customer"
             };
             var refund = await new RefundService().CreateAsync(refundOptions);
+        }
+
+        // Get link to Strip Customer Portal
+        public async Task<string> GetCustomerPortalUrl(string customerId, string returnUrl)
+        {
+            var options = new SessionCreateOptions
+            {
+                Customer = customerId,
+                ReturnUrl = returnUrl,
+            };
+
+            var service = new SessionService();
+            var session = await service.CreateAsync(options);
+
+            string portalUrl = session.Url;
+            return portalUrl;
         }
 
         // Create new Plan with price

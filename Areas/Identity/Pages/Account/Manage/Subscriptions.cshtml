@@ -26,12 +26,16 @@
 
             <partial name="_StatusMessage" for="StatusMessage" />
 
-            @if (showSubscribeButton)
-            {
-                <div>
+            <div>
+                @if (showSubscribeButton)
+                {
                     <a class="btn btn-secondary mb-3" asp-controller="Subscription" asp-action="Index">Subscribe</a>
-                </div>
-            }
+                }
+                @if (Model.CustomerPortalUrl != null)
+                {
+                    <a class="btn btn-secondary ms-1 mb-3" href="@Model.CustomerPortalUrl" target="_blank">Payment Customer Portal</a>
+                }
+            </div>
 
             @if (Model.Subscriptions.Count > 0)
             {
@@ -106,7 +110,7 @@
                                     {
                                         <form method="post" asp-page-handler="Renew">
                                             <input type="hidden" name="subscriptionId" value="@sub.Payment.SubscriptionId" />
-                                            <button type="submit" class="btn btn-sm btn-success">Renew</button>
+                                            <button type="submit" class="btn btn-sm btn-success">Don't Cancel</button>
                                         </form>
                                     }
                                 </td>
@@ -116,7 +120,7 @@
                 </table>
             } else
             {
-                <p>You don't have any subscriptions</p>
+                <p>You don't have any active subscription or subscription history</p>
             }
         </div>
     </div>

@@ -16,6 +16,11 @@ namespace AFHP_NewsSite.Services.Payment
             return Task.FromResult(true);
         }
 
+        public Task<string?> GetCustomerPortalUrl(string customerId, string returnUrl)
+        {
+            return Task.FromResult<string?>(null);
+        }
+
         public Task<bool> CreatePlan(string planName, int newPrice)
         {
             return Task.FromResult(true);
