@@ -142,7 +142,7 @@ public class SubscriptionController : Controller
         }
 
         // Default: anonymous visitor → show public PremiumPlus view
-        return View("Premium Plus");
+        return View("PremiumPlus");
     }
     
     [HttpPost]
