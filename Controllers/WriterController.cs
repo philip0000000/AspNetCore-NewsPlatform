@@ -130,6 +130,16 @@ public class WriterController : Controller
         // Load old draft (needed for image handling + feedback note)
         var (old, _) = await _articles.GetDraftForEditAsync(id, CurrentUserId);
 
+        // If add a URL and did not upload a file
+        // delete the image in storage for the article
+        if (dto.ImageFile == null &&
+            !string.IsNullOrWhiteSpace(old?.ImageUrl) &&
+            !string.IsNullOrWhiteSpace(dto.ImageUrl) &&
+            !old.ImageUrl.Equals(dto.ImageUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            await _storage.DeleteAsync(old.ImageUrl);
+        }
+
         // Handle uploaded image
         if (dto.ImageFile != null)
         {
