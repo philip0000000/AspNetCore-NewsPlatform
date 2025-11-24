@@ -1,4 +1,4 @@
-﻿@page
+﻿@* @page
 @model RegisterModel
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 
@@ -91,6 +91,85 @@
                 }
             }
         </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+ *@
+@page
+@model RegisterModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container mt-5 justify-content-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">@ViewData["Title"]</h2>
+                </div>
+                <div class="card-body">
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <h4 class="mb-3 text-secondary">Create a new account</h4>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                            <label asp-for="Input.Email"></label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.FirstName" class="form-control" autocomplete="firstname" aria-required="true" placeholder="First Name" />
+                            <label asp-for="Input.FirstName"></label>
+                            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.LastName" class="form-control" autocomplete="lastname" aria-required="true" placeholder="Last Name" />
+                            <label asp-for="Input.LastName"></label>
+                            <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Password" />
+                            <label asp-for="Input.Password">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirm Password" />
+                            <label asp-for="Input.ConfirmPassword">Confirm Password</label>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.DOB" type="date" class="form-control" autocomplete="dob" aria-required="false" />
+                            <label asp-for="Input.DOB"></label>
+                            <span asp-validation-for="Input.DOB" class="text-danger"></span>
+                        </div>
+
+                        @if (Environment.IsDevelopment())
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" asp-for="Input.OptOutEmail" />
+                                <label class="form-check-label" asp-for="Input.OptOutEmail">
+                                    @Html.DisplayNameFor(m => m.Input.OptOutEmail)
+                                </label>
+                            </div>
+                        }
+
+                        <button id="registerSubmit" type="submit" class="btn btn-primary w-100 btn-lg">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 
