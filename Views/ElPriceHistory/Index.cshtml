@@ -2,54 +2,110 @@
 
 <h2>Electricity Price History</h2>
 
+<canvas id="priceChart" width="1000" height="500"></canvas>
 
-<table class="table table-striped table-bordered table-hover align-middle">
-    <thead class="table-dark">
-        <tr>
-            <th>Zone</th>
-            <th>Date</th>
-            <th>Hour</th>
-            <th>Price (EUR)</th>
-            <th>Price (SEK)</th>
-            <th>KMeans</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>SE1</td>
-                <td>@item.Date.ToLower()</td>
-                <td>@item.SE1[0].hour</td>
-                <td>@item.SE1[0].price_eur</td>
-                <td>@item.SE1[0].price_sek</td>
-                <td class="fw-bold text-primary">@item.SE1[0].kmeans</td>
-            </tr>
-            <tr>
-                <td>SE2</td>
-                <td>@item.Date.ToLower()</td>
-                <td>@item.SE2[0].hour</td>
-                <td>@item.SE2[0].price_eur</td>
-                <td>@item.SE2[0].price_sek</td>
-                <td class="fw-bold text-success">@item.SE2[0].kmeans</td>
-            </tr>
-            <tr>
-                <td>SE3</td>
-                <td>@item.Date.ToLower()</td>
-                <td>@item.SE3[0].hour</td>
-                <td>@item.SE3[0].price_eur</td>
-                <td>@item.SE3[0].price_sek</td>
-                <td class="fw-bold text-warning">@item.SE3[0].kmeans</td>
-            </tr>
-            <tr>
-                <td>SE4</td>
-                <td>@item.Date.ToLower()</td>
-                <td>@item.SE4[0].hour</td>
-                <td>@item.SE4[0].price_eur</td>
-                <td>@item.SE4[0].price_sek</td>
-                <td class="fw-bold text-danger">@item.SE4[0].kmeans</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+                var labels = [];
+                var se1Data = [];
+                var se2Data = [];
+                var se3Data = [];
+                var se4Data = [];
+                var se1Colors = [];
+                var se2Colors = [];
+                var se3Colors = [];
+                var se4Colors = [];
+
+                @foreach (var item in Model)
+                {
+                        for (int i = 0; i < item.SE1.Length; i++)
+                        {
+                                var se1 = item.SE1[i];
+                                var se2 = item.SE2[i];
+                                var se3 = item.SE3[i];
+                                var se4 = item.SE4[i];
+
+                                <text>
+                labels.push('@item.Date @se1.hour:00');
+
+                se1Data.push(@se1.price_eur);
+                se2Data.push(@se2.price_eur);
+                se3Data.push(@se3.price_eur);
+                se4Data.push(@se4.price_eur);
+
+                // Map kmeans to color
+                function kmeansColor(k) {
+                    switch(k) {
+                        case 0: return 'blue';
+                        case 1: return 'green';
+                        case 2: return 'orange';
+                        case 3: return 'red';
+                        default: return 'gray';
+                    }
+                }
+
+                se1Colors.push(kmeansColor(@se1.kmeans));
+                se2Colors.push(kmeansColor(@se2.kmeans));
+                se3Colors.push(kmeansColor(@se3.kmeans));
+                se4Colors.push(kmeansColor(@se4.kmeans));
+                                </text>
+                        }
+                }
+
+                var ctx = document.getElementById('priceChart').getContext('2d');
+                var priceChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'SE1',
+                                data: se1Data,
+                                borderColor: 'blue',
+                                pointBackgroundColor: se1Colors,
+                                fill: false,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'SE2',
+                                data: se2Data,
+                                borderColor: 'green',
+                                pointBackgroundColor: se2Colors,
+                                fill: false,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'SE3',
+                                data: se3Data,
+                                borderColor: 'orange',
+                                pointBackgroundColor: se3Colors,
+                                fill: false,
+                                tension: 0.3
+                            },
+                            {
+                                label: 'SE4',
+                                data: se4Data,
+                                borderColor: 'red',
+                                pointBackgroundColor: se4Colors,
+                                fill: false,
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            title: { display: true, text: 'Electricity Price History (EUR per Hour)' },
+                            tooltip: { mode: 'index', intersect: false }
+                        },
+                        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+                        scales: {
+                            x: { display: true, title: { display: true, text: 'Date & Hour' }, ticks: { maxRotation: 90, minRotation: 45 } },
+                            y: { display: true, title: { display: true, text: 'Price (EUR)' }, beginAtZero: false }
+                        }
+                    }
+                });
+    </script>
 }
