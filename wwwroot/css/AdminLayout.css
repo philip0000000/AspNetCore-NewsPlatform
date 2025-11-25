@@ -1,4 +1,4 @@
-﻿body {
+﻿/*body {
     padding: 0;
     margin: 0;
 }
@@ -9,21 +9,21 @@
 }
 
     *::-webkit-scrollbar {
-        width: 12px; /* Width of the scrollbar */
-    }
+        width: 12px;*/ /* Width of the scrollbar */
+    /*}
 
     *::-webkit-scrollbar-track {
-        background: #f1f1f1; /* Color of the track */
-    }
+        background: #f1f1f1;*/ /* Color of the track */
+    /*}
 
     *::-webkit-scrollbar-thumb {
-        background: #486888; /* Color of the thumb */
-        border-radius: 20px; /* Rounded corners of the thumb */
-    }
+        background: #486888;*/ /* Color of the thumb */
+        /*border-radius: 20px;*/ /* Rounded corners of the thumb */
+    /*}
 
         *::-webkit-scrollbar-thumb:hover {
-            background: #486888; /* Color of the thumb on hover */
-        }
+            background: #486888;*/ /* Color of the thumb on hover */
+        /*}
 
 .main-contaier {
     display: flex;
@@ -97,5 +97,148 @@
     margin-bottom: 0.5rem;
     color: whitesmoke; 
     text-transform: uppercase;
+}*/
+
+/* Reset */
+body {
+    padding: 0;
+    margin: 0;
 }
+
+/* Custom scrollbars */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #486888 #f1f1f1;
+}
+
+    *::-webkit-scrollbar {
+        width: 12px;
+    }
+
+    *::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background: #486888;
+        border-radius: 20px;
+    }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: #486888;
+        }
+
+/* Layout container */
+.main-container {
+    display: flex;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidenav {
+    flex: 0 0 250px; /* fixed width on desktop */
+    min-width: 200px;
+    height: 100%;
+    background-color: #2c3e50;
+    padding-top: 15px;
+    overflow-y: auto;
+    position: sticky;
+    top: 0;
+}
+
+/* Sidebar links */
+.navigation-link {
+    text-decoration: none;
+    font-size: 17px;
+    color: #ffffff;
+    display: block;
+    padding: 10px 15px;
+}
+
+.sidenav a:hover {
+    background-color: #476584;
+    color: #ffffff !important;
+}
+
+/* Right panel */
+.right-panel {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+/* Top navigation bar */
+.nav-bar {
+    background-color: #486888;
+    color: #ffffff;
+    padding: 10px 20px;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 5px;
+}
+
+    .nav-actions button {
+        border: none;
+        background: none;
+    }
+
+        .nav-actions a:hover,
+        .nav-actions button:hover {
+            color: rgb(241, 241, 241);
+        }
+
+/* Content area */
+.content {
+    padding: 20px;
+}
+
+/* Sidebar headings */
+.sidebar-heading {
+    text-align: center;
+    font-weight: 300;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    color: whitesmoke;
+    text-transform: uppercase;
+}
+
+@media (max-width: 576px) {
+    .main-container {
+        flex-direction: column;
+    }
+
+    .sidenav {
+        width: 100%;
+        max-height: 500px; /* allow full height */
+        overflow-y: auto; /* enable scrolling */
+        position: relative;
+        transition: max-height 0.3s ease;
+    }
+
+        .sidenav.collapsed {
+            max-height: 0; /* collapsed state */
+            overflow: hidden;
+        }
+
+    .right-panel {
+        width: 100%;
+        display: block;
+    }
+
+    
+}
+
+
+
+
+
 

@@ -1,7 +1,18 @@
 ﻿@model NewsletterViewModel
+
 @{
     ViewData["Title"] = "Newsletter Management";
+
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml"; 
+    }
 }
+
 
 <div class="container mt-4">
     <h2 class="mb-3">Newsletter Management</h2>
