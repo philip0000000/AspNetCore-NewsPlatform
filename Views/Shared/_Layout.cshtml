@@ -26,26 +26,25 @@
     var showDashboardButton = isPrivilegedUser;
     var showMenuButton = isAuthenticated && (!isPrivilegedUser && !canSubscribe);
 
-        // Dashboard routing
-        string dashboardController = null;
-        string dashboardAction = "Index";
-
-        if (isAdmin)
-        {
-            dashboardController = "AdminDashboard";
-        }
-        else if (isEditor)
-        {
-            dashboardController = "EditorDashboard";
-        }
-        else if (isWriter)
-        {
-            dashboardController = "Writer";
-        }
-        else
-        {
-            dashboardController = "GuestDashboard";
-        }
+        // CAN BE REMOVED
+        // string dashboardController = null;
+        // string dashboardAction = "Index";
+        // if (isAdmin)
+        // {
+        //     dashboardController = "AdminDashboard";
+        // }
+        // else if (isEditor)
+        // {
+        //     dashboardController = "EditorDashboard";
+        // }
+        // else if (isWriter)
+        // {
+        //     dashboardController = "Writer";
+        // }
+        // else
+        // {
+        //     dashboardController = "GuestDashboard";
+        // }
     
 }
 
