@@ -1,10 +1,13 @@
 ﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -14,15 +17,18 @@ namespace AFHP_NewsSite.Controllers
         private readonly IAdminOperationsService _adminService;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IRoleService _roleService;
 
         public AdminOperationsController(
             IAdminOperationsService adminService,
             RoleManager<ApplicationRole> roleManager,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            IRoleService roleService)
         {
             _adminService = adminService;
             _roleManager = roleManager;
             _userManager = userManager;
+            _roleService = roleService;
         }
 
         //TO DO:Add cancel subscription management
@@ -47,6 +53,10 @@ namespace AFHP_NewsSite.Controllers
                 IsActive = isActive,
                 PageSize = pageSize
             };
+
+            var allRoles = await _roleService.GetAllRolesAsync();
+            ViewBag.RolesList = allRoles
+                .Select(r => new SelectListItem(r, r, role == r)).ToList();
 
             return View(users);
         }

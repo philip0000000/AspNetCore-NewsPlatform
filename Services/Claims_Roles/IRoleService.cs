@@ -8,6 +8,7 @@ namespace AFHP_NewsSite.Services.Claims_Roles
     public interface IRoleService
     {
         Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter);
+        Task<List<string>> GetAllRolesAsync();
         Task<(IdentityResult Result, string? RoleId)> CreateAsync(RoleCreateVM model);
         Task<RoleEditVM?> GetForEditAsync(string id);
         Task<IdentityResult> UpdateAsync(RoleEditVM model);
