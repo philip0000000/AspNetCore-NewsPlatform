@@ -201,8 +201,9 @@ public class SubscriptionController : Controller
             var payment = new Payment
             {
                 PaymentProcessor = PaymentProcessor.Card,
-                SubscriptionId = Guid.NewGuid().ToString(),
-                PriceId = cardPaymentVM.Type,
+                SubscriptionId = $"s_{Guid.NewGuid()}",
+                CustomerId = $"c_{Guid.NewGuid()}",
+                PriceId = $"p_{cardPaymentVM.Type}",
                 PaidUntilUtc = currentPeriodEnd,
                 NextBillingUtc = currentPeriodEnd
             };

@@ -8,6 +8,7 @@ using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Globalization;
 
 public class AdminOperationsService : IAdminOperationsService
 {
@@ -113,7 +114,7 @@ public class AdminOperationsService : IAdminOperationsService
 
     public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize)
     {
-        var query = _userManager.Users
+        var query = _context.Users.AsNoTracking() // _userManager.Users
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.Payment)
             .Include(u => u.Subscriptions)
@@ -402,10 +403,11 @@ public class AdminOperationsService : IAdminOperationsService
             .OrderBy(g => g.Month)
             .ToListAsync();
         
+        var cultureInfo = new CultureInfo("en-US");
         var viewModel = new SubscriptionStatsVM();
         for (int m = 1; m <= 12; m++)
         {
-            viewModel.Labels.Add(new DateTime(2025, m, 1).ToString("MMMM"));
+            viewModel.Labels.Add(new DateTime(2025, m, 1).ToString("MMMM", cultureInfo));
             viewModel.Data.Add(0);
         }
 

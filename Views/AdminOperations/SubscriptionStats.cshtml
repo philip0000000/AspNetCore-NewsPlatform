@@ -48,6 +48,11 @@
 
                 <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">
                     <div>
+                        <div style="margin-left: 20rem;">
+                            <i id="decrease-year" class="bi bi-chevron-left me-1"></i>
+                                <span id="year">2020</span>
+                            <i id="increase-year" class="bi bi-chevron-right ms-1"></i>
+                        </div>
                         <canvas id="subsByMonthChart" class="w-75 h-75"></canvas>
                     </div>
                 </div>
@@ -115,16 +120,20 @@
 </script>
 
 <script>
-    async function loadSubsByMonthStats() {
-        const currentYear = new Date().getFullYear();
+    var year = new Date().getFullYear();
+    const yearElement = document.getElementById("year");
+    yearElement.innerHTML = year;
 
+    let subsChart = null;
+
+    async function loadSubsByMonthStats() {
         const response = await fetch('/AdminOperations/SubsByMonthStats', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            year: currentYear,
+            year: year,
           })
         });
 
@@ -132,12 +141,15 @@
 
         const ctx = document.getElementById('subsByMonthChart');
 
-        new Chart(ctx, {
+        if (subsChart)
+            subsChart.destroy();
+
+        subsChart = new Chart(ctx, {
           type: 'line',
           data: {
             labels: result.labels,
             datasets: [{
-              label: 'New Subscriptions by Month - Year ' + currentYear,
+              label: 'New Subscriptions by Month - Year ' + year,
               data:  result.data,
               fill: false,
               borderColor: 'rgb(75, 192, 192)',
@@ -157,6 +169,18 @@
           }
         });
     }
+
+    document.getElementById("decrease-year").addEventListener("click", function () {
+        year = year - 1;
+        yearElement.innerHTML = year;
+        loadSubsByMonthStats();
+    });
+
+    document.getElementById("increase-year").addEventListener("click", function () {
+        year = year + 1;
+        yearElement.innerHTML = year;
+        loadSubsByMonthStats();
+    });
 
     loadSubsByMonthStats();
 </script>
