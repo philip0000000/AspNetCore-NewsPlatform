@@ -114,7 +114,7 @@ public class AdminOperationsService : IAdminOperationsService
 
     public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize)
     {
-        var query = _userManager.Users
+        var query = _context.Users.AsNoTracking() // _userManager.Users
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.Payment)
             .Include(u => u.Subscriptions)
