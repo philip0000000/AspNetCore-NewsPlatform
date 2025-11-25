@@ -1,8 +1,9 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@using AFHP_NewsSite.Services.SubscriptionActions
+@using Microsoft.AspNetCore.Identity
 @using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
-
+@inject SubscriptionStatusService SubscriptionStatusService;
 
 @{
     var isAuthenticated = SignInManager.IsSignedIn(User);
@@ -16,11 +17,14 @@
     var isPrivilegedUser = isAdmin || isEditor || isWriter;
 
     var hasSubscription = User.HasClaim(c => c.Type == "Subscription");
-
-
-    var showSubscribeButton = isAuthenticated && !isPrivilegedUser && !hasSubscription;
+    //var showSubscribeButton = isAuthenticated && !isPrivilegedUser && !hasSubscription;
     var showDashboardButton = isPrivilegedUser;
-    var showMenuButton = isAuthenticated && !isPrivilegedUser && hasSubscription;
+    var showMenuButton = isAuthenticated && !isPrivilegedUser && hasSubscription;   
+    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
+    //var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>(); 
+    // UI logic
+    var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
+   
 }
 <!DOCTYPE html>
 <html lang="en">
