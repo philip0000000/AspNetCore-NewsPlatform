@@ -43,7 +43,7 @@
         }
         else if (User?.HasClaim("Subscription", "Basic") ?? false)
         {
-            <div class="alert alert-info mt-3">
+            <div class="alert alert-light mt-3">
                 <h4 class="fw-bold">Basic Subscription</h4>
                 <p>
                     You have access to most of our daily news coverage.
@@ -51,10 +51,10 @@
                 </p>
 
                 <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-success mt-2">Start Reading</button>
+                    <button type="submit" class="btn btn-danger mt-2">Start Reading</button>
                 </form>
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
+                    <button type="submit" class="btn btn-success mt-2">Change Your Plan</button>
                 </form>
                 <form asp-controller="Newsletter" asp-action="Manage" method="get" class="d-inline">
                     <button type="submit" class="btn btn-warning mt-2">Manage Newsletter</button>
@@ -68,7 +68,7 @@
         }
         else if (User?.HasClaim("Subscription", "Premium") ?? false)
         {
-            <div class="alert alert-success mt-3">
+            <div class="alert alert-primary mt-3">
                 <h4 class="fw-bold">Premium Subscription</h4>
                 <p>
                     Enjoy unlimited access to all articles, in‑depth analysis, and an <strong>ad‑free</strong> experience.
@@ -76,15 +76,15 @@
                 </p>
 
                 <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-info mt-2">Start Reading</button>
+                    <button type="submit" class="btn btn-danger mt-2">Start Reading</button>
                 </form>
 
                 <!-- Exclusive Analysis button -->
                 <form asp-controller="Analysis" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-secondary mt-2">View Exclusive Analysis</button>
+                    <button type="submit" class="btn btn-info mt-2">View Exclusive Analysis</button>
                 </form>
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-primary mt-2">Change Your Plan</button>
+                    <button type="submit" class="btn btn-success mt-2">Change Your Plan</button>
                 </form>
                 <form asp-controller="Newsletter" asp-action="Manage" method="get" class="d-inline">
                     <button type="submit" class="btn btn-warning mt-2">Manage Newsletter</button>
@@ -106,15 +106,15 @@
                 </p>
 
                 <form asp-controller="Home" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-info mt-2">Start Reading</button>
+                    <button type="submit" class="btn btn-danger mt-2">Start Reading</button>
                 </form>
 
                 <form asp-controller="Events" asp-action="Upcoming" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-success mt-2">View Upcoming Events</button>
+                    <button type="submit" class="btn btn-info mt-2">Upcoming Events & Exclusive Analysis</button>
                 </form>
 
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-dark mt-2">Change Your Plan</button>
+                    <button type="submit" class="btn btn-success mt-2">Change Your Plan</button>
                 </form>
                 <form asp-controller="Newsletter" asp-action="Manage" method="get" class="d-inline">
                     <button type="submit" class="btn btn-warning mt-2">Manage Newsletter</button>
