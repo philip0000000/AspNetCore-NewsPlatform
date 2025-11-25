@@ -1,5 +1,6 @@
 ﻿@{
     ViewBag.Title = "Weather";
+  
 }
 
 <style>
@@ -105,14 +106,18 @@
             <tr><td><strong>Wind Speed:</strong></td><td><span id="lblWindSpeed"></span> km/h</td></tr>
             <tr><td><strong>Date:</strong></td><td><span id="lblDate"></span></td></tr>
         </table>
+
         <!-- 📈 Historical Data Link -->
         <div class="history-link">
             <a id="historyLink" href="#" target="_blank">📈 View Historical Data</a>
         </div>
+
+      
+
     </div>
 </div>
 
-<script>
+@* <script>
     document.getElementById("btnSubmit").addEventListener("click", function () {
         const cityname = document.getElementById("txtCity").value.trim();
 
@@ -159,4 +164,65 @@
             }
         });
     });
+</script> 
+
+ *@
+
+@* NEW CODE BELOW*@
+<script>
+    document.getElementById("btnSubmit").addEventListener("click", function () {
+        const cityname = document.getElementById("txtCity").value.trim();
+
+        if (cityname.length === 0) {
+            alert("Please enter a city name.");
+            return;
+        }
+
+        $("#forecastResult").hide();
+
+        $.ajax({
+            url: "/Weather/WeatherDetail?city=" + encodeURIComponent(cityname),
+            type: "POST",
+            success: function (data) {
+                $("#lblCity").text(data.city);
+                $("#lblSummary").text(data.summary);
+                $("#lblDescription").text(data.summary);
+                $("#lblTempC").text(data.temperatureC);
+                $("#lblTempF").text(data.temperatureF);
+                $("#lblHumidity").text(data.humidity);
+                $("#lblWindSpeed").text(data.windSpeed);
+                $("#lblDate").text(new Date(data.date).toLocaleString());
+                $("#imgWeatherIconUrl").attr("src", data.icon.url);
+
+                // 🌈 Dynamic background based on summary
+                const summary = (data.summary || "").toLowerCase();
+                if (summary.includes("sun")) {
+                    document.body.style.background = "linear-gradient(to bottom, #FFD700, #FFFACD)";
+                } else if (summary.includes("cloud")) {
+                    document.body.style.background = "linear-gradient(to bottom, #B0C4DE, #f0f8ff)";
+                } else if (summary.includes("rain")) {
+                    document.body.style.background = "linear-gradient(to bottom, #778899, #d3d3d3)";
+                } else {
+                    document.body.style.background = "linear-gradient(to bottom, #87CEEB, #f0f8ff)";
+                }
+
+                // 📈 Show history link only for allowed cities
+                const allowedCities = ["Stockholm", "New York", "Tokyo", "Sydney", "Cape Town"];
+                if (allowedCities.includes(cityname)) {
+                    $("#historyLink")
+                        .attr("href", "/api/weatherstorage/historyview/" + encodeURIComponent(cityname))
+                        .parent().show();
+                } else {
+                    $("#historyLink").parent().hide();
+                }
+
+                $("#forecastResult").fadeIn();
+            },
+            error: function (xhr) {
+                alert("Error: " + xhr.responseText);
+            }
+        });
+    });
 </script>
+
+ 
