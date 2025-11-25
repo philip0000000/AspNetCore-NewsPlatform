@@ -120,15 +120,18 @@ public class UserService : IUserService
             .ToList();
 
         // TODO: Right now this is only an approximation
-        var totalMonthsSubscribed = 0m;
+        var totalDaysSubscribed = 0m;
         var totalSubscriptionRevenue = 0m;
         if (user.Subscriptions != null)
         {
+            var now = DateTime.UtcNow;
             foreach (var s in user.Subscriptions)
             {
-                var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
-                totalMonthsSubscribed += months;
-                totalSubscriptionRevenue += months * s.Price;
+                // var months = Math.Ceiling((decimal)(s.Payment.PaidUntilUtc - s.Created).TotalDays / 30m);
+                var endDate = s.Payment.PaidUntilUtc > now ? now : s.Payment.PaidUntilUtc;
+                var days = (decimal) (endDate - s.Created).TotalDays;
+                totalDaysSubscribed += days;
+                totalSubscriptionRevenue += (days / 30m) * s.Price; // Approximation
             }
         }
         
@@ -149,7 +152,7 @@ public class UserService : IUserService
             Claims = claimTexts,
             LatestSubscription = latestSubscription,
             HasActiveSubscription = latestSubscription?.IsActive == true && latestSubscription?.Expires > DateTime.UtcNow,
-            TotalMonthsSubscribed = (int) totalMonthsSubscribed,
+            TotalDaysSubscribed = (int) totalDaysSubscribed,
             TotalSubscriptionRevenue = totalSubscriptionRevenue,
         };
     }

@@ -29,7 +29,7 @@
         public List<string> Claims{ get; init; } = new();
 
         public Models.Subscription? LatestSubscription { get; set; }
-        public int TotalMonthsSubscribed { get; init; }
+        public int TotalDaysSubscribed { get; init; }
         public decimal TotalSubscriptionRevenue { get; init; }
     }
 
