@@ -7,6 +7,7 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 public class AdminOperationsService : IAdminOperationsService
 {
@@ -53,7 +54,20 @@ public class AdminOperationsService : IAdminOperationsService
 
     public async Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize)
     {
-        var query = _userManager.Users.AsQueryable();
+        var query = _context.Users.AsNoTracking();
+
+        // Filter any Role first
+        if (!role.IsNullOrEmpty())
+        {
+            var userRoles = _context.Set<IdentityUserRole<string>>();
+            //query = query
+            //    .Join(userRoles, u => u.Id, ur => ur.UserId, (u, ur) => new { User = u, UserRole = ur })
+            //    .Join(_context.Roles.Where(r => r.Name == role), x => x.UserRole.RoleId, r => r.Id, (x, r) => x.User)
+            //    .Distinct();
+            query = query.Where(u => userRoles
+                        .Any(ur => ur.UserId == u.Id &&
+                            _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == role)));
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(u => u.Email.Contains(search) || u.FirstName.Contains(search) || u.LastName.Contains(search));
@@ -74,14 +88,15 @@ public class AdminOperationsService : IAdminOperationsService
         foreach (var user in users)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            if (!string.IsNullOrEmpty(role) && !roles.Contains(role))
-                continue;
+            //if (!string.IsNullOrEmpty(role) && !roles.Contains(role))
+            //    continue;
 
             result.Add(new UserSummaryDto
             {
                 Id = user.Id,
                 Email = user.Email,
                 FullName = $"{user.FirstName} {user.LastName}",
+                RegistrationDate = user.RegistrationDate,
                 Roles = roles.ToList(),
                 IsActive = user.IsActive
             });

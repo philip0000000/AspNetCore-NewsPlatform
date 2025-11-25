@@ -4,6 +4,7 @@ using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Roles;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 
 namespace AFHP_NewsSite.Services.Claims_Roles
@@ -110,6 +111,16 @@ namespace AFHP_NewsSite.Services.Claims_Roles
             };
         }
 
+        public async Task<List<string>> GetAllRolesAsync()
+        {
+            var roles = await _roleManager.Roles.AsNoTracking()
+                .Where(r => r != null)
+                .Select(r => r.Name!)
+                .OrderBy(s => s)
+                .ToListAsync();
+
+            return roles;
+        }
 
         public async Task<(IdentityResult Result, string? RoleId)> CreateAsync(RoleCreateVM model)
         {
