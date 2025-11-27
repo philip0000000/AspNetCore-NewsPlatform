@@ -2,10 +2,13 @@
 using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services.Claims_Roles;
+using AFHP_NewsSite.Services.Payment;
+using AFHP_NewsSite.Services.SubscriptionActions;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Stripe;
 using System.Security.Claims;
 
 public class UserService : IUserService
@@ -289,21 +292,24 @@ public class UserService : IUserService
         user.IsActive = model.IsActive;
 
         // Optional: handle subscription stop flag
-        if (model.StopSubscription)
-        {
-            var activeSubscriptions = user.Subscriptions?
-                .Where(s => s.IsActive && s.Expires > DateTime.UtcNow)
-                .ToList();
+        // When getting user with userManager: Subscriptions is not included
+        // Any active Subscription should be refunded before inactivating User
+        // Admin can use /User/EditUserSubscription: "Cancel And Refund Current Subscription" button instead
+        //if (model.StopSubscription)
+        //{
+        //    var activeSubscriptions = user.Subscriptions?
+        //        .Where(s => s.IsActive && s.Expires > DateTime.UtcNow)
+        //        .ToList();
 
-            if (activeSubscriptions != null)
-            {
-                foreach (var sub in activeSubscriptions)
-                {
-                    sub.IsActive = false;
-                    //sub.CancelledDate = DateTime.UtcNow;
-                }
-            }
-        }
+        //    if (activeSubscriptions != null)
+        //    {
+        //        foreach (var sub in activeSubscriptions)
+        //        {
+        //            sub.IsActive = false;
+        //            //sub.CancelledDate = DateTime.UtcNow;
+        //        }
+        //    }
+        //}
 
         var result = await _userManager.UpdateAsync(user);
         return result.Succeeded;
