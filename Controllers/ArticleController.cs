@@ -109,6 +109,10 @@ namespace AFHP_NewsSite.Controllers
 
             bool hasPrivilegedRole = User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Writer");
 
+            // Check if the current user has already liked this article
+            string userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value!;
+            ViewBag.HasLiked = await _articleService.HasUserLikedAsync(id, userId);
+
             if (hasSubscription || hasPrivilegedRole)
                 return View("FullArticle", article);
 
@@ -196,6 +200,31 @@ namespace AFHP_NewsSite.Controllers
             };
 
             return articles;
+        }
+
+        // Add or remove a like for the article (AJAX only)
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> LikeAjax(int id)
+        {
+            // Get logged-in user ID
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (userId == null)
+                return Unauthorized();
+
+            // Toggle like and retrieve new state (true = liked, false = unliked)
+            var nowLiked = await _articleService.ToggleLikeAsync(id, userId);
+
+            // Recalculate new like count
+            var newLikeCount = _articleService.CountLikes(id);
+
+            // Return both new like state AND updated counter
+            return Json(new
+            {
+                likes = newLikeCount,
+                hasLiked = nowLiked
+            });
         }
     }
 }

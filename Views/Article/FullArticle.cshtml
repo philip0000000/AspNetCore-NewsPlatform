@@ -18,6 +18,7 @@
 
     <div class="row">
         <div class="col-md-8">
+
             <!-- Article Image -->
             <div class="mb-3">
                 <img src="@Model.ImageUrl" alt="@Model.Headline" class="img-fluid rounded shadow-sm" />
@@ -49,6 +50,29 @@
                 </div>
             }
 
+            @if (User.Identity.IsAuthenticated)
+            {
+                if (isArchived && !canViewArchived)
+                {
+                    @* Can not like archived article, only view *@
+                    <button class="btn btn-outline-secondary mt-2 mb-3" disabled>
+                        ♡ Like (Locked)
+                    </button>
+                }
+                else
+                {
+                    <!-- Hidden CSRF token for AJAX POST -->
+                    @Html.AntiForgeryToken()
+                    <!-- Like button -->
+                    <button id="likeBtn"
+                            class="btn @(ViewBag.HasLiked ? "btn-danger" : "btn-outline-danger") mt-2 mb-3"
+                            data-id="@Model.Id">
+                        @(ViewBag.HasLiked ? "♥ Unlike" : "♡ Like")
+                        (<span id="likeCount">@Model.Likes</span>)
+                    </button>
+                }
+            }
+
             <!-- Metadata -->
             <p class="text-muted small">
                 Published: @(Model.PublishedTime?.ToString("MMMM dd, yyyy") ?? "Not published") |
@@ -65,3 +89,40 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById("likeBtn")?.addEventListener("click", async function () {
+
+        const likeBtn = this; // FIX #1 – reference the clicked button
+
+        const articleId = likeBtn.getAttribute("data-id");
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        const response = await fetch("/Article/LikeAjax?id=" + articleId, {
+            method: "POST",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "RequestVerificationToken": token
+            }
+        });
+
+        if (!response.ok)
+            return;
+
+        const data = await response.json();
+
+        // FIX #2 — remove outdated DOM update
+        // document.getElementById("likeCount").textContent = data.likes;
+
+        if (data.hasLiked) {
+            likeBtn.classList.remove("btn-outline-danger");
+            likeBtn.classList.add("btn-danger");
+            likeBtn.innerHTML = `♥ Unlike (<span id="likeCount">${data.likes}</span>)`;
+        } else {
+            likeBtn.classList.remove("btn-danger");
+            likeBtn.classList.add("btn-outline-danger");
+            likeBtn.innerHTML = `♡ Like (<span id="likeCount">${data.likes}</span>)`;
+        }
+    });
+</script>

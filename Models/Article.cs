@@ -47,6 +47,8 @@ namespace AFHP_NewsSite.Models
 
         public int Views { get; set; } = 0;
 
+        // Stored like counter (cached). Real likes come from ArticleLikes table.
+        // This value is updated after each toggle so sorting stays fast.
         public int Likes { get; set; } = 0;
 
         [Required]

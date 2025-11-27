@@ -39,6 +39,11 @@ namespace AFHP_NewsSite.Services
         Task<(bool Ok, string? Error)> UpdateDraftAsync(int id, string userId, CreateArticleDto dto);
         Task<(bool Ok, string? Error)> SubmitDraftForReviewAsync(int id, string userId);
         Task<(bool Ok, string? Error)> DeleteDraftAsync(int id, string userId);
+
+        // For handling likes on articles
+        Task<bool> ToggleLikeAsync(int articleId, string userId);
+        Task<bool> HasUserLikedAsync(int articleId, string userId);
+        int CountLikes(int articleId);
     }
 }
 

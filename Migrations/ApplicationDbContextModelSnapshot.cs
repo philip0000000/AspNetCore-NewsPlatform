@@ -220,7 +220,32 @@ namespace AFHP_NewsSite.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Articles", (string)null);
+                    b.ToTable("Articles");
+                });
+
+            modelBuilder.Entity("AFHP_NewsSite.Models.ArticleLike", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ArticleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ArticleId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ArticleLikes");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.ArticleStatus", b =>
@@ -238,7 +263,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ArticleStatus", (string)null);
+                    b.ToTable("ArticleStatus");
 
                     b.HasData(
                         new
@@ -299,7 +324,7 @@ namespace AFHP_NewsSite.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.ClaimMaster", b =>
@@ -396,7 +421,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("HistoricalData", (string)null);
+                    b.ToTable("HistoricalData");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Payment", b =>
@@ -435,7 +460,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Payment", (string)null);
+                    b.ToTable("Payment");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
@@ -485,7 +510,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Subscriptions", (string)null);
+                    b.ToTable("Subscriptions");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.SubscriptionType", b =>
@@ -515,7 +540,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SubscriptionTypes", (string)null);
+                    b.ToTable("SubscriptionTypes");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.WeatherForecast", b =>
@@ -566,7 +591,7 @@ namespace AFHP_NewsSite.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("WeatherForecasts", (string)null);
+                    b.ToTable("WeatherForecasts");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -700,6 +725,25 @@ namespace AFHP_NewsSite.Migrations
                     b.Navigation("Author");
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("AFHP_NewsSite.Models.ArticleLike", b =>
+                {
+                    b.HasOne("AFHP_NewsSite.Models.Article", "Article")
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AFHP_NewsSite.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Article");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("AFHP_NewsSite.Models.Subscription", b =>
