@@ -230,7 +230,7 @@ namespace AFHP_NewsSite.Controllers
                     {
                         // Update old subscription
                         var now = DateTime.UtcNow;
-                        currentSubscription.IsActive = false;
+                        currentSubscription.IsActive = true; // If true, SubscriptionMaintenanceFunction will handle removing Claim
                         currentSubscription.Expires = now;
                         currentSubscription.Payment.NextBillingUtc = null;
                         currentSubscription.Payment.PaidUntilUtc = now;
