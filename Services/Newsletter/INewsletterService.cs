@@ -3,7 +3,7 @@
     public interface INewsletterService
     {
         // Subscription management
-        Task SubscribeAsync(string userId, string tier = "Basic", string? category = null);
+        Task SubscribeAsync(string userId, string email, string tier = "Basic", string? category = null);
         Task UnsubscribeAsync(string userId);
         Task<bool> IsSubscribedAsync(string userId);
 

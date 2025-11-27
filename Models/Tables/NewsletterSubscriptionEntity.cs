@@ -1,17 +1,20 @@
 ﻿using Azure;
 using Azure.Data.Tables;
 
+
 public class NewsletterSubscriptionEntity : ITableEntity
 {
     public string PartitionKey { get; set; } = "Newsletter";
-    public string RowKey { get; set; } = string.Empty; // Use UserId or Email
+    public string RowKey { get; set; } = string.Empty; // UserId
     public DateTimeOffset? Timestamp { get; set; }
     public ETag ETag { get; set; }
 
-    public bool IsSubscribed { get; set; }
-    public string Tier { get; set; } = "Basic"; // Basic, Premium, etc.
-    public string? Category { get; set; } // Tech, Finance, Lifestyle
-    public DateTime? SubscribedOn { get; set; }
+    public string Email { get; set; } = string.Empty;//Added email property
+    public bool IsSubscribed { get; set; } = true;
+    public string Tier { get; set; } = "Basic";
+    public string? Category { get; set; }
+    public DateTime? SubscribedOn { get; set; } = DateTime.UtcNow;
     public DateTime? UnsubscribedOn { get; set; }
 }
+
 
