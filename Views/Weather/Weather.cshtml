@@ -88,7 +88,14 @@
         <label for="txtCity"><strong>City Name:</strong></label>
         <input id="txtCity" type="text" placeholder="Enter city..." />
         <button id="btnSubmit">Get Weather Forecast</button>
+        <!-- FYI line -->
+        <p id="fyiNote" style="font-size:12px; color:#666; margin-top:8px;">
+            <i class="bi bi-info-circle-fill" style="color:#007acc;"> </i>Historical data is available only for 5 cities (Stockholm, New York, Tokyo, Sydney, Cape Town).
+            
+        </p>
+
     </div>
+    
     <div id="forecastResult" style="display:none;">
         <h2>Weather Forecast</h2>
         <table>
@@ -117,56 +124,6 @@
     </div>
 </div>
 
-@* <script>
-    document.getElementById("btnSubmit").addEventListener("click", function () {
-        const cityname = document.getElementById("txtCity").value.trim();
-
-        if (cityname.length === 0) {
-            alert("Please enter a city name.");
-            return;
-        }
-
-        $("#forecastResult").hide();
-
-        $.ajax({
-            url: "/Weather/WeatherDetail?city=" + encodeURIComponent(cityname),
-            type: "POST",
-            success: function (data) {
-                $("#lblCity").text(data.city);
-                $("#lblSummary").text(data.summary);
-                $("#lblDescription").text(data.summary);
-                $("#lblTempC").text(data.temperatureC);
-                $("#lblTempF").text(data.temperatureF);
-                $("#lblHumidity").text(data.humidity);
-                $("#lblWindSpeed").text(data.windSpeed);
-                $("#lblDate").text(new Date(data.date).toLocaleString());
-                $("#imgWeatherIconUrl").attr("src", data.icon.url);
-
-                // 🌈 Dynamic background based on summary
-                const summary = data.summary.toLowerCase();
-                if (summary.includes("sun")) {
-                    document.body.style.background = "linear-gradient(to bottom, #FFD700, #FFFACD)";
-                } else if (summary.includes("cloud")) {
-                    document.body.style.background = "linear-gradient(to bottom, #B0C4DE, #f0f8ff)";
-                } else if (summary.includes("rain")) {
-                    document.body.style.background = "linear-gradient(to bottom, #778899, #d3d3d3)";
-                } else {
-                    document.body.style.background = "linear-gradient(to bottom, #87CEEB, #f0f8ff)";
-                }
-
-                // 📈 Update history link dynamically
-                $("#historyLink").attr("href", "/api/weatherstorage/historyview/" + encodeURIComponent(cityname));
-
-                $("#forecastResult").fadeIn();
-            },
-            error: function (xhr) {
-                alert("Error: " + xhr.responseText);
-            }
-        });
-    });
-</script> 
-
- *@
 
 @* NEW CODE BELOW*@
 <script>
