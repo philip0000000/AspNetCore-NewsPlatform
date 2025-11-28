@@ -24,7 +24,7 @@ namespace AFHP_NewsSite.Components
         {
             var result = _context.Articles
                 .Include(a => a.Category)
-                .Where(a => a.IsEditorChoice == true)
+                .Where(a => a.ArticleStatusId == 4 && a.IsEditorChoice)
                 .ToList();
             return result;
         }

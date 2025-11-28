@@ -24,6 +24,7 @@ namespace AFHP_NewsSite.Components
         {
             var result = _context.Articles
                 .Include(a => a.Category)
+                .Where(a => a.ArticleStatusId == 4)
                 .OrderByDescending(a => a.PublishedTime)
                 .Take(5)
                 .ToList();
