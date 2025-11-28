@@ -33,6 +33,7 @@ public class WriterController : Controller
     }
 
     // delete draft article
+    [Authorize(Policy = "Article.DeleteOwnDraft")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -43,6 +44,7 @@ public class WriterController : Controller
     }
 
     // send draft to review
+    [Authorize(Policy = "Article.SubmitForReview")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SubmitForReview(int id)
@@ -53,6 +55,7 @@ public class WriterController : Controller
     }
 
     // show create draft form
+    [Authorize(Policy = "Article.Create")]
     [HttpGet]
     public IActionResult Create()
     {
@@ -62,6 +65,7 @@ public class WriterController : Controller
     }
 
     // save new draft
+    [Authorize(Policy = "Article.Create")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CreateArticleDto dto, string redirectTo = "list")
@@ -95,6 +99,7 @@ public class WriterController : Controller
     }
 
     // show edit draft form
+    [Authorize(Policy = "Article.EditOwn")]
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -123,6 +128,7 @@ public class WriterController : Controller
     }
 
     // save changes to draft
+    [Authorize(Policy = "Article.EditOwn")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, CreateArticleDto dto)
