@@ -3,6 +3,7 @@ using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.SubscriptionActions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -14,17 +15,20 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SubscriptionStatusService _subscriptionStatusService;
         private readonly PaymentProcessorHandler _paymentProcessorHandler;
+        private readonly IEmailSender _emailSender;
 
         public SubscriptionModel(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             SubscriptionStatusService subscriptionStatusService,
-            PaymentProcessorHandler paymentProcessorHandler)
+            PaymentProcessorHandler paymentProcessorHandler,
+            IEmailSender emailSender)
         {
             _context = context;
             _userManager = userManager;
             _subscriptionStatusService = subscriptionStatusService;
             _paymentProcessorHandler = paymentProcessorHandler;
+            _emailSender = emailSender;
         }
 
         [TempData]
@@ -105,6 +109,31 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                     currentPayment.NextBillingUtc = null;
                     _context.Subscriptions.Update(subscription);
                     await _context.SaveChangesAsync();
+
+                    var name = $"{user.FirstName} {user.LastName}";
+                    await _emailSender.SendEmailAsync(user.Email, "Cancelled AFHP News Subscription",
+    $@"
+        <div style='text-align:center; margin-bottom:20px;'>
+            <a href='https://afhpnewssite.azurewebsites.net/'>
+                <img src='https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png' 
+                     alt='AFHP News Logo' 
+                     style='max-width:150px; height:auto;' />
+            </a>
+        </div>
+
+        <h2 style='color:#0078d4; text-align:center;'>Cancelled Subscription</h2>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Hi <strong>{name}</strong>,
+        </p>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            This is a confirmation that you cancelled your {subscription.SubscriptionType.TypeName} subscription to AFHP News.<br>
+            You can still access subscription only content until {subscription.Expires.ToString("yyyy-MM-dd HH:mm")} UTC. <br>
+            If you change your mind, you can renew your subscription before that date. <br>
+            If it has already expired, you can easily start a new one anytime.
+        </p>
+
+        <p style='margin-top:20px;'><strong><em>Best regards,<br/>The AFHP News Team</em></strong></p>
+    ");
                 }
             }
             catch (Exception ex)
@@ -151,6 +180,29 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                     currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe and Card
                     _context.Subscriptions.Update(subscription);
                     await _context.SaveChangesAsync();
+
+                    var name = $"{user.FirstName} {user.LastName}";
+                    await _emailSender.SendEmailAsync(user.Email, "AFHP News Subscription",
+    $@"
+        <div style='text-align:center; margin-bottom:20px;'>
+            <a href='https://afhpnewssite.azurewebsites.net/'>
+                <img src='https://afhpnewssite.azurewebsites.net/context/images/screenshot%202025-10-15%20103611.png' 
+                     alt='AFHP News Logo' 
+                     style='max-width:150px; height:auto;' />
+            </a>
+        </div>
+
+        <h2 style='color:#0078d4; text-align:center;'>Continue Subscription</h2>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            Hi <strong>{name}</strong>,
+        </p>
+        <p style='font-family:Segoe UI, Arial, sans-serif; font-size:14px; color:#333;'>
+            This is a confirmation that you decided to continue your {subscription.SubscriptionType.TypeName} subscription to AFHP News.<br>
+            Thank you for choosing AFHP News as a source for reliable high-quality news.
+        </p>
+
+        <p style='margin-top:20px;'><strong><em>Best regards,<br/>The AFHP News Team</em></strong></p>
+    ");
                 }
             }
             catch (Exception ex)
