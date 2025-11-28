@@ -1,0 +1,43 @@
+﻿@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Personal Data";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold text-primary mb-4">
+        🔐 @ViewData["Title"]
+    </h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="alert alert-info shadow-sm mb-3">
+                Your account contains personal data that you have given us.
+                This page allows you to <strong>download</strong> or <strong>delete</strong> that data.
+            </div>
+
+            <div class="alert alert-warning shadow-sm mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <strong>Warning:</strong> Deleting this data will permanently remove your account, and this cannot be recovered.
+            </div>
+
+            <!-- Request Data -->
+            <form id="download-data" asp-page="DownloadPersonalData" method="post" class="mb-3">
+                <button class="btn btn-success shadow-sm " type="submit">
+                    📄 Request My Data
+                </button>
+            </form>
+
+            <!-- Delete Account -->
+            <a id="delete" asp-page="DeletePersonalData"
+               class="btn btn-danger shadow-sm">
+                🗑️ Delete My Account
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
