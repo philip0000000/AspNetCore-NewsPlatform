@@ -49,6 +49,12 @@ namespace AFHP_NewsSite.Controllers
             return View();
         }
 
+        public IActionResult Events()
+        {
+            return View();
+        }
+
+
         //Not used, will be used to display users with subscriptions in future
 
         [HttpGet]
