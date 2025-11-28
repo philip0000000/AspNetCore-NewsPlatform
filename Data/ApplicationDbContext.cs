@@ -15,6 +15,7 @@ namespace AFHP_NewsSite.Data
         }
 
         public DbSet<Article> Articles => Set<Article>();
+        public DbSet<ArticleLike> ArticleLikes => Set<ArticleLike>();
         public DbSet<Category> Categories => Set<Category>();
         public DbSet<Subscription> Subscriptions => Set<Subscription>();
         public DbSet<SubscriptionType> SubscriptionTypes => Set<SubscriptionType>();
@@ -29,6 +30,11 @@ namespace AFHP_NewsSite.Data
           
             // map to existing table name
             b.Entity<ClaimMaster>().ToTable("ClaimMaster");
+
+            // One like per user per article
+            b.Entity<ArticleLike>()
+                .HasIndex(x => new { x.ArticleId, x.UserId })
+                .IsUnique();
 
             // Link Subscription to ClaimMaster safely; prevent accidental cascade deletes
             b.Entity<Subscription>()

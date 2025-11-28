@@ -356,5 +356,76 @@ namespace AFHP_NewsSite.Services
             // Status successful
             return (true, null);
         }
+
+        public async Task<bool> ToggleLikeAsync(int articleId, string userId)
+        {
+            // Check if user already liked it
+            var like = await _context.ArticleLikes
+                .FirstOrDefaultAsync(x => x.ArticleId == articleId && x.UserId == userId);
+
+            if (like != null)
+                _context.ArticleLikes.Remove(like);
+            else
+                _context.ArticleLikes.Add(new ArticleLike { ArticleId = articleId, UserId = userId });
+
+            // Save changes for ArticleLike table
+            await _context.SaveChangesAsync();
+
+            // Now get the real count
+            var newCount = await _context.ArticleLikes
+                .CountAsync(x => x.ArticleId == articleId);
+
+            // Update Article.Likes so UI and Admin sort stays correct
+            var article = await _context.Articles.FindAsync(articleId);
+            if (article != null)
+            {
+                article.Likes = newCount;
+                await _context.SaveChangesAsync();
+            }
+
+            return true;
+        }
+
+        public async Task<bool> HasUserLikedAsync(int articleId, string userId)
+        {
+            // Check if user has a like "row in the db" for this article
+            return await _context.ArticleLikes
+                .AnyAsync(x => x.ArticleId == articleId && x.UserId == userId);
+        }
+
+        public int CountLikes(int articleId)
+        {
+            // Count how many "rows" belong to this article
+            return _context.ArticleLikes.Count(x => x.ArticleId == articleId);
+        }
+
+        /// <summary>
+        /// Recalculates like counters for all articles.
+        /// Real like values come from the ArticleLikes table.
+        /// This method updates the cached Likes field on each article,
+        /// so sorting and admin views stay correct.
+        /// Use this after bulk changes, seeds, or data fixes.
+        /// </summary>
+        /// <returns>Number of articles that were updated.</returns>
+        public async Task<int> RebuildAllLikeCountersAsync()
+        {
+            // Get all articles with their IDs
+            var articles = await _context.Articles.ToListAsync();
+
+            foreach (var article in articles)
+            {
+                // Count likes for this article (real source)
+                var count = await _context.ArticleLikes
+                    .CountAsync(x => x.ArticleId == article.Id);
+
+                // Update cached field
+                article.Likes = count;
+            }
+
+            // Save all changes in one write
+            await _context.SaveChangesAsync();
+
+            return articles.Count; // number of updated articles
+        }
     }
 }

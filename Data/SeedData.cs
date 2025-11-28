@@ -20,7 +20,7 @@ public static class SeedData
 
         // Allow seeding ONLY when:
         // * Environment is Development
-        // * AND we are using Local DB
+        // * and we are using Local DB
         if (!env.IsDevelopment() || useAzure)
         {
             logger.LogInformation("Skipping database seed: environment is not Development.");
@@ -43,6 +43,8 @@ public static class SeedData
             await LookupSeeder.SeedAsync(context);
             // Seed example articles for the news site
             await ArticleSeeder.SeedAsync(context, userManager);
+            // Seed likes for articles
+            await LikeSeeder.SeedLikesAsync(context, userManager);
         }
         catch (Exception ex)
         {
@@ -331,20 +333,16 @@ public static class SeedData
 
             // Views / Likes
             int views;
-            int likes;
+            int likes = 0;
 
             // Draft articles start with 0 views
             if (string.Equals(statusName, ArticleStatusIds.Draft, StringComparison.OrdinalIgnoreCase))
             {
                 views = 0;
-                likes = 0;
             }
             else
             {
                 views = _rand.Next(0, 5000);
-                likes = views == 0
-                    ? 0
-                    : _rand.Next(0, Math.Min(views + 1, 500)); // cannot exceed views
             }
 
             // Editor's choice: only for published, random 20 %

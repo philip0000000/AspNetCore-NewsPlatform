@@ -76,7 +76,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "A monitoring group will follow progress and report back to the council each year.\n\n" +
                         "Local community groups welcomed the decision but said they expect clear timelines and transparent communication. " +
                         "They also want the city to listen to tenants when the first projects start.",
-                    Views = 120, Likes = 14,
+                    Views = 120,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/389/1200/600.jpg?hmac=K6YEDKCWfpPeduX-MV1RNid_OSIocKBRmi38pmrxn8s",
                     CategoryId = categoryIds["Local"],
                     ArticleStatusId = publishedId,
@@ -98,7 +99,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Analysts said the data could lead to another rate hike if price growth does not slow down during the next quarter.\n\n" +
                         "Several market watchers pointed out that long-term expectations are still stable, " +
                         "but they warned that households will feel more pressure if wages do not keep up with rising prices.",
-                    Views = 260, Likes = 31,
+                    Views = 260,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/377/1200/600.jpg?hmac=L2euGITjFAWOQYWmMkf2Uc-k-Nnuuj8GFuIc4WP3GkQ",
                     CategoryId = categoryIds["Economy"],
                     ArticleStatusId = draftId,       // set as Draft
@@ -120,7 +122,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Both sides exchanged proposals on transit routes and long-term supply contracts, while smaller working groups met to discuss technical details.\n\n" +
                         "Observers say that even small steps would be seen as progress after months of limited contact. " +
                         "They expect follow-up sessions later this year if the current talks remain constructive.",
-                    Views = 80, Likes = 9,
+                    Views = 80,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/335/1200/600.jpg?hmac=2B-mg3DIIMZeUsd23BYooIIlbc79FT6gdp4AqaDx2ow",
                     CategoryId = categoryIds["Sweden"],
                     ArticleStatusId = publishedId,
@@ -142,7 +145,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "However, a quick counter-attack from the underdogs ended with a second goal and put the game out of reach.\n\n" +
                         "Supporters stayed in the stadium long after the final whistle, celebrating with flags and songs. " +
                         "Commentators called it one of the most memorable finals in recent years.",
-                    Views = 540, Likes = 78,
+                    Views = 540,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/301/1200/600.jpg?hmac=aPg4fX6wa9aXspE9vjlPYVGvlKXanmqJNv47bAXMl20",
                     CategoryId = categoryIds["Sport"],
                     ArticleStatusId = publishedId,
@@ -164,7 +168,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Ferries and some train services announced delays, and several outdoor events were cancelled or moved indoors.\n\n" +
                         "People living close to the shoreline were advised to follow updates closely and to have a simple plan ready " +
                         "in case power cuts or road closures occur during the peak of the storm.",
-                    Views = 870, Likes = 62,
+                    Views = 870,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/907/1200/600.jpg?hmac=DIl1GudqHy5ROyw-m2uKMJeYCuSkS9H9ugGnn6TZzDM",
                     CategoryId = categoryIds["Weather"],
                     ArticleStatusId = publishedId,
@@ -186,7 +191,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "The atmosphere was relaxed, and many people stayed until late to talk with neighbours and friends.\n\n" +
                         "Organisers said the festival is an important way to support small businesses and community groups. " +
                         "They also plan to expand the event next year with more workshops and student projects.",
-                    Views = 300, Likes = 25,
+                    Views = 300,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/980/1200/600.jpg?hmac=yuvkJs7Kli0UBpn_D3WO-14a8AAMa9xkaRGPuIuyyZE",
                     CategoryId = categoryIds["Local"],
                     ArticleStatusId = publishedId,
@@ -208,7 +214,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "At the same time, central banks remain careful and continue to watch inflation and wage trends.\n\n" +
                         "Economists warned that the recovery is not even and that some areas still face high energy costs and labour shortages. " +
                         "They stressed that long-term investment in skills and infrastructure will be needed to keep growth on track.",
-                    Views = 1550, Likes = 112,
+                    Views = 1550,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/1070/1200/600.jpg?hmac=MvQe1lH2C5sz8TXGRo0pMg2Pcbvri9rpG_rvoBFpqxw",
                     CategoryId = categoryIds["Economy"],
                     ArticleStatusId = archivedId,    // set as Archived
@@ -230,7 +237,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Speakers also highlighted the need to protect biodiversity and to adapt cities to more extreme weather.\n\n" +
                         "Participants agreed to meet again next year to compare results and share best practices. " +
                         "Observers noted that real success will depend on how quickly promised projects move from plans into daily life.",
-                    Views = 1340, Likes = 93,
+                    Views = 1340,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/306/1200/600.jpg?hmac=hGR20BvErdnidcDU98ksJEWOOF8WG7F7khY9unn-tKo",
                     CategoryId = categoryIds["Sweden"],
                     ArticleStatusId = publishedId,
@@ -252,7 +260,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Special attention will be given to areas where participation has been low in recent years.\n\n" +
                         "Organisers hope that the program will not only improve physical activity but also help young people build social networks " +
                         "and discover talents that they can develop further.",
-                    Views = 610, Likes = 47,
+                    Views = 610,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/328/1200/600.jpg?hmac=KevO962i44czFChQpRKyzKyL6g1I7KSr2BeWCmpjOTE",
                     CategoryId = categoryIds["Sport"],
                     ArticleStatusId = publishedId,
@@ -274,7 +283,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "They recommend that cities still prepare road services and public transport for sudden weather changes.\n\n" +
                         "Climate researchers are studying how changing wind patterns and ocean temperatures influence these trends. " +
                         "They say that better data will help planners adapt buildings, roads, and energy systems to future conditions.",
-                    Views = 780, Likes = 65,
+                    Views = 780,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/7/1200/600.jpg?hmac=9BZXw2Tg--BqxsEs_QtlArAbdjZ0i9kPoW9GM4O7LCs",
                     CategoryId = categoryIds["Weather"],
                     ArticleStatusId = publishedId,
@@ -296,7 +306,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Some businesses already report lower monthly costs after making small upgrades to lighting and heating.\n\n" +
                         "Business owners say that customers increasingly ask about climate-friendly options. " +
                         "They hope that clear labelling and open communication will help people make more sustainable choices in daily life.",
-                    Views = 420, Likes = 39,
+                    Views = 420,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/519/1200/600.jpg?hmac=Zq5glrSdUAn20hC7qhMmUp7L1mPVrXPrzAHawLyytSc",
                     CategoryId = categoryIds["Local"],
                     ArticleStatusId = publishedId,
@@ -318,7 +329,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "They also argued for investment in training programs so that workers can learn new skills.\n\n" +
                         "Several pilot projects are already running in Swedish cities, testing smart traffic lights, digital classrooms, " +
                         "and more efficient public services. The results will be shared with other countries later this year.",
-                    Views = 980, Likes = 70,
+                    Views = 980,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/219/1200/600.jpg?hmac=aTQ9PHyVp7R8bLOfdm_fsR-7Y-HumzGgSR-KhUunjEk",
                     CategoryId = categoryIds["Sweden"],
                     ArticleStatusId = publishedId,
@@ -340,7 +352,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "They also underlined that many roles now require a mix of technical and social skills.\n\n" +
                         "Unions and employers agreed that lifelong learning will be central in the coming decade. " +
                         "They asked governments to help make training more flexible for people who are already working full time.",
-                    Views = 1450, Likes = 120,
+                    Views = 1450,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/531/1200/600.jpg?hmac=faQbbfB4NAnY_z1y1Jouze00UN3qtxCQyWcsNH3l2ME",
                     CategoryId = categoryIds["Economy"],
                     ArticleStatusId = publishedId,
@@ -362,7 +375,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Some playgrounds will be rebuilt with softer surfaces and more inclusive play equipment.\n\n" +
                         "Local residents will be invited to suggest small changes and help with community planting days. " +
                         "The city hopes the refreshed parks will encourage more outdoor exercise and social activity.",
-                    Views = 370, Likes = 41,
+                    Views = 370,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/778/1200/600.jpg?hmac=je5rx-I7PiSP5anXMeTI2FAcoggubFub0mVpAi8W9lE",
                     CategoryId = categoryIds["World"],
                     ArticleStatusId = publishedId,
@@ -383,7 +397,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "The startup plans to work closely with local universities and other firms in the region. " +
                         "Early projects will look at smarter energy use in buildings, traffic optimisation, and tools for analysing large data sets.\n\n" +
                         "City officials say the hub is part of a broader strategy to attract innovative companies and create skilled jobs in western Sweden.",
-                    Views = 210, Likes = 19,
+                    Views = 210,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/12/1200/600.jpg?hmac=0UCMNVQzMiLFu8kYxu-imMRlUm_I-z1IkEa2ir2f0iY",
                     CategoryId = categoryIds["Economy"],
                     ArticleStatusId = publishedId,
@@ -404,7 +419,8 @@ namespace AFHP_NewsSite.Data.Seed
                         "Schools visit the gardens during term time so that children can learn about soil, insects, and the food cycle. " +
                         "Many families say that the project helps children eat more fresh food and spend more time outdoors.\n\n" +
                         "Organisers hope to add more raised beds, a small greenhouse, and regular weekend workshops for beginners.",
-                    Views = 190, Likes = 21,
+                    Views = 190,
+                    Likes = 0,
                     ImageUrl = "https://fastly.picsum.photos/id/816/1200/600.jpg?hmac=VK3PTo5SlSWGEaOGnJQjICZCfqy2ybC_KYFQa011QFU",
                     CategoryId = categoryIds["Local"],
                     ArticleStatusId = publishedId,
