@@ -79,9 +79,9 @@
                     <button type="submit" class="btn btn-danger mt-2">Start Reading</button>
                 </form>
 
-                <!-- Exclusive Analysis button -->
-                <form asp-controller="Analysis" asp-action="Index" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-info mt-2">View Exclusive Analysis</button>
+                
+                <form asp-controller="Analytics" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-info mt-2">View Exclusive Analytics</button>
                 </form>
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
                     <button type="submit" class="btn btn-success mt-2">Change Your Plan</button>
@@ -109,8 +109,11 @@
                     <button type="submit" class="btn btn-danger mt-2">Start Reading</button>
                 </form>
 
-                <form asp-controller="Events" asp-action="Upcoming" method="get" class="d-inline">
-                    <button type="submit" class="btn btn-info mt-2">Upcoming Events & Exclusive Analysis</button>
+                <form asp-controller="Analytics" asp-action="Index" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-info mt-2">View Exclusive Analytics</button>
+                </form>
+                <form asp-controller="User" asp-action="Events" method="get" class="d-inline">
+                    <button type="submit" class="btn btn-info mt-2">View Upcoming Events</button>
                 </form>
 
                 <form asp-controller="Subscription" asp-action="Index" method="get" class="d-inline">
