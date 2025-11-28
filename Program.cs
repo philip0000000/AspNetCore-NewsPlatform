@@ -50,6 +50,21 @@ namespace AFHP_NewsSite
                 .AddEntityFrameworkStores<ApplicationDbContext>();  // store users and roles in our database via EF Core
 
             builder.Services.AddControllersWithViews();
+            // Add claim rules for writer actions
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy("Article.Create",
+                    p => p.RequireClaim("Permission", "Article.Create"));
+
+                options.AddPolicy("Article.EditOwn",
+                    p => p.RequireClaim("Permission", "Article.EditOwn"));
+
+                options.AddPolicy("Article.DeleteOwnDraft",
+                    p => p.RequireClaim("Permission", "Article.DeleteOwnDraft"));
+
+                options.AddPolicy("Article.SubmitForReview",
+                    p => p.RequireClaim("Permission", "Article.SubmitForReview"));
+            });
             builder.Services.AddScoped<IArticleService, ArticleService>();
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
