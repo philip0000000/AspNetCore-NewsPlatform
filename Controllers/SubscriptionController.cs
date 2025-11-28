@@ -49,6 +49,10 @@ public class SubscriptionController : Controller
     }
 
     //Displays Subscription Options
+    public IActionResult Terms()
+    {
+        return View();
+    }
     public IActionResult Index()
     {
         return View();
