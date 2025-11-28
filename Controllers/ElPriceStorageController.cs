@@ -18,7 +18,7 @@ namespace AFHP_NewsSite.Controllers
         // HTML VIEW
         // -----------------------
         [HttpGet("")]
-        public async Task<IActionResult> Index(int count = 20)
+        public async Task<IActionResult> Index(int count = 50)
         {
             var snapshots = await _historyService.GetLatestSnapshotsAsync(count);
             return View(snapshots);
