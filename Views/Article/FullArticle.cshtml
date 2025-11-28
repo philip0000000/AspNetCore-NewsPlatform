@@ -50,7 +50,7 @@
                 </div>
             }
 
-            @if (User.Identity.IsAuthenticated)
+            @if (User.Identity.IsAuthenticated) @* User must have the right privilege to see the like button. *@
             {
                 if (isArchived && !canViewArchived)
                 {
@@ -78,7 +78,7 @@
                 Published: @(Model.PublishedTime?.ToString("MMMM dd, yyyy") ?? "Not published") |
                 Category: @Model.Category?.Name |
                 Views: @Model.Views |
-                Likes: @Model.Likes
+                Likes: <span id="metaLikes">@Model.Likes</span>
             </p>
 
             <!-- Editor’s Choice Badge -->
@@ -124,5 +124,8 @@
             likeBtn.classList.add("btn-outline-danger");
             likeBtn.innerHTML = `♡ Like (<span id="likeCount">${data.likes}</span>)`;
         }
+
+        // Update metadata like also.
+        document.getElementById("metaLikes").textContent = data.likes;
     });
 </script>
