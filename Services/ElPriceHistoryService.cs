@@ -62,7 +62,7 @@ namespace AFHP_NewsSite.Services
             }
         }
 
-        public async Task<IEnumerable<ElPriceViewModel>> GetLatestSnapshotsAsync(int count = 10)
+        public async Task<IEnumerable<ElPriceViewModel>> GetLatestSnapshotsAsync(int count = 50)
         {
             await EnsureTableAsync();
 
@@ -78,7 +78,7 @@ namespace AFHP_NewsSite.Services
             }
             // Sort descending by RowKey (timestamp) and take top N
             var latestEntities = entities
-                .OrderByDescending(e => e.RowKey)
+                .OrderByDescending(e => e.Date)
                 .Take(count);
             // Map to ElPriceViewModel and deserialize JSON
             var snapshots = latestEntities.Select(e => new ElPriceViewModel

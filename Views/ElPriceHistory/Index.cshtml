@@ -97,13 +97,13 @@
                         responsive: true,
                         plugins: {
                             legend: { position: 'top' },
-                            title: { display: true, text: 'Electricity Price History (EUR per Hour)' },
+                            title: { display: true, text: 'Electricity Price History (CT per Hour)' },
                             tooltip: { mode: 'index', intersect: false }
                         },
                         interaction: { mode: 'nearest', axis: 'x', intersect: false },
                         scales: {
                             x: { display: true, title: { display: true, text: 'Date & Hour' }, ticks: { maxRotation: 90, minRotation: 45 } },
-                            y: { display: true, title: { display: true, text: 'Price (EUR)' }, beginAtZero: false }
+                            y: { display: true, title: { display: true, text: 'Price (ct/kWh)' }, beginAtZero: false }
                         }
                     }
                 });
