@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
+using AFHP_NewsSite.Services.AI;
 
 namespace AFHP_NewsSite
 {
@@ -85,6 +86,9 @@ namespace AFHP_NewsSite
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
             builder.Services.AddTransient<IEmailSender, EmailSender>();
+
+            // AI Translation
+            builder.Services.AddTransient<TranslationService>();
 
             builder.Services.AddSingleton<PaymentProcessorHandler>();
 

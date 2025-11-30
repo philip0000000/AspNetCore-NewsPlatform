@@ -1,5 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.AI;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Articles;
 using Microsoft.AspNetCore.Authorization;
@@ -13,13 +14,16 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IArticleService _articleService;
         private readonly ICategoryService _categoryService;
+        private readonly TranslationService _translationService;
 
         public ArticleController(
             IArticleService articleService,
-            ICategoryService categoryService)
+            ICategoryService categoryService,
+            TranslationService translationService)
         {
             _articleService = articleService;
             _categoryService = categoryService;
+            _translationService = translationService;
         }
 
         // Admin Dashboard
@@ -114,7 +118,16 @@ namespace AFHP_NewsSite.Controllers
             ViewBag.HasLiked = await _articleService.HasUserLikedAsync(id, userId);
 
             if (hasSubscription || hasPrivilegedRole)
+            {
+                var inputList = new List<string>() { article.Headline, article.ContentSummary, article.Content };
+                var translations = await _translationService.Translate(inputList);
+
+                article.Headline = translations[0];
+                article.ContentSummary = translations[1];
+                article.Content = translations[2];
+
                 return View("FullArticle", article);
+            }
 
             return View("PreviewArticle", article);
         }
