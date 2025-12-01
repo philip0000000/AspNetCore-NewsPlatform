@@ -88,7 +88,7 @@ namespace AFHP_NewsSite
             builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             // AI Translation
-            builder.Services.AddTransient<TranslationService>();
+            builder.Services.AddTransient<ITranslationService, TranslationService>();
 
             builder.Services.AddSingleton<PaymentProcessorHandler>();
 
@@ -136,6 +136,16 @@ namespace AFHP_NewsSite
                 });
             }
 
+            // Needed for session state
+            builder.Services.AddDistributedMemoryCache();
+
+            builder.Services.AddSession(options =>
+            {
+                options.Cookie.HttpOnly = false;
+                options.Cookie.IsEssential = false;
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+            });
+
             var app = builder.Build();
 
             // Create a temporary service scope for database work
@@ -172,7 +182,7 @@ namespace AFHP_NewsSite
                         await SeedData.SeedStressArticlesAsync(services, addNumberOfArticles);
                     }
                 }
-            }
+            }            
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -190,6 +200,8 @@ namespace AFHP_NewsSite
             app.UseStaticFiles();
 
             app.UseRouting();
+
+            app.UseSession();
 
             app.UseAuthentication();
             app.UseAuthorization();

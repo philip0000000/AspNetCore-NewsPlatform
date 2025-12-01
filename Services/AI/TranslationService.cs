@@ -1,14 +1,14 @@
-﻿using Newtonsoft.Json;
+﻿using Humanizer.Localisation;
+using Newtonsoft.Json;
 using System.Text;
-using static System.Net.WebRequestMethods;
 
 namespace AFHP_NewsSite.Services.AI
 {
-    public class TranslationService
+    public class TranslationService : ITranslationService
     {
-        // private const string ENDPOINT = "https://gr14foundryservice.cognitiveservices.azure.com"; // Doesn't work (404)
-        // private const string ENDPOINT = "https://api.cognitive.microsofttranslator.com/"; // Works
-        private const string ENDPOINT = "https://gr14foundryservice.cognitiveservices.azure.com/translator/text/v3.0";
+        // private const string ENDPOINT = "https://afhpnewsfoundry.cognitiveservices.azure.com"; // Doesn't work (404)
+        // private const string ENDPOINT = "https://api.cognitive.microsofttranslator.com/"; // Works, Text Translation endpoint
+        private const string ENDPOINT = "https://afhpnewsfoundry.cognitiveservices.azure.com/translator/text/v3.0"; // Works, Document Translation endpoint
 
         // private const string ROUTE = "/translate?api-version=3.0&to=de&to=it&to=ja&to=th";
         private const string ROUTE = "/translate?api-version=3.0&from=en";
@@ -18,44 +18,49 @@ namespace AFHP_NewsSite.Services.AI
         // List of available languages
         // https://api.cognitive.microsofttranslator.com/languages?api-version=3.0
 
-        // Powershell:
+        // Test in Powershell:
         // Invoke-RestMethod -Method Post -Uri "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=en&to=zh-Hans" -Headers @{"<RESOURCE KEY>"; "Ocp-Apim-Subscription-Region"="swedencentral"} -ContentType "application/json; charset=UTF-8" -Body "[{`"Text`": `"Hello, what is your name?`"}]"
 
         private readonly IConfiguration _configuration;
         private readonly ILogger _logger;
+
+        private readonly string? _resourceKey = null;
+
         public TranslationService(
             IConfiguration configuration,
             ILogger<TranslationService> logger)
         {
             _configuration = configuration;
             _logger = logger;
+
+            _resourceKey = _configuration["AI:ResourceKey"];
         }
 
-        public async Task<List<string>> Translate(List<string> inputList, string language = "de") // sv = swedish, da = danish, nb = norwegian
+        // sv = swedish, da = danish, nb = norwegian, de = german
+        public async Task<List<string>> Translate(List<string> inputList, string language = "sv")
         {
-            var resourceKey = _configuration["Translation:ResourceKey"];
-            if (resourceKey == null)
+            if (_resourceKey == null)
                 return inputList;
 
             var route = $"{ROUTE}&to={language}";
-            var translation = await TranslateTextRequest(resourceKey, ENDPOINT, route, REGION, inputList);
+            var translation = await TranslateTextRequest(_resourceKey, ENDPOINT, route, REGION, inputList);
 
             return translation;
         }
 
-        //public async Task<string> Translate(string text, string language = "de") // sv = swedish, da = danish, nb = norwegian
-        //{
-        //    var resourceKey = _configuration["Translation:ResourceKey"];
-        //    if (resourceKey == null)
-        //        return text;
+        public async Task<string> Translate(string text, string language = "sv")
+        {
+            if (_resourceKey == null)
+                return text;
 
-        //    var route = $"{ROUTE}&to={language}";
-        //    var translation = await TranslateTextRequest(resourceKey, ENDPOINT, route, REGION, text);
+            var route = $"{ROUTE}&to={language}";
+            var translation = await TranslateTextRequest(_resourceKey, ENDPOINT, route, REGION, new List<string> { text });
 
-        //    return translation;
-        //}
+            return translation[0];
+        }
 
         // From Azure, refactored
+        // Supports List of strings to one language
         private async Task<List<string>> TranslateTextRequest(string resourceKey, string endpoint, string route, string region, List<string> inputList)
         {
             try
@@ -98,7 +103,7 @@ namespace AFHP_NewsSite.Services.AI
                     //    }
                     //}
 
-                    // Many strings to one languge
+                    // Many strings to one language
                     var outputList = new List<string>();
                     for (int i = 0; i < deserializedOutput.Length; i++)
                     {
@@ -124,7 +129,62 @@ namespace AFHP_NewsSite.Services.AI
 
             return inputList;
         }
+
+        public List<(string Name, string Code)> Languages { get; set; } =
+            new List<(string Name, string Code)>
+            {
+                ("Afrikaans", "af"),
+                ("Arabic", "ar"),
+                ("Bangla", "bn"),
+                ("Bosnian", "bs"),
+                ("Bulgarian", "bg"),
+                ("Catalan", "ca"),
+                ("Chinese Simplified", "zh-Hans"),
+                ("Croatian", "hr"),
+                ("Czech", "cs"),
+                ("Danish", "da"),
+                ("Dutch", "nl"),
+                ("Estonian", "et"),
+                ("Finnish", "fi"),
+                ("French", "fr"),
+                ("German", "de"),
+                ("Greek", "el"),
+                ("Hebrew", "he"),
+                ("Hindi", "hi"),
+                ("Hmong Daw", "mww"),
+                ("Hungarian", "hu"),
+                ("Icelandic", "is"),
+                ("Indonesian", "id"),
+                ("Italian", "it"),
+                ("Japanese", "ja"),
+                ("Klingon (Latin)", "tlh-Latn"),
+                ("Korean", "ko"),
+                ("Latvian", "lv"),
+                ("Lithuanian", "lt"),
+                ("Malay", "ms"),
+                ("Maltese", "mt"),
+                ("Norwegian", "nb"),
+                ("Persian", "fa"),
+                ("Polish", "pl"),
+                ("Portuguese (Brazil)", "pt"),
+                ("Romanian", "ro"),
+                ("Russian", "ru"),
+                ("Serbian (Latin)", "sr-Latn"),
+                ("Slovak", "sk"),
+                ("Slovenian", "sl"),
+                ("Spanish", "es"),
+                ("Swahili", "sw"),
+                ("Swedish", "sv"),
+                ("Tamil", "ta"),
+                ("Thai", "th"),
+                ("Turkish", "tr"),
+                ("Ukrainian", "uk"),
+                ("Urdu", "ur"),
+                ("Vietnamese", "vi"),
+                ("Welsh", "cy")
+            };
     }
+
 
     /// <summary>
     /// The C# classes that represents the JSON returned by the Translator Text API.

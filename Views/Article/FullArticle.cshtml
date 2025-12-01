@@ -1,4 +1,5 @@
-﻿@model AFHP_NewsSite.Models.Article
+﻿@using AFHP_NewsSite.Models
+@model AFHP_NewsSite.Models.Article
 
 @{
     // Privileged roles
@@ -7,8 +8,10 @@
     // Archived access: only if article is archived AND user is privileged OR has Premium Plus subscription
     bool canViewArchived = privilegedUser || User.HasClaim("Subscription", "Premium Plus");
 
-    // ArticleStatusId = 4 means Archived
-    bool isArchived = Model.ArticleStatusId == 4;
+    bool isArchived = Model.ArticleStatus.StatusName == ArticleStatusIds.Archived;
+
+    var languagesList = (List<SelectListItem>)ViewBag.LanguagesList;
+    var defaultOption = ViewBag.Language != null ? "English" : "Choose a Language";
 }
 
 <div class="container py-4">
@@ -85,6 +88,27 @@
             @if (Model.IsEditorChoice)
             {
                 <span class="badge bg-warning text-dark">Editor’s Choice</span>
+            }
+
+            @if (!isArchived || canViewArchived)
+            {
+                <form asp-controller="Article" asp-route-slug="@Model.Slug" asp-route-id="@Model.Id"
+                method="get" class="row g-2 align-items-end mt-3 mb-3">
+                    <div class="col-md-3">
+                        <select class="form-select" id="language" name="language" asp-items="@languagesList">
+                            <option value="en">@defaultOption</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-info w-100">Translate</button>
+                    </div>
+
+                    @if (User.HasClaim("Subscription", "Basic"))
+                    {
+                        <p class="text-muted small">Premium and Premium Plus subscribers have access to more languages.</p>
+                    }
+            </form>
             }
         </div>
     </div>
