@@ -8,18 +8,22 @@ namespace AFHP_NewsSite.Models
     public class ApplicationUser : IdentityUser
     {
         [Required]
+        [PersonalData]
         [Display(Name = "First name")]
         [StringLength(100)]
         public string FirstName { get; set; } = string.Empty;
 
         [Required]
+        [PersonalData]
         [Display(Name = "Last name")]
         [StringLength(100)]
         public string LastName { get; set; } = string.Empty;
 
+        [PersonalData]
         [DataType(DataType.Date)]
         public DateOnly? DOB { get; set; } // (Date of Birth)
 
+        [PersonalData]
         [DataType(DataType.DateTime)]
         [Display(Name = "Registration Date")]
         public DateTime RegistrationDate { get; set; } = DateTime.UtcNow;
