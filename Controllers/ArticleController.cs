@@ -1,11 +1,13 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.AI;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Articles;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -13,13 +15,16 @@ namespace AFHP_NewsSite.Controllers
     {
         private readonly IArticleService _articleService;
         private readonly ICategoryService _categoryService;
+        private readonly ITranslationService _translationService;
 
         public ArticleController(
             IArticleService articleService,
-            ICategoryService categoryService)
+            ICategoryService categoryService,
+            ITranslationService translationService)
         {
             _articleService = articleService;
             _categoryService = categoryService;
+            _translationService = translationService;
         }
 
         // Admin Dashboard
@@ -92,7 +97,7 @@ namespace AFHP_NewsSite.Controllers
         // Show full or preview article based on subscription
 
         [HttpGet("article/{slug}/{id:int}")] // Added SEO-friendly URL
-        public async Task<IActionResult> ArticleDetails(string slug, int id)
+        public async Task<IActionResult> ArticleDetails(string slug, int id, string? language)
         {
             if (string.IsNullOrWhiteSpace(slug) || id <= 0)
                 return BadRequest("Missing or invalid article slug or ID.");
@@ -114,7 +119,50 @@ namespace AFHP_NewsSite.Controllers
             ViewBag.HasLiked = await _articleService.HasUserLikedAsync(id, userId);
 
             if (hasSubscription || hasPrivilegedRole)
+            {
+                // Basic Subscription
+                var languages = new List<(string Name, string Code)>() { ("Swedish", "sv") };
+
+                // Premium + Premium Plus
+                if (hasPrivilegedRole || User.HasClaim("Subscription", "Premium") || User.HasClaim("Subscription", "Premium Plus"))
+                    languages = _translationService.Languages; // Get all languages
+
+                // Get selected language from Session
+                if (language.IsNullOrEmpty())
+                    language = HttpContext.Session.GetString("Language");
+                else
+                {
+                    if (language == "en") // Default
+                    {
+                        language = null;
+                        HttpContext.Session.Remove("Language");
+                    }
+                    else
+                        HttpContext.Session.SetString("Language", language!);
+                }
+                ViewBag.Language = language;
+
+                ViewBag.LanguagesList = languages
+                    .Select(l => new SelectListItem
+                    {
+                        Text = l.Name,
+                        Value = l.Code,
+                        Selected = l.Code == language
+                    })
+                    .ToList();
+
+                if (language != null && languages.Any(l => l.Code == language))
+                {
+                    var inputList = new List<string>() { article.Headline, article.ContentSummary, article.Content };
+                    var translations = await _translationService.Translate(inputList, language);
+
+                    article.Headline = translations[0];
+                    article.ContentSummary = translations[1];
+                    article.Content = translations[2];
+                }
+             
                 return View("FullArticle", article);
+            }
 
             return View("PreviewArticle", article);
         }
