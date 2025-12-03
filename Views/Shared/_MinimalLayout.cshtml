@@ -3,7 +3,7 @@
 @using AFHP_NewsSite.Models
 @inject UserManager<ApplicationUser> UserManager
 @inject SignInManager<ApplicationUser> SignInManager
-@inject SubscriptionStatusService SubscriptionStatusService;
+@inject ISubscriptionStatusService SubscriptionStatusService;
 
 @{
     var isAuthenticated = SignInManager.IsSignedIn(User);
@@ -20,7 +20,7 @@
     //var showSubscribeButton = isAuthenticated && !isPrivilegedUser && !hasSubscription;
     var showDashboardButton = isPrivilegedUser;
     var showMenuButton = isAuthenticated && !isPrivilegedUser && hasSubscription;   
-    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribe(user.Id);
+    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribeAsync(user.Id);
     //var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>(); 
     // UI logic
     var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);

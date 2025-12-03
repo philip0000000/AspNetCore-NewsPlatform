@@ -74,7 +74,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<IClaimsService, ClaimsService>();
             builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
-            builder.Services.AddScoped<SubscriptionStatusService>(); // Merge with SubscriptionRepository?
+            builder.Services.AddScoped<ISubscriptionStatusService, SubscriptionStatusService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
             builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
             builder.Services.AddScoped<IWeatherHistoryService, WeatherHistoryService>();

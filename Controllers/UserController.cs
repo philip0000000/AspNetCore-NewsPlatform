@@ -20,13 +20,13 @@ namespace AFHP_NewsSite.Controllers
         private readonly IUserService _userService;
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly Logger<UserController> _logger;
-        private readonly SubscriptionStatusService _subscriptionStatusService;
+        private readonly ISubscriptionStatusService _subscriptionStatusService;
         private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
         public UserController(
             IUserService userService,
             RoleManager<ApplicationRole> roleManager,
-            SubscriptionStatusService subscriptionStatusService,
+            ISubscriptionStatusService subscriptionStatusService,
             PaymentProcessorHandler paymentProcessorHandler)
         {
             _userService = userService;
@@ -220,7 +220,7 @@ namespace AFHP_NewsSite.Controllers
             {
                 if (action == "cancel")
                 {
-                    var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+                    var success = await paymentService.SetCancelAtPeriodEndAsync(currentPayment.SubscriptionId, true);
                     if (success)
                     {
                         // Update database
@@ -231,7 +231,7 @@ namespace AFHP_NewsSite.Controllers
 
                 if (action == "refund")
                 {
-                    var success = await paymentService.CancelAndRefund(currentPayment.SubscriptionId);
+                    var success = await paymentService.CancelAndRefundAsync(currentPayment.SubscriptionId);
                     if (success)
                     {
                         // Update old subscription

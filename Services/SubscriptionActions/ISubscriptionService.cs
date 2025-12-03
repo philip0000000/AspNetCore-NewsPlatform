@@ -1,4 +1,5 @@
-﻿using AFHP_NewsSite.ViewModels.Subscription;
+﻿using AFHP_NewsSite.Models;
+using AFHP_NewsSite.ViewModels.Subscription;
 
 namespace AFHP_NewsSite.Services.SubscriptionActions
 {
@@ -26,8 +27,10 @@ namespace AFHP_NewsSite.Services.SubscriptionActions
         Task<(bool IsSuccessful, string StatusMessage)> AssignClaimAndReaderRoleAsync(string userId, string subscriptionTypeName);
 
 
-            //TO DO
-            //Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
+        //TO DO
+        //Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId);
+
+        Task<SubscriptionType?> GetSubscriptionTypeAsync(string typeName);
     }
 
 }
