@@ -4,8 +4,8 @@
     {
         List<(string Name, string Code)> Languages { get; set; }
 
-        public Task<List<string>> Translate(List<string> inputList, string language = "sv");
+        public Task<List<string>> TranslateAsync(List<string> inputList, string language = "sv");
 
-        Task<string> Translate(string text, string language = "sv");
+        Task<string> TranslateAsync(string text, string language = "sv");
     }
 }

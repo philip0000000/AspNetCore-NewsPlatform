@@ -1,6 +1,6 @@
-﻿using AFHP_NewsSite.Data;
-using AFHP_NewsSite.Enums;
+﻿using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.SubscriptionActions;
@@ -323,7 +323,7 @@ public class SubscriptionController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfo paymentInfo)
+    public async Task<IActionResult> CreateStripeSubscription([FromBody] PaymentInfoDTO paymentInfo)
     {
         if (User?.Identity?.IsAuthenticated != true)
             return Json(new { success = false, message = "You must be logged in to subscribe!" });
@@ -529,19 +529,5 @@ public class SubscriptionController : Controller
         expDate = new DateTime(expDate.Year, expDate.Month, DateTime.DaysInMonth(expDate.Year, expDate.Month)); // End of Month
 
         return expDate >= DateTime.Today;
-    }
-
-    public record PaymentInfo
-    {
-        public required string paymentMethodId { get; set; }
-        public required string plan { get; set; }
-        public required AddressInfo address { get; set; }
-    }
-    public record AddressInfo
-    {
-        public string? line1 { get; set; }
-        public string? city { get; set; }
-        public string? postalCode { get; set; }
-        public string? country { get; set; }
     }
 }
