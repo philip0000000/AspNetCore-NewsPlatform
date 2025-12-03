@@ -5,9 +5,9 @@ namespace AFHP_NewsSite.Services.Payment
     public interface IPaymentManager
     {
         PaymentProcessor PaymentProcessor { get; }
-        Task<bool> SetCancelAtPeriodEnd(string subscriptionId, bool cancel);
-        Task<bool> CancelAndRefund(string subscriptionId);
-        Task<string?> GetCustomerPortalUrl(string customerId, string returnUrl);
-        Task<bool> CreatePlan(string planName, int newPrice);
+        Task<bool> SetCancelAtPeriodEndAsync(string subscriptionId, bool cancel);
+        Task<bool> CancelAndRefundAsync(string subscriptionId);
+        Task<string?> GetCustomerPortalUrlAsync(string customerId, string returnUrl);
+        Task<bool> CreatePlanAsync(string planName, int newPrice);
     }
 }

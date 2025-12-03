@@ -239,6 +239,15 @@ public class SubscriptionService : ISubscriptionService
         return sub?.SubscriptionType?.TypeName;
     }
 
+    // Used by SubscriptionController
+    public async Task<SubscriptionType?> GetSubscriptionTypeAsync(string typeName)
+    {
+        var subType = await _context.SubscriptionTypes
+            .FirstOrDefaultAsync(st => st.TypeName == typeName);
+
+        return subType;
+    }
+
     //TO DO
     //public async Task<(bool Success, string Message)> RemoveSubscriptionFromUserAsync(string userId)
     //{

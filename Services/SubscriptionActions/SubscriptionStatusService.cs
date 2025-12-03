@@ -1,6 +1,5 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
-using AFHP_NewsSite.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Services.SubscriptionActions
@@ -10,10 +9,10 @@ namespace AFHP_NewsSite.Services.SubscriptionActions
     // If a subscription is beyond the Expires date it should be set to IsActive = false (updated daily?)
     // The grace period is the time between Payment.NextBilling and Subscription.Expires
     //   Expires is Initially set to NextBilling + 3(?) days
-    // During and beyond the grace period if the user wants to subscribe again it will have to create a new subscription (new row in db)
+    // During and beyond the grace period if the user wants to subscribe again they will have to create a new subscription (new row in db)
     //   If subscribing again during the grace period, the previous subscription IsActive should be set to false
 
-    public class SubscriptionStatusService
+    public class SubscriptionStatusService : ISubscriptionStatusService
     {
         private readonly ApplicationDbContext _context;
         public SubscriptionStatusService(ApplicationDbContext context)
@@ -21,7 +20,7 @@ namespace AFHP_NewsSite.Services.SubscriptionActions
             _context = context;
         }
 
-        public async Task<List<Subscription>> GetUserSubscriptions(string userId)
+        public async Task<List<Subscription>> GetUserSubscriptionsAsync(string userId)
         {
             return await _context.Subscriptions
                 .Where(s => s.UserId == userId)
@@ -31,9 +30,9 @@ namespace AFHP_NewsSite.Services.SubscriptionActions
                 .ToListAsync();
         }
 
-        public async Task<bool> CanSubscribe(string userId)
+        public async Task<bool> CanSubscribeAsync(string userId)
         {
-            var subscriptions = await GetUserSubscriptions(userId);
+            var subscriptions = await GetUserSubscriptionsAsync(userId);
 
             return CanSubscribe(subscriptions);
         }
@@ -70,9 +69,9 @@ namespace AFHP_NewsSite.Services.SubscriptionActions
             return sub.IsActive && sub.IsPaid && payment.Cancelled && !payment.Expired;
         }
 
-        public async Task<bool> CanChangeSubscription(string userId, string newPlan)
+        public async Task<bool> CanChangeSubscriptionAsync(string userId, string newPlan)
         {
-            var subscriptions = await GetUserSubscriptions(userId);
+            var subscriptions = await GetUserSubscriptionsAsync(userId);
 
             return CanChangeSubscription(subscriptions, newPlan);
         }

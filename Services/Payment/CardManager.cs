@@ -6,22 +6,22 @@ namespace AFHP_NewsSite.Services.Payment
     {
         public PaymentProcessor PaymentProcessor => PaymentProcessor.Card;
         
-        public Task<bool> SetCancelAtPeriodEnd(string subscriptionId, bool cancel)
+        public Task<bool> SetCancelAtPeriodEndAsync(string subscriptionId, bool cancel)
         {
             return Task.FromResult(true);
         }
 
-        public Task<bool> CancelAndRefund(string subscriptionId)
+        public Task<bool> CancelAndRefundAsync(string subscriptionId)
         {
             return Task.FromResult(true);
         }
 
-        public Task<string?> GetCustomerPortalUrl(string customerId, string returnUrl)
+        public Task<string?> GetCustomerPortalUrlAsync(string customerId, string returnUrl)
         {
             return Task.FromResult<string?>(null);
         }
 
-        public Task<bool> CreatePlan(string planName, int newPrice)
+        public Task<bool> CreatePlanAsync(string planName, int newPrice)
         {
             return Task.FromResult(true);
         }

@@ -20,7 +20,7 @@ namespace AFHP_NewsSite.Services.Payment
 
         public PaymentProcessor PaymentProcessor => PaymentProcessor.Stripe;
 
-        public async Task<bool> SetCancelAtPeriodEnd(string subscriptionId, bool cancel)
+        public async Task<bool> SetCancelAtPeriodEndAsync(string subscriptionId, bool cancel)
         {
             try
             {
@@ -29,7 +29,7 @@ namespace AFHP_NewsSite.Services.Payment
                     CancelAtPeriodEnd = cancel
                 };
 
-                await _stripeService.SetCancelAtPeriodEnd(subscriptionId, cancelOptions);
+                await _stripeService.SetCancelAtPeriodEndAsync(subscriptionId, cancelOptions);
                 return true;
             }
             catch (StripeException ex)
@@ -39,11 +39,11 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<bool> CancelAndRefund(string subscriptionId)
+        public async Task<bool> CancelAndRefundAsync(string subscriptionId)
         {
             try
             {
-                await _stripeService.Cancel(subscriptionId);
+                await _stripeService.CancelAsync(subscriptionId);
                 return true;
             }
             catch (StripeException ex)
@@ -53,11 +53,11 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<string?> GetCustomerPortalUrl(string customerId, string returnUrl)
+        public async Task<string?> GetCustomerPortalUrlAsync(string customerId, string returnUrl)
         {
             try
             {
-                var portalUrl = await _stripeService.GetCustomerPortalUrl(customerId, returnUrl);
+                var portalUrl = await _stripeService.GetCustomerPortalUrlAsync(customerId, returnUrl);
                 return portalUrl;
             }
             catch (StripeException ex)
@@ -66,11 +66,11 @@ namespace AFHP_NewsSite.Services.Payment
                 return null;
             }
         }
-        public async Task<bool> CreatePlan(string planName, int newPrice)
+        public async Task<bool> CreatePlanAsync(string planName, int newPrice)
         {
             try
             {
-                await _stripeService.CreatePlan(planName, newPrice);
+                await _stripeService.CreatePlanAsync(planName, newPrice);
                 return true;
             }
             catch (StripeException ex)
@@ -97,11 +97,11 @@ namespace AFHP_NewsSite.Services.Payment
             };
         }
 
-        public async Task<string> CreateCustomer(CustomerCreateOptions customerOptions)
+        public async Task<string> CreateCustomerAsync(CustomerCreateOptions customerOptions)
         {
             try
             {
-                var customerId = await _stripeService.CreateCustomer(customerOptions);
+                var customerId = await _stripeService.CreateCustomerAsync(customerOptions);
                 _logger.LogInformation("Created Stripe Customer with id {CustomerId}", customerId);
 
                 return customerId;
@@ -113,11 +113,11 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<Stripe.Subscription> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
+        public async Task<Stripe.Subscription> CreateSubscriptionAsync(SubscriptionCreateOptions subscriptionOptions)
         {
             try
             {
-                var subscription = await _stripeService.CreateSubscription(subscriptionOptions);
+                var subscription = await _stripeService.CreateSubscriptionAsync(subscriptionOptions);
                 _logger.LogInformation("Created Stripe Subscription with id {SubscriptionId}", subscription.Id);
 
                 return subscription;
@@ -129,7 +129,7 @@ namespace AFHP_NewsSite.Services.Payment
             }
         }
 
-        public async Task<string?> UpdateCustomer(string customerId, CustomerUpdateOptions customerOptions)
+        public async Task<string?> UpdateCustomerAsync(string customerId, CustomerUpdateOptions customerOptions)
         {
             try
             {
@@ -142,14 +142,14 @@ namespace AFHP_NewsSite.Services.Payment
                     Customer = customerId
                 };
 
-                await _stripeService.AttachPaymentMethod(paymentMethodId, attachOptions);
+                await _stripeService.AttachPaymentMethodAsync(paymentMethodId, attachOptions);
 
-                var customer = await _stripeService.UpdateCustomer(customerId, customerOptions);
+                var customer = await _stripeService.UpdateCustomerAsync(customerId, customerOptions);
                 _logger.LogInformation("Updated Stripe Customer with id {CustomerId}", customerId);
 
                 // Extra step to delete old payment methods
                 // Maybe not really necessary
-                var existingMethods = await _stripeService.GetPaymentMethods(new PaymentMethodListOptions
+                var existingMethods = await _stripeService.GetPaymentMethodsAsync(new PaymentMethodListOptions
                 {
                     Customer = customerId,
                     Type = "card"
@@ -157,7 +157,7 @@ namespace AFHP_NewsSite.Services.Payment
                 foreach (var method in existingMethods)
                 {
                     if (method.Id != paymentMethodId)
-                        await _stripeService.DetachPaymentMethod(method.Id);
+                        await _stripeService.DetachPaymentMethodAsync(method.Id);
                 }
 
                 return customer.Id;

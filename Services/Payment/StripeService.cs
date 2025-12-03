@@ -20,14 +20,14 @@ namespace AFHP_NewsSite.Services.Payment
             _productService = new ProductService();
         }
 
-        public async Task SetCancelAtPeriodEnd(string subscriptionId, SubscriptionUpdateOptions cancelOptions)
+        public async Task SetCancelAtPeriodEndAsync(string subscriptionId, SubscriptionUpdateOptions cancelOptions)
         {
             var subscription = await _subscriptionService.UpdateAsync(subscriptionId, cancelOptions);
         }
 
         // Will cancel and refund
         // TODO: Test that refund works
-        public async Task Cancel(string subscriptionId)
+        public async Task CancelAsync(string subscriptionId)
         {
             // Prorates (gives credit)
             var cancelOptions = new SubscriptionCancelOptions
@@ -64,7 +64,7 @@ namespace AFHP_NewsSite.Services.Payment
         }
 
         // Get link to Strip Customer Portal
-        public async Task<string> GetCustomerPortalUrl(string customerId, string returnUrl)
+        public async Task<string> GetCustomerPortalUrlAsync(string customerId, string returnUrl)
         {
             var options = new SessionCreateOptions
             {
@@ -80,7 +80,7 @@ namespace AFHP_NewsSite.Services.Payment
         }
 
         // Create new Plan with price
-        public async Task<string> CreatePlan(string planName, int newPrice)
+        public async Task<string> CreatePlanAsync(string planName, int newPrice)
         {
             var productOptions = new ProductCreateOptions
             {
@@ -105,14 +105,14 @@ namespace AFHP_NewsSite.Services.Payment
 
         /////////////////////////////////////
 
-        public async Task<string> CreateCustomer(CustomerCreateOptions customerOptions)
+        public async Task<string> CreateCustomerAsync(CustomerCreateOptions customerOptions)
         {
             var customer = await _customerService.CreateAsync(customerOptions);
 
             return customer.Id;
         }
 
-        public async Task<Subscription?> CreateSubscription(SubscriptionCreateOptions subscriptionOptions)
+        public async Task<Subscription?> CreateSubscriptionAsync(SubscriptionCreateOptions subscriptionOptions)
         {
 
             var subscription = await _subscriptionService.CreateAsync(subscriptionOptions);
@@ -120,24 +120,24 @@ namespace AFHP_NewsSite.Services.Payment
             return subscription;
         }
 
-        public async Task<Customer> UpdateCustomer(string customerId, CustomerUpdateOptions customerOptions)
+        public async Task<Customer> UpdateCustomerAsync(string customerId, CustomerUpdateOptions customerOptions)
         {
             var customer = await _customerService.UpdateAsync(customerId, customerOptions);
 
             return customer;
         }
 
-        public async Task AttachPaymentMethod(string paymentMethodId, PaymentMethodAttachOptions attachOptions)
+        public async Task AttachPaymentMethodAsync(string paymentMethodId, PaymentMethodAttachOptions attachOptions)
         {
             await _paymentMethodService.AttachAsync(paymentMethodId, attachOptions);
         }
 
-        public async Task<StripeList<PaymentMethod>> GetPaymentMethods(PaymentMethodListOptions paymentListOptions)
+        public async Task<StripeList<PaymentMethod>> GetPaymentMethodsAsync(PaymentMethodListOptions paymentListOptions)
         {
             return await _paymentMethodService.ListAsync(paymentListOptions);
         }
 
-        public async Task DetachPaymentMethod(string paymentMethodId)
+        public async Task DetachPaymentMethodAsync(string paymentMethodId)
         {
             await _paymentMethodService.DetachAsync(paymentMethodId);
         }

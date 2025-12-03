@@ -2,7 +2,7 @@
 @using AFHP_NewsSite.Services.SubscriptionActions
 @using AFHP_NewsSite.ViewModels.Employee
 @model EditUserSubscriptionVM;
-@inject SubscriptionStatusService SubscriptionStatusService;
+@inject ISubscriptionStatusService SubscriptionStatusService;
 
 @{
     ViewData["Title"] = "Edit User Subscription";
@@ -17,7 +17,7 @@
             <h1 class="h4 fw-bold mb-1 text-primary">Edit Subscription for @Model.FullName</h1>
             <p class="text-muted small mb-0">Update the user's subscription.</p>
         </div>
-        @if (await SubscriptionStatusService.CanSubscribe(@Model.UserId))
+        @if (await SubscriptionStatusService.CanSubscribeAsync(@Model.UserId))
         {
             <div>
                 <a asp-controller="User" asp-action="CreateFreeTrial" class="btn btn-primary">

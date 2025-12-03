@@ -1,5 +1,5 @@
-using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.SubscriptionActions;
 using Microsoft.AspNetCore.Identity;
@@ -11,38 +11,41 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
 {
     public class SubscriptionModel : PageModel
     {
-        private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly SubscriptionStatusService _subscriptionStatusService;
-        private readonly PaymentProcessorHandler _paymentProcessorHandler;
+        private readonly ILogger<SubscriptionModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly ISubscriptionRepository _subscriptionRepository;
+        private readonly ISubscriptionStatusService _subscriptionStatusService;
+        private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
         public SubscriptionModel(
-            ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
-            SubscriptionStatusService subscriptionStatusService,
-            PaymentProcessorHandler paymentProcessorHandler,
-            IEmailSender emailSender)
+            ILogger<SubscriptionModel> logger,
+            IEmailSender emailSender,
+            ISubscriptionRepository subscriptionRepository,
+            ISubscriptionStatusService subscriptionStatusService,
+            PaymentProcessorHandler paymentProcessorHandler)
         {
-            _context = context;
             _userManager = userManager;
+            _logger = logger;
+            _emailSender = emailSender;
+            _subscriptionRepository = subscriptionRepository;
             _subscriptionStatusService = subscriptionStatusService;
             _paymentProcessorHandler = paymentProcessorHandler;
-            _emailSender = emailSender;
         }
 
         [TempData]
         public string StatusMessage { get; set; } = string.Empty;
 
-        public List<Models.Subscription> Subscriptions { get; set; } = new List<Models.Subscription>();
+        public List<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 
         public string? CustomerPortalUrl { get; set; } = null;
 
         public bool CanSubscribe() => _subscriptionStatusService.CanSubscribe(Subscriptions);
 
-        public bool CanCancel(Models.Subscription sub) => _subscriptionStatusService.CanCancel(sub);
+        public bool CanCancel(Subscription sub) => _subscriptionStatusService.CanCancel(sub);
 
-        public bool CanRenew(Models.Subscription sub) => _subscriptionStatusService.CanRenew(sub);
+        public bool CanRenew(Subscription sub) => _subscriptionStatusService.CanRenew(sub);
 
         public async Task<IActionResult> OnGetAsync()
         {
@@ -50,7 +53,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             if (user == null)
                 return NotFound($"Unable to load user with ID {_userManager.GetUserId(User)}");
 
-            Subscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+            Subscriptions = await _subscriptionStatusService.GetUserSubscriptionsAsync(user.Id);
 
             if (Subscriptions.Count > 0)
             {
@@ -58,7 +61,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 var currentPayment = subscription.Payment;
                 var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
 
-                var portalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+                var portalUrl = await paymentService.GetCustomerPortalUrlAsync(currentPayment.CustomerId, GetReturnUrl());
                 CustomerPortalUrl = portalUrl;
             }
 
@@ -83,7 +86,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            Subscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+            Subscriptions = await _subscriptionStatusService.GetUserSubscriptionsAsync(user.Id);
             if (Subscriptions.Count == 0 || Subscriptions[0].Payment.SubscriptionId != subscriptionId)
             {
                 StatusMessage = $"Could not find subscription with ID {subscriptionId}";
@@ -94,21 +97,20 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             var currentPayment = subscription.Payment;
             var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
 
-            CustomerPortalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+            CustomerPortalUrl = await paymentService.GetCustomerPortalUrlAsync(currentPayment.CustomerId, GetReturnUrl());
 
             if (!CanCancel(subscription))
                 return Page();
             
             try
             {
-                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, true);
+                var success = await paymentService.SetCancelAtPeriodEndAsync(currentPayment.SubscriptionId, true);
 
                 if (success)
                 {
                     // Update database
                     currentPayment.NextBillingUtc = null;
-                    _context.Subscriptions.Update(subscription);
-                    await _context.SaveChangesAsync();
+                    await _subscriptionRepository.UpdateAsync(subscription);
 
                     var name = $"{user.FirstName} {user.LastName}";
                     await _emailSender.SendEmailAsync(user.Email, "Cancelled AFHP News Subscription",
@@ -138,7 +140,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             }
             catch (Exception ex)
             {
-                // _logger.LogError("Unexpected exception: {Message}", ex.Message);
+                _logger.LogError("Unexpected exception: {Message}", ex.Message);
                 StatusMessage = $"Unexpected Error: {ex.Message}";
             }
 
@@ -154,7 +156,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
                 return Page();
             }
 
-            Subscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+            Subscriptions = await _subscriptionStatusService.GetUserSubscriptionsAsync(user.Id);
             if (Subscriptions.Count == 0 || Subscriptions[0].Payment.SubscriptionId != subscriptionId)
             {
                 StatusMessage = $"Could not find subscription with ID {subscriptionId}";
@@ -165,21 +167,20 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             var currentPayment = subscription.Payment;
             var paymentService = _paymentProcessorHandler.GetPaymentManager(currentPayment.PaymentProcessor);
 
-            CustomerPortalUrl = await paymentService.GetCustomerPortalUrl(currentPayment.CustomerId, GetReturnUrl());
+            CustomerPortalUrl = await paymentService.GetCustomerPortalUrlAsync(currentPayment.CustomerId, GetReturnUrl());
 
             if (!CanRenew(subscription))
                 return Page();
 
             try
             {
-                var success = await paymentService.SetCancelAtPeriodEnd(currentPayment.SubscriptionId, false);
+                var success = await paymentService.SetCancelAtPeriodEndAsync(currentPayment.SubscriptionId, false);
 
                 if (success)
                 {
                     // Update database
                     currentPayment.NextBillingUtc = subscription.Payment.PaidUntilUtc; // This is ok for Stripe and Card
-                    _context.Subscriptions.Update(subscription);
-                    await _context.SaveChangesAsync();
+                    await _subscriptionRepository.UpdateAsync(subscription);
 
                     var name = $"{user.FirstName} {user.LastName}";
                     await _emailSender.SendEmailAsync(user.Email, "AFHP News Subscription",
@@ -207,7 +208,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             }
             catch (Exception ex)
             {
-                // _logger.LogError("Unexpected exception: {Message}", ex.Message);
+                _logger.LogError("Unexpected exception: {Message}", ex.Message);
                 StatusMessage = $"Unexpected Error: {ex.Message}";
             }
 

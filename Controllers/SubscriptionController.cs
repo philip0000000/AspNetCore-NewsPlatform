@@ -1,14 +1,14 @@
 ﻿using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Enums;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services.Payment;
-using AFHP_NewsSite.ViewModels.Payment;
 using AFHP_NewsSite.Services.SubscriptionActions;
+using AFHP_NewsSite.ViewModels.Payment;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Stripe;
 using System.Globalization;
 using System.Security.Claims;
@@ -18,34 +18,36 @@ public class SubscriptionController : Controller
     private const int GRACE_PERIOD = 3; // TODO: 3 Days
 
     private readonly UserManager<ApplicationUser> _userManager;
-
-    private readonly IEmailSender _emailSender;
-    private readonly ApplicationDbContext _context;
-    private readonly ILogger<SubscriptionController> _logger;
-    private readonly IAntiforgery _antiforgery;
-    private readonly SubscriptionStatusService _subscriptionStatusService;
-    private readonly PaymentProcessorHandler _paymentProcessorHandler;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly ILogger<SubscriptionController> _logger;
+    private readonly IEmailSender _emailSender;
+    private readonly IAntiforgery _antiforgery;
+    private readonly ISubscriptionService _subscriptionService;
+    private readonly ISubscriptionRepository _subscriptionRepository;
+    private readonly ISubscriptionStatusService _subscriptionStatusService;
+    private readonly PaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
-        ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
         ILogger<SubscriptionController> logger,
         IEmailSender emailSender,
         IAntiforgery antiforgery,
-        SubscriptionStatusService subscriptionStatusService,
-        PaymentProcessorHandler paymentProcessorHandler,
-        SignInManager<ApplicationUser> signInManager
+        ISubscriptionService subscriptionService,
+        ISubscriptionRepository subscriptionRepository,
+        ISubscriptionStatusService subscriptionStatusService,
+        PaymentProcessorHandler paymentProcessorHandler
       )
     {
-        _context = context;
         _userManager = userManager;
+        _signInManager = signInManager;
         _logger = logger;
         _emailSender = emailSender;
         _antiforgery = antiforgery;
+        _subscriptionService = subscriptionService;
+        _subscriptionRepository = subscriptionRepository;
         _subscriptionStatusService = subscriptionStatusService;
         _paymentProcessorHandler = paymentProcessorHandler;
-        _signInManager = signInManager;
     }
 
     //Displays Subscription Options
@@ -178,11 +180,19 @@ public class SubscriptionController : Controller
             return PartialView("_CardPaymentForm", cardPaymentVM);
         }
 
+        var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
+        var subscriptionType = await _subscriptionService.GetSubscriptionTypeAsync(typeName);
+        if (subscriptionType == null)
+        {
+            ModelState.AddModelError(string.Empty, "Wrong type of subscription");
+            return PartialView("_CardPaymentForm", cardPaymentVM);
+        }
+
         // SubscriptionType and Payment included
-        var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+        var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptionsAsync(user.Id);
 
         // This will deny changing to the same plan
-        if (await _subscriptionStatusService.CanChangeSubscription(user.Id, cardPaymentVM.Type))
+        if (await _subscriptionStatusService.CanChangeSubscriptionAsync(user.Id, cardPaymentVM.Type))
         {
             var cancelled = await CancelSubscriptionAsync(userSubscriptions.FirstOrDefault());
             if (!cancelled)
@@ -193,7 +203,7 @@ public class SubscriptionController : Controller
         }
 
         // CanSubscribe will always be true if the old subscription was terminated above 
-        if (!await _subscriptionStatusService.CanSubscribe(user.Id))
+        if (!await _subscriptionStatusService.CanSubscribeAsync(user.Id))
         {
             ModelState.AddModelError(string.Empty, "Cannot subscribe, check if you already have a subscription");
             return PartialView("_CardPaymentForm", cardPaymentVM);
@@ -212,9 +222,6 @@ public class SubscriptionController : Controller
                 NextBillingUtc = currentPeriodEnd
             };
 
-            var typeName = cardPaymentVM.Type; // .Replace(" FirstMonth", "");
-            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
-
             var sub = new AFHP_NewsSite.Models.Subscription
             {
                 User = user,
@@ -226,8 +233,7 @@ public class SubscriptionController : Controller
                 Payment = payment
             };
 
-            _context.Subscriptions.Add(sub);
-            await _context.SaveChangesAsync();
+            await _subscriptionRepository.AddAsync(sub);
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
@@ -295,7 +301,7 @@ public class SubscriptionController : Controller
         {
             var previousPaymentProcessor = currentSubscription.Payment.PaymentProcessor;
             IPaymentManager previousPaymentManager = _paymentProcessorHandler.GetPaymentManager(previousPaymentProcessor);
-            var success = await previousPaymentManager.CancelAndRefund(currentSubscription.Payment.SubscriptionId);
+            var success = await previousPaymentManager.CancelAndRefundAsync(currentSubscription.Payment.SubscriptionId);
             if (!success)
                 // return Json(new { success = false, message = "Could not cancel previous subscription, try again later" });
                 return false;
@@ -307,8 +313,7 @@ public class SubscriptionController : Controller
             currentSubscription.Payment.NextBillingUtc = null;
             currentSubscription.Payment.PaidUntilUtc = now;
 
-            _context.Subscriptions.Update(currentSubscription);
-            await _context.SaveChangesAsync();
+            await _subscriptionRepository.UpdateAsync(currentSubscription);
 
             _logger.LogInformation("Cancelled previous Subscription");
         }
@@ -327,11 +332,16 @@ public class SubscriptionController : Controller
         if (user == null)
             return Json(new { success = false, message = "Could not find User" });
 
+        var typeName = paymentInfo.plan;
+        var subscriptionType = await _subscriptionService.GetSubscriptionTypeAsync(typeName);
+        if (subscriptionType == null)
+            return Json(new { success = false, message = "Wrong type of subscription" });
+
         // SubscriptionType and Payment included
-        var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptions(user.Id);
+        var userSubscriptions = await _subscriptionStatusService.GetUserSubscriptionsAsync(user.Id);
         
         // This will deny changing to the same plan
-        if (await _subscriptionStatusService.CanChangeSubscription(user.Id, paymentInfo.plan))
+        if (await _subscriptionStatusService.CanChangeSubscriptionAsync(user.Id, paymentInfo.plan))
         {
             var cancelled = await CancelSubscriptionAsync(userSubscriptions.FirstOrDefault());
             if (!cancelled)
@@ -339,7 +349,7 @@ public class SubscriptionController : Controller
         }
 
         // CanSubscribe will always be true if the old subscription was terminated above 
-        if (!await _subscriptionStatusService.CanSubscribe(user.Id))
+        if (!await _subscriptionStatusService.CanSubscribeAsync(user.Id))
             return Json(new { success = false, message = "Cannot subscribe, check if you already have a subscription" });
 
         // TODO: If User is a first time subscriber: switch from "Basic" to "Basic FirstMonth" etc? Also see .Replace below
@@ -364,7 +374,6 @@ public class SubscriptionController : Controller
             // Find the Users latest Stripe Customer Id
             string? stripeCustomerId = userSubscriptions
                 .Where(s => s.Payment.PaymentProcessor == PaymentProcessor.Stripe)
-                // .OrderByDescending(s => s.Created)
                 .FirstOrDefault()
                 ?.Payment.CustomerId;
 
@@ -383,7 +392,7 @@ public class SubscriptionController : Controller
                     Address = address,
                 };
 
-                stripeCustomerId = await paymentManager.UpdateCustomer(stripeCustomerId, updateOptions);
+                stripeCustomerId = await paymentManager.UpdateCustomerAsync(stripeCustomerId, updateOptions);
             }
 
             // Either new customer or update failed
@@ -403,7 +412,7 @@ public class SubscriptionController : Controller
                     Address = address
                 };
 
-                stripeCustomerId = await paymentManager.CreateCustomer(customerOptions);
+                stripeCustomerId = await paymentManager.CreateCustomerAsync(customerOptions);
             }
 
             var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
@@ -420,7 +429,7 @@ public class SubscriptionController : Controller
                 Expand = new List<string> { "latest_invoice", "latest_invoice.payment_intent" }
             };
 
-            var stripeSubscription = await paymentManager.CreateSubscription(subscriptionOptions);
+            var stripeSubscription = await paymentManager.CreateSubscriptionAsync(subscriptionOptions);
 
 
             // NOTE: There is a chance that creating Stripe customer/subscription succeeds,
@@ -446,9 +455,6 @@ public class SubscriptionController : Controller
             //   Easier: Display a Refresh button to the user?
             // If isPaid = true: should set any previous subscription to IsActive = false
 
-            var typeName = paymentInfo.plan; // .Replace(" FirstMonth", "");
-            var subscriptionType = await _context.SubscriptionTypes.FirstAsync(st => st.TypeName == typeName);
-
             // TODO: If stripePrice != subscriptionType.Price we need to update Stripe with that price
             var stripePrice = stripeSubscription.Items.Data[0].Price.UnitAmountDecimal / 100 ?? 1;
 
@@ -463,8 +469,7 @@ public class SubscriptionController : Controller
                 Payment = payment
             };
 
-            _context.Subscriptions.Add(sub);
-            await _context.SaveChangesAsync();
+            await _subscriptionRepository.AddAsync(sub);
 
             _logger.LogInformation("Saved new Subscription and Payment to database");
 
