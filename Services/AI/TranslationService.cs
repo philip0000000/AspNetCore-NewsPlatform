@@ -37,31 +37,31 @@ namespace AFHP_NewsSite.Services.AI
         }
 
         // sv = swedish, da = danish, nb = norwegian, de = german
-        public async Task<List<string>> Translate(List<string> inputList, string language = "sv")
+        public async Task<List<string>> TranslateAsync(List<string> inputList, string language = "sv")
         {
             if (_resourceKey == null)
                 return inputList;
 
             var route = $"{ROUTE}&to={language}";
-            var translation = await TranslateTextRequest(_resourceKey, ENDPOINT, route, REGION, inputList);
+            var translation = await TranslateTextRequestAsync(_resourceKey, ENDPOINT, route, REGION, inputList);
 
             return translation;
         }
 
-        public async Task<string> Translate(string text, string language = "sv")
+        public async Task<string> TranslateAsync(string text, string language = "sv")
         {
             if (_resourceKey == null)
                 return text;
 
             var route = $"{ROUTE}&to={language}";
-            var translation = await TranslateTextRequest(_resourceKey, ENDPOINT, route, REGION, new List<string> { text });
+            var translation = await TranslateTextRequestAsync(_resourceKey, ENDPOINT, route, REGION, new List<string> { text });
 
             return translation[0];
         }
 
         // From Azure, refactored
         // Supports List of strings to one language
-        private async Task<List<string>> TranslateTextRequest(string resourceKey, string endpoint, string route, string region, List<string> inputList)
+        private async Task<List<string>> TranslateTextRequestAsync(string resourceKey, string endpoint, string route, string region, List<string> inputList)
         {
             try
             {

@@ -154,7 +154,7 @@ namespace AFHP_NewsSite.Controllers
                 if (language != null && languages.Any(l => l.Code == language))
                 {
                     var inputList = new List<string>() { article.Headline, article.ContentSummary, article.Content };
-                    var translations = await _translationService.Translate(inputList, language);
+                    var translations = await _translationService.TranslateAsync(inputList, language);
 
                     article.Headline = translations[0];
                     article.ContentSummary = translations[1];

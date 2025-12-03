@@ -1,5 +1,5 @@
 ﻿using AFHP_NewsSite.Models;
-using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
@@ -99,7 +99,7 @@ namespace AFHP_NewsSite.Controllers
         [HttpPost]
         public async Task<IActionResult> SubsByMonthStats([FromBody] StatsDTO input)
         {
-            var viewModel = await _adminService.GetSubsByMonthStatsAsync(input.year ?? 2025);
+            var viewModel = await _adminService.GetSubsByMonthStatsAsync(input.year ?? DateTime.UtcNow.Year);
 
             return Json(new
             {
@@ -123,11 +123,6 @@ namespace AFHP_NewsSite.Controllers
 
             return View(users);
         }
-    }
-
-    public record StatsDTO
-    {
-        public int? year { get; set; }
     }
 }
 
