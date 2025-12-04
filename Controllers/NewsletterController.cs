@@ -1,4 +1,6 @@
-﻿using AFHP_NewsSite.Models;
+﻿
+using AFHP_NewsSite.Enums;
+using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Services;
 using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Newsletter;
@@ -33,7 +35,7 @@ public class NewsletterController : Controller
     public async Task<IActionResult> Manage()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || string.IsNullOrWhiteSpace(user.Id))
+        if (user?.Id == null)
             return RedirectToAction("Index", "Home");
 
         var userDetails = await _userService.GetUserDetailsAsync(user.Id);
@@ -42,20 +44,64 @@ public class NewsletterController : Controller
 
         var isSubscribed = await _newsletterService.IsSubscribedAsync(user.Id);
 
+        NewsletterSubscriptionEntity? subscription = null;
+        if (isSubscribed)
+        {
+            try
+            {
+                var response = await _newsletterService.GetSubscribersAsync();
+                subscription = response.FirstOrDefault(s => s.RowKey == user.Id);
+            }
+            catch
+            {
+                subscription = null;
+            }
+        }
+
         return View(new NewsletterViewModel
         {
             IsSubscribed = isSubscribed,
-            UserDetails = userDetails
+            UserDetails = userDetails,
+            Tier = subscription?.Tier ?? SubscriptionTier.Basic,
+            Category = subscription?.Category ?? NewsletterCategory.Local
         });
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Manage(NewsletterViewModel model)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user?.Id == null)
+            return RedirectToAction("Index", "Home");
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        // ✅ Force Basic tier for all non-admin users
+        if (User?.HasClaim("Subscription", "Basic") ?? false)
+        {
+            model.Tier = SubscriptionTier.Basic;
+        }
+
+        await _newsletterService.UpdateSubscriptionAsync(user.Id, model.Tier, model.Category);
+
+        TempData["Message"] = "✅ Your personalization has been updated.";
+        return RedirectToAction("Manage");
+    }
+
+
 
     // POST: /Newsletter/ToggleNewsletter
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ToggleNewsletter(bool subscribe, string tier = "Basic", string? category = null)
+    public async Task<IActionResult> ToggleNewsletter(
+        bool subscribe,
+        SubscriptionTier tier = SubscriptionTier.Basic,
+        NewsletterCategory category = NewsletterCategory.Local)
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null || string.IsNullOrWhiteSpace(user.Email))
+        if (string.IsNullOrWhiteSpace(user?.Email))
             return RedirectToAction("Index", "Home");
 
         var userDetails = await _userService.GetUserDetailsAsync(user.Id);
@@ -64,13 +110,25 @@ public class NewsletterController : Controller
 
         if (subscribe)
         {
+            var entity = new NewsletterSubscriptionEntity
+            {
+                RowKey = user.Id,
+                Email = user.Email,
+                Tier = tier,
+                Category = category,
+                IsSubscribed = true,
+                SubscribedOn = DateTime.UtcNow
+            };
+
             await _newsletterService.SubscribeAsync(user.Id, user.Email, tier, category);
             await _newsletterService.SendConfirmationEmailAsync(user.Email, true, tier);
+
             return View("NewsletterSubscribed");
         }
 
         await _newsletterService.UnsubscribeAsync(user.Id);
         await _newsletterService.SendConfirmationEmailAsync(user.Email, false);
+
         return View("NewsletterUnsubscribed");
     }
 
@@ -85,7 +143,9 @@ public class NewsletterController : Controller
             var mostViewed = await _analyticsService.GetMostViewedArticlesAsync();
             var mostLiked = await _analyticsService.GetMostLikedArticlesAsync();
 
-            return _templateService.BuildWeeklyDigest(sub, userDetails, mostViewed, mostLiked);
+            // ✅ Now returns NewsletterDigestResult
+            var digest = _templateService.BuildWeeklyDigest(sub, userDetails, mostViewed, mostLiked);
+            return digest.HtmlContent;
         });
 
         return Ok("Weekly newsletter sent with analytics content.");
@@ -95,7 +155,11 @@ public class NewsletterController : Controller
     [HttpGet]
     public IActionResult PreviewNewsletter()
     {
-        return View(new NewsletterPreviewVM());
+        return View(new NewsletterPreviewVM
+        {
+            Tier = SubscriptionTier.Basic,
+            Category = NewsletterCategory.Local
+        });
     }
 
     // POST: /Newsletter/PreviewNewsletter
@@ -110,19 +174,27 @@ public class NewsletterController : Controller
         {
             Tier = model.Tier,
             Category = model.Category,
-            //Email = model.Email ?? string.Empty //TO DO if needed
+            IsSubscribed = true
         };
 
         var userDetails = new UserDetailsVM
         {
             FirstName = model.FirstName,
-            UserName = model.UserName ?? "Subscriber"
+            UserName = string.IsNullOrWhiteSpace(model.UserName) ? "Subscriber" : model.UserName
         };
 
         model.MostViewedArticles = await _analyticsService.GetMostViewedArticlesAsync();
         model.MostLikedArticles = await _analyticsService.GetMostLikedArticlesAsync();
 
-        model.HtmlContent = _templateService.BuildWeeklyDigest(sub, userDetails, model.MostViewedArticles, model.MostLikedArticles);
+        // ✅ Use NewsletterDigestResult
+        var digest = _templateService.BuildWeeklyDigest(
+            sub,
+            userDetails,
+            model.MostViewedArticles,
+            model.MostLikedArticles
+        );
+
+        model.HtmlContent = digest.HtmlContent;
 
         return View(model);
     }
