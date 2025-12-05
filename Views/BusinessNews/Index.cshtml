@@ -1,0 +1,34 @@
+﻿@model AFHP_NewsSite.ViewModels.API.BusinessNewsVM
+
+<h2>Business News</h2>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    @* show error message *@
+    <div class="alert alert-danger">@Model.Error</div>
+}
+else
+{
+    @* list the news items from the API *@
+    <ul class="list-group">
+        @foreach (var item in Model.Items)
+        {
+            <li class="list-group-item mb-2">
+                <h5>@item.Title</h5>
+
+                <div>
+                    @Html.Raw(item.Summary)
+                </div>
+
+                <small class="text-muted">
+                    @item.Published.ToString("yyyy-MM-dd HH:mm")
+                </small>
+
+                <br />
+
+                <!-- link to the full article -->
+                <a href="@item.Url" target="_blank">Read full article</a>
+            </li>
+        }
+    </ul>
+}
