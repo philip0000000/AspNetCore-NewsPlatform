@@ -82,6 +82,8 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<INewsletterService, AzureNewsletterService>();
             builder.Services.AddScoped<INewsletterTemplateService, NewsletterTemplateService>();
             builder.Services.AddScoped<ICurrencyService, CurrencyService>();
+            builder.Services.AddScoped<ICurrencyHistoryService, CurrencyHistoryService>();
+
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
