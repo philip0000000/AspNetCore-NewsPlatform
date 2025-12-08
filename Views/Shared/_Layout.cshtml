@@ -1,57 +1,4 @@
-﻿@using AFHP_NewsSite.Models
-@using AFHP_NewsSite.Services
-@using AFHP_NewsSite.Services.SubscriptionActions
-@using Microsoft.AspNetCore.Identity
-
- 
-@inject UserManager<ApplicationUser> UserManager
-@inject SignInManager<ApplicationUser> SignInManager
-@inject ISubscriptionStatusService SubscriptionStatusService;
-
-@{
-
-    var isAuthenticated = SignInManager.IsSignedIn(User);
-    var user = UserManager.GetUserAsync(User).Result;
-    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribeAsync(user.Id);
-    var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
-
-    // Role flags
-    var isAdmin = userRoles.Contains("Admin");
-    var isEditor = userRoles.Contains("Editor");
-    var isWriter = userRoles.Contains("Writer");
-    var isPrivilegedUser = isAdmin || isEditor || isWriter;
-
-    // UI logic
-    var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
-    var showDashboardButton = isPrivilegedUser;
-    var showMenuButton = isAuthenticated && (!isPrivilegedUser && !canSubscribe);
-
-        // CAN BE REMOVED
-        // string dashboardController = null;
-        // string dashboardAction = "Index";
-        // if (isAdmin)
-        // {
-        //     dashboardController = "AdminDashboard";
-        // }
-        // else if (isEditor)
-        // {
-        //     dashboardController = "EditorDashboard";
-        // }
-        // else if (isWriter)
-        // {
-        //     dashboardController = "Writer";
-        // }
-        // else
-        // {
-        //     dashboardController = "GuestDashboard";
-        // }
-    
-}
-
-
-
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -121,90 +68,26 @@
 </head>
 <body>
     <header>
-       
         <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
             <div class="container-fluid">
-                <a class="navbar-brand logo-text" asp-controller="Home" asp-action="Index">
-                    <img src="~/context/images/screenshot 2025-10-15 103611.png" class="logo" />                   
-                </a>
 
-                <div style="display: flex; justify-content: center; align-items: center; gap: 20px; ">
-                    <a href="/Weather/Weather" target="_blank">
-                        <img src="/context/images/copilot_20251114_092122.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/ElPrice/ElPrice" target="_blank">
-                        <img src="/context/images/copilot_20251114_093109.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/Currency/Currency" target="_blank">
-                        <img src="/context/images/Copilot_20251119_083225.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/BusinessNews/Index" target="_blank">
-                        <img src="/context/images/business_news.png" class="logo" style="height:60px;" />
-                    </a>
-                </div>
+                <partial name="_IconsPartial" />
 
-              <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="topNavbar">
-                    <ul class="navbar-nav me-auto"></ul>                  
+                    <ul class="navbar-nav me-auto"></ul>
+
                     <ul class="navbar-nav ms-auto d-flex align-items-center">
-                        
-                        <li class="nav-item">                            
-                            <a class="nav-link" asp-controller="Search" asp-action="Index">
-                                <i class="bi bi-search"></i>
-                            </a>
-                        </li>
-                       
-                        @if (showSubscribeButton)
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-secondary mx-2" asp-controller="Subscription" asp-action="Index">Subscribe</a>
-                            </li>
-                        }
-                            @if (showDashboardButton)
-                            {
-                                <li class="nav-item">
-                                    @if (userRoles.Contains("Admin"))
-                                    {
-                                        <a class="btn btn-secondary mx-2" asp-controller="AdminOperations" asp-action="Index">
-                                            <i class="bi bi-speedometer2"></i> Admin Dashboard
-                                        </a>
-                                    }
-                                    else if (userRoles.Contains("Editor"))
-                                    {
-                                        <a class="btn btn-secondary mx-2" asp-controller="Editor" asp-action="Index">
-                                            <i class="bi bi-pencil-square"></i> Editor Dashboard
-                                        </a>
-                                    }
-                                    else if (userRoles.Contains("Writer"))
-                                    {
-                                        <a class="btn btn-secondary mx-2" asp-controller="Writer" asp-action="Index">
-                                            <i class="bi bi-vector-pen"></i> Writer Dashboard
-                                        </a>
-                                    }
-                                </li>
-                            }
-
-                        @if (showMenuButton)
-                        {
-                            <a class="btn btn-secondary mx-2" asp-controller="User" asp-action="Welcome">
-                                <i class="bi bi-list"></i> My Menu
-                            </a>
-
-                        }
-
-
-                        <li class="nav-item">
-                            <partial name="_LoginPartial" />
-                        </li>                       
+                        @await Component.InvokeAsync("UserMenu")
                     </ul>
                 </div>
             </div>                   
         </nav> 
 
-       <nav class="navbar navbar-expand-lg bg-light category-nav border-bottom px-0" data-bs-theme="light">
+        <nav class="navbar navbar-expand-lg bg-light category-nav border-bottom px-0" data-bs-theme="light">
             <div class="container-fluid">
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#categoryNavbar" aria-controls="categoryNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -222,7 +105,6 @@
                 </div>
             </div>
         </nav> 
-
 
     </header>
     <div class="container">

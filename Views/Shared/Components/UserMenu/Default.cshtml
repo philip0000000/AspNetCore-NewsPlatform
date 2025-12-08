@@ -1,0 +1,57 @@
+@model UserMenuVM
+
+@{
+    var showDashboardButton = Model.IsPrivilegedUser;
+    var showMenuButton = Model.IsAuthenticated && !Model.IsPrivilegedUser && Model.HasSubscription;
+    var showSubscribeButton = !Model.IsAuthenticated || (!Model.IsPrivilegedUser && Model.CanSubscribe);
+}
+
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Search" asp-action="Index">
+        <i class="bi bi-search"></i>
+    </a>
+</li>
+
+@if (showSubscribeButton)
+{
+    <li class="nav-item">
+        <a class="btn btn-secondary mx-2" asp-controller="Subscription" asp-action="Index">Subscribe</a>
+    </li>
+}
+
+@if (showDashboardButton)
+{
+    <li class="nav-item">
+        @if (Model.IsAdmin)
+        {
+            <a class="btn btn-secondary mx-2" asp-controller="AdminOperations" asp-action="Index">
+                <i class="bi bi-speedometer2"></i> Admin Dashboard
+            </a>
+        }
+        else if (Model.IsEditor)
+        {
+            <a class="btn btn-secondary mx-2" asp-controller="Editor" asp-action="Index">
+                <i class="bi bi-pencil-square"></i> Editor Dashboard
+            </a>
+        }
+        else if (Model.IsWriter)
+        {
+            <a class="btn btn-secondary mx-2" asp-controller="Writer" asp-action="Index">
+                <i class="bi bi-vector-pen"></i> Writer Dashboard
+            </a>
+        }
+    </li>
+}
+
+@if (showMenuButton)
+{
+    <li class="nav-item">
+        <a class="btn btn-secondary mx-2" asp-controller="User" asp-action="Welcome">
+            <i class="bi bi-list"></i> My Menu
+        </a>
+    </li>
+}
+
+<li class="nav-item">
+    <partial name="_LoginPartial" />
+</li>
