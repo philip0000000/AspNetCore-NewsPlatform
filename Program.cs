@@ -1,20 +1,21 @@
 using AFHP_NewsSite.Data;
 using AFHP_NewsSite.Data.Seed;
 using AFHP_NewsSite.Models;
+using AFHP_NewsSite.Models.Config;
 using AFHP_NewsSite.Repository;
 using AFHP_NewsSite.Services;
+using AFHP_NewsSite.Services.AI;
 using AFHP_NewsSite.Services.API;
 using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
-using AFHP_NewsSite.Services.Storage;
 using AFHP_NewsSite.Services.Newsletter;
 using AFHP_NewsSite.Services.Payment;
+using AFHP_NewsSite.Services.Storage;
 using AFHP_NewsSite.Services.SubscriptionActions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Stripe;
-using AFHP_NewsSite.Services.AI;
 
 namespace AFHP_NewsSite
 {
@@ -84,6 +85,11 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ICurrencyService, CurrencyService>();
             builder.Services.AddScoped<ICurrencyHistoryService, CurrencyHistoryService>();
 
+            builder.Services.AddHttpClient<IBusinessNewsService, BusinessNewsService>(); // For getting business news from external API
+
+            // Bind BusinessNewsApi section from appsettings.json to the config class
+            builder.Services.Configure<BusinessNewsConfig>(
+                builder.Configuration.GetSection("BusinessNewsApi"));
 
             builder.Services.AddHttpClient(); // Required for AdminOperationsService
 
