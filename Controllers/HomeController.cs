@@ -31,10 +31,7 @@ namespace AFHP_NewsSite.Controllers
 
         }
 
-        //public IActionResult Index()
-        //{
-        //    return View();
-        //}
+       
         public async Task<IActionResult> Index()
         {
             var user = await _userManager.GetUserAsync(User);

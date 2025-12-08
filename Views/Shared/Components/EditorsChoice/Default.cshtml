@@ -2,17 +2,16 @@
 @model IEnumerable<Article>
 
 <style>
-
-    .article-card {
+    .editor-choice-card {
         background: #fff;
         border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 0 4px rgba(0,0,0,0.1);
     }
 
-        .article-card img {
+        .editor-choice-card img {
             width: 100%;
-            height: 180px;
+            height: 400px; /* Larger image height */
             object-fit: cover;
         }
 
@@ -21,7 +20,7 @@
     }
 
         .article-content h4 {
-            font-size: 16px;
+            font-size: 18px;
             margin-bottom: 8px;
         }
 
@@ -31,21 +30,21 @@
     }
 </style>
 
-
 @if (Model != null)
 {
     @foreach (var newsItem in Model)
     {
-        <div class="article-card">
+        <div class="editor-choice-card">
             <img src="@newsItem.ImageUrl" alt="">
 
             <div class="article-content">
-                <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@newsItem.Slug" asp-route-id="@newsItem.Id" style="text-decoration: none;">@newsItem.Headline</a>
+                <a asp-controller="Article" asp-action="ArticleDetails"
+                   asp-route-slug="@newsItem.Slug" asp-route-id="@newsItem.Id"
+                   style="text-decoration: none;">@newsItem.Headline</a>
                 <p class="article-meta">
                     @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
                 </p>
             </div>
-
         </div>
     }
 }
