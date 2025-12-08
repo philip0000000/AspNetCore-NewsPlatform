@@ -98,7 +98,7 @@ namespace AFHP_NewsSite
             // AI Translation
             builder.Services.AddTransient<ITranslationService, TranslationService>();
 
-            builder.Services.AddSingleton<PaymentProcessorHandler>();
+            builder.Services.AddSingleton<IPaymentProcessorHandler, PaymentProcessorHandler>();
 
             // Stripe Payment
             var stripeSecretKey = builder.Configuration["Stripe:SecretKey"];
