@@ -21,13 +21,13 @@ namespace AFHP_NewsSite.Controllers
         private readonly RoleManager<ApplicationRole> _roleManager;
         private readonly Logger<UserController> _logger;
         private readonly ISubscriptionStatusService _subscriptionStatusService;
-        private readonly PaymentProcessorHandler _paymentProcessorHandler;
+        private readonly IPaymentProcessorHandler _paymentProcessorHandler;
 
         public UserController(
             IUserService userService,
             RoleManager<ApplicationRole> roleManager,
             ISubscriptionStatusService subscriptionStatusService,
-            PaymentProcessorHandler paymentProcessorHandler)
+            IPaymentProcessorHandler paymentProcessorHandler)
         {
             _userService = userService;
             _roleManager = roleManager;

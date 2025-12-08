@@ -2,7 +2,7 @@
 
 namespace AFHP_NewsSite.Services.Payment
 {
-    public class PaymentProcessorHandler
+    public class PaymentProcessorHandler : IPaymentProcessorHandler
     {
         private readonly IEnumerable<IPaymentManager> _services;
 

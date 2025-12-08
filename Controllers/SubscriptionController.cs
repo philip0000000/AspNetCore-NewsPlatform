@@ -25,7 +25,7 @@ public class SubscriptionController : Controller
     private readonly ISubscriptionService _subscriptionService;
     private readonly ISubscriptionRepository _subscriptionRepository;
     private readonly ISubscriptionStatusService _subscriptionStatusService;
-    private readonly PaymentProcessorHandler _paymentProcessorHandler;
+    private readonly IPaymentProcessorHandler _paymentProcessorHandler;
 
     public SubscriptionController(
         UserManager<ApplicationUser> userManager,
@@ -36,7 +36,7 @@ public class SubscriptionController : Controller
         ISubscriptionService subscriptionService,
         ISubscriptionRepository subscriptionRepository,
         ISubscriptionStatusService subscriptionStatusService,
-        PaymentProcessorHandler paymentProcessorHandler
+        IPaymentProcessorHandler paymentProcessorHandler
       )
     {
         _userManager = userManager;

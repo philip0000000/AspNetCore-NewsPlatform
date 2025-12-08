@@ -16,7 +16,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
         private readonly IEmailSender _emailSender;
         private readonly ISubscriptionRepository _subscriptionRepository;
         private readonly ISubscriptionStatusService _subscriptionStatusService;
-        private readonly PaymentProcessorHandler _paymentProcessorHandler;
+        private readonly IPaymentProcessorHandler _paymentProcessorHandler;
 
         public SubscriptionModel(
             UserManager<ApplicationUser> userManager,
@@ -24,7 +24,7 @@ namespace AFHP_NewsSite.Areas.Identity.Pages.Account.Manage
             IEmailSender emailSender,
             ISubscriptionRepository subscriptionRepository,
             ISubscriptionStatusService subscriptionStatusService,
-            PaymentProcessorHandler paymentProcessorHandler)
+            IPaymentProcessorHandler paymentProcessorHandler)
         {
             _userManager = userManager;
             _logger = logger;
