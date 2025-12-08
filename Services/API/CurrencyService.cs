@@ -7,7 +7,7 @@ namespace AFHP_NewsSite.Services.API
     {
         private readonly HttpClient _httpClient;
         private readonly List<CurrencyInfo> CurrencyInfoList;
-        private readonly Dictionary<string,  CurrencyInfo> CurrencyInfoDictionary;
+        private readonly Dictionary<string, CurrencyInfo> CurrencyInfoDictionary;
 
         private const string APIURL = "https://api.frankfurter.dev/v1/";
         public CurrencyService(HttpClient httpClient)
@@ -106,42 +106,42 @@ namespace AFHP_NewsSite.Services.API
             return currencies;
         }
     }
-}
 
-public class ConvertCurrencyDto
-{
-    public double Amount { get; set; }
-    public string Base { get; set; } = string.Empty;
-    public string Date { get; set; }
-    public Dictionary<string, double> Rates { get; set; }
-}
-
-public class CurrencyInfo
-{
-    public string Code { get; set; }
-    public string Country { get; set; }
-    public string Name { get; set; }
-    public string Symbol { get; set; }
-    public bool Before { get; set; }
-    public double Amount { get; set; } = 0;
-
-    public CurrencyInfo(string code, string country, string name, string symbol, bool before, double amount = 0)
+    public class ConvertCurrencyDto
     {
-        Code = code;
-        Country = country;
-        Name = name;
-        Symbol = symbol;
-        Before = before; // Place Symbol before Amount
-        Amount = amount;
+        public double Amount { get; set; }
+        public string Base { get; set; } = string.Empty;
+        public string Date { get; set; }
+        public Dictionary<string, double> Rates { get; set; }
     }
 
-    public override string ToString() => $"{Country} - {Name} ({Symbol} {Code})";
-    public string AmountToString()
+    public class CurrencyInfo
     {
-        if (Before)
-            return $"{Symbol} {Amount.ToString("F2")}";
-        return $"{Amount.ToString("F2")} {Symbol}";
-    }
+        public string Code { get; set; }
+        public string Country { get; set; }
+        public string Name { get; set; }
+        public string Symbol { get; set; }
+        public bool Before { get; set; }
+        public double Amount { get; set; } = 0;
 
-    public CurrencyInfo Clone(double amount) => new CurrencyInfo(Code, Country, Name, Symbol, Before, amount);
+        public CurrencyInfo(string code, string country, string name, string symbol, bool before, double amount = 0)
+        {
+            Code = code;
+            Country = country;
+            Name = name;
+            Symbol = symbol;
+            Before = before; // Place Symbol before Amount
+            Amount = amount;
+        }
+
+        public override string ToString() => $"{Country} - {Name} ({Symbol} {Code})";
+        public string AmountToString()
+        {
+            if (Before)
+                return $"{Symbol} {Amount.ToString("F2")}";
+            return $"{Amount.ToString("F2")} {Symbol}";
+        }
+
+        public CurrencyInfo Clone(double amount) => new CurrencyInfo(Code, Country, Name, Symbol, Before, amount);
+    }
 }
