@@ -53,7 +53,10 @@ public class AdminOperationsService : IAdminOperationsService
         return result;
     }
 
-    public async Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(string? search, string? role, bool? isActive, int pageNumber, int pageSize)
+    public async Task<PagedResultVM<UserSummaryDto>> GetFilteredUsersAsync(
+        string? search, string? role, bool? isActive,
+        int sortColumn, bool sortOrder, Func<IQueryable<ApplicationUser>, int, bool, IQueryable<ApplicationUser>> sortFunc,
+        int pageNumber, int pageSize)
     {
         var query = _context.Users.AsNoTracking();
 
@@ -76,17 +79,17 @@ public class AdminOperationsService : IAdminOperationsService
         if (isActive.HasValue)
             query = query.Where(u => u.IsActive == isActive.Value);
 
-        var totalCount = await query.CountAsync();
+        query = sortFunc(query, sortColumn, sortOrder);
 
-        var users = await query
-            .OrderBy(u => u.Email)
+        var totalCount = await query.CountAsync();
+        var usersList = await query
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
 
         var result = new List<UserSummaryDto>();
 
-        foreach (var user in users)
+        foreach (var user in usersList)
         {
             var roles = await _userManager.GetRolesAsync(user);
             //if (!string.IsNullOrEmpty(role) && !roles.Contains(role))
