@@ -11,9 +11,9 @@
 @{
 
     var isAuthenticated = SignInManager.IsSignedIn(User);
-    var user = UserManager.GetUserAsync(User).Result;
+    var user = await UserManager.GetUserAsync(User);
     var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribeAsync(user.Id);
-    var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var userRoles = user != null && isAuthenticated ? await UserManager.GetRolesAsync(user) : new List<string>();
 
     // Role flags
     var isAdmin = userRoles.Contains("Admin");
@@ -124,24 +124,8 @@
        
         <nav class="navbar navbar-expand-lg bg-primary" data-bs-theme="dark">
             <div class="container-fluid">
-                <a class="navbar-brand logo-text" asp-controller="Home" asp-action="Index">
-                    <img src="~/context/images/screenshot 2025-10-15 103611.png" class="logo" />                   
-                </a>
 
-                <div style="display: flex; justify-content: center; align-items: center; gap: 20px; ">
-                    <a href="/Weather/Weather" target="_blank">
-                        <img src="/context/images/copilot_20251114_092122.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/ElPrice/ElPrice" target="_blank">
-                        <img src="/context/images/copilot_20251114_093109.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/Currency/Currency" target="_blank">
-                        <img src="/context/images/Copilot_20251119_083225.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/BusinessNews/Index" target="_blank">
-                        <img src="/context/images/business_news.png" class="logo" style="height:60px;" />
-                    </a>
-                </div>
+              <partial name="_IconsPartial" />
 
               <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>

@@ -8,9 +8,9 @@
     ViewData["ActivePage"] = ManageNavPages.Subscriptions;
 
     var isAuthenticated = SignInManager.IsSignedIn(User);
-    var user = UserManager.GetUserAsync(User).Result;
+    var user = await UserManager.GetUserAsync(User);
     var canSubscribe = Model.CanSubscribe();
-    var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>();
+    var userRoles = user != null && isAuthenticated ? await UserManager.GetRolesAsync(user) : new List<string>();
     var isPrivilegedUser = userRoles.Any(r => r == "Admin" || r == "Editor" || r == "Writer");
 
     // UI Logic
