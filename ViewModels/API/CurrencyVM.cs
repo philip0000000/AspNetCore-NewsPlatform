@@ -5,7 +5,7 @@ namespace AFHP_NewsSite.ViewModels.API
 {
     public class CurrencyVM
     {
-        public decimal Amount { get; set; } = 1;
+        public double Amount { get; set; } = 1;
 
         [Display(Name="From")]
         [StringLength(3)]

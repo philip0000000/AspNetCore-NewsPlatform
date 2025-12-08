@@ -18,7 +18,7 @@ namespace AFHP_NewsSite.Services.API
             CurrencyInfoDictionary = CurrencyInfoList.ToDictionary(c => c.Code);
         }
 
-        public async Task<CurrencyVM> Convert(string baseCurrency, List<string> currencies, decimal amount = 1)
+        public async Task<CurrencyVM> Convert(string baseCurrency, List<string> currencies, double amount = 1)
         {
             string url = APIURL + $"latest?base={baseCurrency}&symbols={string.Join(",", currencies)}";
 
@@ -110,10 +110,10 @@ namespace AFHP_NewsSite.Services.API
 
 public class ConvertCurrencyDto
 {
-    public decimal Amount { get; set; }
+    public double Amount { get; set; }
     public string Base { get; set; } = string.Empty;
     public string Date { get; set; }
-    public Dictionary<string, decimal> Rates { get; set; }
+    public Dictionary<string, double> Rates { get; set; }
 }
 
 public class CurrencyInfo
@@ -123,9 +123,9 @@ public class CurrencyInfo
     public string Name { get; set; }
     public string Symbol { get; set; }
     public bool Before { get; set; }
-    public decimal Amount { get; set; } = 0;
+    public double Amount { get; set; } = 0;
 
-    public CurrencyInfo(string code, string country, string name, string symbol, bool before, decimal amount = 0)
+    public CurrencyInfo(string code, string country, string name, string symbol, bool before, double amount = 0)
     {
         Code = code;
         Country = country;
@@ -143,5 +143,5 @@ public class CurrencyInfo
         return $"{Amount.ToString("F2")} {Symbol}";
     }
 
-    public CurrencyInfo Clone(decimal amount) => new CurrencyInfo(Code, Country, Name, Symbol, Before, amount);
+    public CurrencyInfo Clone(double amount) => new CurrencyInfo(Code, Country, Name, Symbol, Before, amount);
 }

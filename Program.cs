@@ -83,6 +83,8 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<INewsletterService, AzureNewsletterService>();
             builder.Services.AddScoped<INewsletterTemplateService, NewsletterTemplateService>();
             builder.Services.AddScoped<ICurrencyService, CurrencyService>();
+            builder.Services.AddScoped<ICurrencyHistoryService, CurrencyHistoryService>();
+
             builder.Services.AddHttpClient<IBusinessNewsService, BusinessNewsService>(); // For getting business news from external API
 
             // Bind BusinessNewsApi section from appsettings.json to the config class
