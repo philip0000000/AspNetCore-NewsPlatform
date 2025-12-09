@@ -1,0 +1,79 @@
+﻿@model List<PollVoteEntity>
+
+@{
+    int totalVotes = Model.Sum(v => v.VoteCount);
+    var labels = Model.Select(v => v.Topic).ToArray();
+    var data = Model.Select(v => v.VoteCount).ToArray();
+}
+
+<div class="sidebar-box poll-results">
+    <h3>📊 Poll Results</h3>
+    @if (totalVotes == 0)
+    {
+        <p>No votes yet.</p>
+    }
+    else
+    {
+        <div class="chart-container">
+            <canvas id="pollChart"></canvas>
+        </div>
+    }
+    <div class="mb-3 float-start">
+        <a href="javascript:history.back()" class="btn btn-primary btn-sm ">
+            ← Back to Previous Page
+        </a>
+    </div>
+    <br>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('pollChart').getContext('2d');
+    const pollChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(labels)),
+            datasets: [{
+                data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(data)),
+                backgroundColor: [
+                     '#A7C7E7', // Pastel Blue
+                     '#FFB07C', // Pastel Orange
+                     '#A8E6CF', // Pastel Green
+                     '#FFFACD'  // Pastel Yellow
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false, // allows custom sizing
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: 'Poll Results'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let value = context.raw;
+                            let total = context.chart._metasets[0].total;
+                            let percent = ((value / total) * 100).toFixed(1);
+                            return `${context.label}: ${value} votes (${percent}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .chart-container {
+        width: 380px; /* adjust for smaller size */
+        height: 380px; /* keeps it compact */
+        margin: 0 auto; /* center in sidebar */
+    }
+</style>
