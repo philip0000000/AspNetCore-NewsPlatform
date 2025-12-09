@@ -21,49 +21,6 @@ namespace AFHP_NewsSite.Services.Claims_Roles
             _context = dbContext;
             _userManager = userManager;
         }
-
-        //public async Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter)
-        //{
-        //    var query = _roleManager.Roles.AsNoTracking();
-        //    var claims = _context.Set<IdentityRoleClaim<string>>() //Added
-        //        .AsNoTracking()
-        //        .Where(rc => rc.RoleId == rc.RoleId);
-
-        //    if (!string.IsNullOrWhiteSpace(filter.Search))
-        //    {
-        //        var s = filter.Search.Trim();
-        //        query = query.Where(r => r.Name!.Contains(s) || (r.Description ?? "").Contains(s));
-        //    }
-
-        //    if (filter.IsActive.HasValue)
-        //        query = query.Where(r => r.IsActive == filter.IsActive.Value);
-
-        //    var total = await query.CountAsync();
-
-        //    var items = await query
-        //        .OrderBy(r => r.Name)
-        //        .Skip((filter.PageNumber - 1) * filter.PageSize)
-        //        .Take(filter.PageSize)
-        //        .Select(r => new RoleListItemVM
-        //        {
-        //            Id = r.Id,
-        //            Name = r.Name!,
-        //            Description = r.Description,
-        //            IsActive = r.IsActive,
-        //            CreatedOn = r.CreatedOn,
-        //            Claims = claims.Select(c => c.ClaimValue).ToList()//Added
-        //        })
-        //        .ToListAsync();
-
-        //    return new PagedResultVM<RoleListItemVM>
-        //    {
-        //        Items = items,
-        //        TotalCount = total,
-        //        PageNumber = filter.PageNumber,
-        //        PageSize = filter.PageSize
-        //    };
-        //}
-
         public async Task<PagedResultVM<RoleListItemVM>> GetRolesAsync(RoleListFilterVM filter)
         {
             var query = _roleManager.Roles.AsNoTracking();

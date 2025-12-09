@@ -351,22 +351,21 @@ public class UserService : IUserService
 
     public async Task<UserClaimsEditVM?> GetUserClaimsForEditAsync(string userId)
     {
-        var user = await _userManager.Users.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == userId);
+        var user = await _userManager.FindByIdAsync(userId);
         if (user == null) return null;
 
-        var currentClaims = await _userManager.GetClaimsAsync(user);
-
-        var allClaims = await _context.ClaimMasters
-            .Where(c => c.IsActive && (c.Category == "User" || c.Category == "Both" || c.Category == "Subscription"))
+        // Allowed options: Active + (Role or Both) from ClaimMasters
+        var allClaims = await _context.ClaimMasters.AsNoTracking()
+            .Where(c => c.IsActive && (c.Category == "Role" || c.Category == "Both"))
             .OrderBy(c => c.ClaimType).ThenBy(c => c.ClaimValue)
             .ToListAsync();
 
-        var vm = new UserClaimsEditVM()
+        var current = await _userManager.GetClaimsAsync(user);
+
+        return new UserClaimsEditVM
         {
             UserId = user.Id,
-            UserName = user.UserName!,
-            FullName = $"{user.FirstName} {user.LastName}",
+            UserName = user.UserName ?? "",
             Claims = allClaims.Select(c => new UserClaimCheckboxItem
             {
                 ClaimId = c.Id,
@@ -374,11 +373,11 @@ public class UserService : IUserService
                 ClaimValue = c.ClaimValue,
                 Category = c.Category,
                 Description = c.Description,
-                IsSelected = currentClaims.Any(uc => uc.Type == c.ClaimType && uc.Value == c.ClaimValue)
+                IsSelected = current.Any(uc => uc.Type == c.ClaimType && uc.Value == c.ClaimValue)
             }).ToList()
         };
-        return vm;
     }
+
 
     //Improved version
     public async Task<IdentityResult> UpdateClaimsAsync(string userId, IEnumerable<Guid> selectedClaimIds)

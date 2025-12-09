@@ -5,7 +5,7 @@ using AFHP_NewsSite.Services.Claims_Roles;
 
 namespace AFHP_NewsSite.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     public class RolesController : Controller
     {
         private readonly IRoleService _roleService;
@@ -175,7 +175,7 @@ namespace AFHP_NewsSite.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+       
         [HttpGet]
         public async Task<IActionResult> ManageClaims(string roleId)
         {
@@ -188,7 +188,6 @@ namespace AFHP_NewsSite.Controllers
             return View(roleClaimsEditViewModel);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> ManageClaims(RoleClaimsEditVM model)
         {
