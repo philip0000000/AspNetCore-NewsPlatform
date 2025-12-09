@@ -12,6 +12,7 @@ using AFHP_NewsSite.Services.Newsletter;
 using AFHP_NewsSite.Services.Payment;
 using AFHP_NewsSite.Services.Storage;
 using AFHP_NewsSite.Services.SubscriptionActions;
+using Azure.Data.Tables;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
@@ -77,7 +78,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<ISubscriptionStatusService, SubscriptionStatusService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-            builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
+            builder.Services.AddScoped<IElPriceService, ElPriceService>();
             builder.Services.AddScoped<IWeatherHistoryService, WeatherHistoryService>();
             builder.Services.AddScoped<IElPriceHistoryService, ElPriceHistoryService>();
             builder.Services.AddScoped<INewsletterService, AzureNewsletterService>();
@@ -152,6 +153,16 @@ namespace AFHP_NewsSite
                 options.Cookie.HttpOnly = false;
                 options.Cookie.IsEssential = false;
                 options.IdleTimeout = TimeSpan.FromMinutes(30);
+            });
+
+            // Register TableClient for PollVotes table
+            builder.Services.AddSingleton<TableClient>(sp =>
+            {
+                var connectionString = builder.Configuration["AzureWebJobsStorage"];
+                var serviceClient = new TableServiceClient(connectionString);
+                var tableClient = serviceClient.GetTableClient("PollVotes");
+                tableClient.CreateIfNotExists();
+                return tableClient;
             });
 
             var app = builder.Build();

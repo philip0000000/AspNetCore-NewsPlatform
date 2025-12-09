@@ -1,0 +1,9 @@
+﻿@model AFHP_NewsSite.ViewModels.API.WeatherForecastViewModel
+
+<div class="sidebar-box weather-widget">
+    <h3>☀️ Stockholm Weather</h3>
+    <p>@Model.TemperatureC°C, @Model.Summary</p>
+    <small>Humidity: @Model.Humidity% | Wind: @Model.WindSpeed m/s</small>
+    <img src="@Model.Icon.Url" alt="@Model.Summary" style="width:40px;height:40px;" />
+    <small>Updated: @Model.Date.ToString("HH:mm")</small>
+</div>

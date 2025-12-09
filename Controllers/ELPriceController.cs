@@ -5,8 +5,8 @@ namespace AFHP_NewsSite.Controllers
 {
     public class ELPriceController : Controller
     {
-        private readonly ElPriceService _elPriceService;
-        public ELPriceController(ElPriceService elPriceService)
+        private readonly IElPriceService _elPriceService;
+        public ELPriceController(IElPriceService elPriceService)
         {
             _elPriceService = elPriceService;
         }

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace AFHP_NewsSite.Services
 {
-    public class ElPriceService
+    public class ElPriceService : IElPriceService
     {
         private readonly HttpClient _httpClient;
         public ElPriceService(HttpClient httpClient)
