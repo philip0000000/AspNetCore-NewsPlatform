@@ -78,7 +78,7 @@ namespace AFHP_NewsSite
             builder.Services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
             builder.Services.AddScoped<ISubscriptionStatusService, SubscriptionStatusService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
-            builder.Services.AddScoped<ElPriceService>(); // Register the ElPriceService
+            builder.Services.AddScoped<IElPriceService, ElPriceService>();
             builder.Services.AddScoped<IWeatherHistoryService, WeatherHistoryService>();
             builder.Services.AddScoped<IElPriceHistoryService, ElPriceHistoryService>();
             builder.Services.AddScoped<INewsletterService, AzureNewsletterService>();
