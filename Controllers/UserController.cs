@@ -13,8 +13,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AFHP_NewsSite.Controllers
 {
-   
-    [Authorize]
+
+    [Authorize(Roles = "Admin")]
     public class UserController : Controller
     {
         private readonly IUserService _userService;
@@ -88,8 +88,7 @@ namespace AFHP_NewsSite.Controllers
 
             return View(userDetails);
         }
-
-        [Authorize(Roles = "Admin")]
+        
         [HttpGet]
         public async Task<IActionResult> EditUser(string userId)
         {
@@ -108,8 +107,7 @@ namespace AFHP_NewsSite.Controllers
 
             return View(vm);
         }
-
-        [Authorize(Roles = "Admin")]
+      
         [HttpPost]
         public async Task<IActionResult> EditUser(EditUserVM model)
         {
@@ -127,8 +125,7 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction("UserDetails", new { userId = model.UserId });
         }
 
-
-        [Authorize(Roles = "Admin")]
+      
         [HttpGet]
         public async Task<IActionResult> EditUserRole(string userId)
         {
@@ -159,7 +156,6 @@ namespace AFHP_NewsSite.Controllers
             return View(vm);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> EditUserRole(EditUserRoleVM model)
         {
@@ -185,8 +181,7 @@ namespace AFHP_NewsSite.Controllers
 
             return RedirectToAction("Users", "AdminOperations");
         }
-
-        [Authorize(Roles = "Admin")]
+        
         [HttpGet]
         public async Task<IActionResult> EditUserSubscription(string userId)
         {
@@ -197,7 +192,6 @@ namespace AFHP_NewsSite.Controllers
             return View(viewModel);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> EditUserSubscription(string userId, string paymentSubscriptionId, string action)
         {
@@ -252,7 +246,6 @@ namespace AFHP_NewsSite.Controllers
             return View(viewModel);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> ToggleUserStatus(string userId)
         {
@@ -265,7 +258,6 @@ namespace AFHP_NewsSite.Controllers
         }
 
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> DeleteUser(string userId)
         {
@@ -277,7 +269,6 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction("Users", "AdminOperations");
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> AddNewUser()
         {
@@ -299,7 +290,6 @@ namespace AFHP_NewsSite.Controllers
             return View(vm);
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> AddNewUser(AddEmployeeVM model)
         {
@@ -347,7 +337,6 @@ namespace AFHP_NewsSite.Controllers
             return RedirectToAction("Users", "AdminOperations");
         }
 
-        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> ManageClaims(string userId)
         {
@@ -360,7 +349,6 @@ namespace AFHP_NewsSite.Controllers
             return View(userClaimsEditVM);
         }
         
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ManageClaims(UserClaimsEditVM model)
