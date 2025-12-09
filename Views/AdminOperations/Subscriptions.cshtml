@@ -7,6 +7,9 @@
     ViewData["Title"] = "User Subscriptions Management";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     UserSubscriptionsFilterVM? filter = (UserSubscriptionsFilterVM)ViewBag.Filter;
+    var typesList = (List<SelectListItem>)ViewBag.TypesList;
+    var sortOrder = (bool[])ViewBag.SortOrder;
+    var sortedColumn = (int)ViewBag.SortedColumn;
     var now = DateTime.UtcNow;
 }
 
@@ -30,7 +33,13 @@
             <label class="form-label">Search</label>
             <input name="search" value="@filter?.Search" class="form-control" placeholder="Search by email or name..." />
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
+            <label class="form-label">Type</label>
+             <select class="form-select" id="type" name="type" asp-items="@typesList">
+                <option value="">All Types</option>
+            </select>
+        </div>
+        <div class="col-md-2">
             <label class="form-label">Status</label>
             <select name="isActive" class="form-select">
                 <option value="">All</option>
@@ -38,7 +47,7 @@
                 <option value="false" selected="@(filter?.IsActive == false)">Inactive</option>
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label">Page Size</label>
             <select name="pageSize" class="form-select">
                 @foreach (var size in new[] { 5, 10, 20, 50 })
@@ -47,6 +56,9 @@
                 }
             </select>
         </div>
+
+        <input type="hidden" name="sortColumn" value="@sortedColumn"/>
+
         <div class="col-md-2 d-grid d-sm-flex gap-2">
             <button class="btn btn-primary" type="submit">
                 <i class="bi bi-funnel me-1"></i> Apply
@@ -67,16 +79,147 @@
                         <thead class="table-primary text-center">
                             <tr>
                                 <th style="width: 5%;">#</th>
-                                <th style="width: 15%;">Email</th>
-                                <th style="width: 15%;">Full Name</th>
-                                <th>Created</th>
-                                <th>Type</th>
-                                <th style="width: 10%;">Price / Month</th>
-                                <th>Payment</th>
-                                <th>Paid</th>
-                                <th>Next Billing</th>
-                                <th>Ends/Ended</th>
-                                <th>Active</th>
+
+                                <th style="width: 15%;">
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="0"
+                                       asp-route-sortOrder="@sortOrder[0]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 0 ? "<strong>Email</strong>" : "Email")
+                                    </a>
+                                </th>
+
+                                <th style="width: 15%;">
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="1"
+                                       asp-route-sortOrder="@sortOrder[1]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 1 ? "<strong>Full Name</strong>" : "Full Name")
+                                    </a>
+                                </th>
+
+                                 <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="2"
+                                       asp-route-sortOrder="@sortOrder[2]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 2 ? "<strong>Created</strong>" : "Created")
+                                    </a>
+                                </th>
+
+                                 <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="3"
+                                       asp-route-sortOrder="@sortOrder[3]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 3 ? "<strong>Type</strong>" : "Type")
+                                    </a>
+                                </th>
+
+                                <th style="width: 10%;">
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="4"
+                                       asp-route-sortOrder="@sortOrder[4]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 4 ? "<strong>Price / Month</strong>" : "Price / Month")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="5"
+                                       asp-route-sortOrder="@sortOrder[5]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 5 ? "<strong>Payment</strong>" : "Payment")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="6"
+                                       asp-route-sortOrder="@sortOrder[6]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 6 ? "<strong>Paid</strong>" : "Paid")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="7"
+                                       asp-route-sortOrder="@sortOrder[7]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 7 ? "<strong>Next Billing</strong>" : "Next Billing")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="8"
+                                       asp-route-sortOrder="@sortOrder[8]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 8 ? "<strong>Ends/Ended</strong>" : "Ends/Ended")
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a asp-action="Subscriptions"
+                                       asp-route-sortColumn="9"
+                                       asp-route-sortOrder="@sortOrder[9]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 9 ? "<strong>Active</strong>" : "Active")
+                                    </a>
+                                </th>
+
                                 <th style="width: 5%;">Actions</th>
                             </tr>
                         </thead>

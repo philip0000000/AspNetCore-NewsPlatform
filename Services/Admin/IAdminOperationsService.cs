@@ -1,7 +1,6 @@
 ﻿using AFHP_NewsSite.Models;
 using AFHP_NewsSite.Models.DTOs;
 using AFHP_NewsSite.ViewModels;
-using AFHP_NewsSite.ViewModels.Employee;
 
 namespace AFHP_NewsSite.Services.Interfaces
 {
@@ -28,6 +27,11 @@ namespace AFHP_NewsSite.Services.Interfaces
         Task<SubscriptionStatsVM> GetSubsByMonthStatsAsync(int year);
 
         // User Subscriptions management
-        Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize);
+        Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(
+            string? search, string? type, bool? hasActiveSub,
+            int sortColumn, bool sortOrder, Func<IQueryable<UserSubscriptionsDto>, int, bool, IQueryable<UserSubscriptionsDto>> sortFunc,
+            int pageNumber, int pageSize);
+
+        Task<List<SubscriptionType>> GetSubscriptionTypesAsync();
     }
 }
