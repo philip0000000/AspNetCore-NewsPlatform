@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AFHP_NewsSite.Controllers
 {
 
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class UserController : Controller
     {
         private readonly IUserService _userService;
