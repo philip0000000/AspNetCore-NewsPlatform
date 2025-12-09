@@ -1,5 +1,4 @@
-﻿using static SubscriptionController;
-
+﻿
 namespace AFHP_NewsSite.Models.DTOs
 {
     public record PaymentInfoDTO

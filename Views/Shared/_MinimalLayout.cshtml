@@ -1,32 +1,4 @@
-﻿@using AFHP_NewsSite.Services.SubscriptionActions
-@using Microsoft.AspNetCore.Identity
-@using AFHP_NewsSite.Models
-@inject UserManager<ApplicationUser> UserManager
-@inject SignInManager<ApplicationUser> SignInManager
-@inject ISubscriptionStatusService SubscriptionStatusService;
-
-@{
-    var isAuthenticated = SignInManager.IsSignedIn(User);
-    var user = isAuthenticated ? UserManager.GetUserAsync(User).Result : null;
-    var userRoles = user != null ? UserManager.GetRolesAsync(user).Result : new List<string>();
-    
-
-    var isAdmin = userRoles.Contains("Admin");
-    var isEditor = userRoles.Contains("Editor");
-    var isWriter = userRoles.Contains("Writer");
-    var isPrivilegedUser = isAdmin || isEditor || isWriter;
-
-    var hasSubscription = User.HasClaim(c => c.Type == "Subscription");
-    //var showSubscribeButton = isAuthenticated && !isPrivilegedUser && !hasSubscription;
-    var showDashboardButton = isPrivilegedUser;
-    var showMenuButton = isAuthenticated && !isPrivilegedUser && hasSubscription;   
-    var canSubscribe = user != null && await SubscriptionStatusService.CanSubscribeAsync(user.Id);
-    //var userRoles = user != null && isAuthenticated ? UserManager.GetRolesAsync(user).Result : new List<string>(); 
-    // UI logic
-    var showSubscribeButton = !isAuthenticated || (!isPrivilegedUser && canSubscribe);
-   
-}
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -42,17 +14,6 @@
                 <a class="navbar-brand logo-text" asp-controller="Home" asp-action="Index">
                     <img src="~/context/images/logo.png" class="logo" />
                 </a>
-                <div style="display: flex; justify-content: center; align-items: center; gap: 20px; ">
-                    <a href="/Weather/Weather" target="_blank">
-                        <img src="/context/images/copilot_20251114_092122.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/ElPrice/ElPrice" target="_blank">
-                        <img src="/context/images/copilot_20251114_093109.png" class="logo" style="height:60px;" />
-                    </a>
-                    <a href="/Currency/Currency" target="_blank">
-                        <img src="/context/images/Copilot_20251119_083225.png" class="logo" style="height:60px;" />
-                    </a>
-                </div>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNavbar" aria-controls="topNavbar" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -62,55 +23,7 @@
                     <ul class="navbar-nav me-auto"></ul>
 
                     <ul class="navbar-nav ms-auto d-flex align-items-center">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Search" asp-action="Index">
-                                <i class="bi bi-search"></i>
-                            </a>
-                        </li>
-
-                        @if (showSubscribeButton)
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-secondary mx-2" asp-controller="Subscription" asp-action="Index">Subscribe</a>
-                            </li>
-                        }
-
-                        @if (showDashboardButton)
-                        {
-                            <li class="nav-item">
-                                @if (userRoles.Contains("Admin"))
-                                {
-                                    <a class="btn btn-secondary mx-2" asp-controller="AdminOperations" asp-action="Index">
-                                        <i class="bi bi-speedometer2"></i> Admin Dashboard
-                                    </a>
-                                }
-                                else if (userRoles.Contains("Editor"))
-                                {
-                                    <a class="btn btn-secondary mx-2" asp-controller="Editor" asp-action="Index">
-                                        <i class="bi bi-pencil-square"></i> Editor Dashboard
-                                    </a>
-                                }
-                                else if (userRoles.Contains("Writer"))
-                                {
-                                    <a class="btn btn-secondary mx-2" asp-controller="Writer" asp-action="Index">
-                                        <i class="bi bi-vector-pen"></i> Writer Dashboard
-                                    </a>
-                                }
-                            </li>
-                        }
-
-                        @if (showMenuButton)
-                        {
-                            <li class="nav-item">
-                                <a class="btn btn-secondary mx-2" asp-controller="User" asp-action="Welcome">
-                                    <i class="bi bi-list"></i> My Menu
-                                </a>
-                            </li>
-                        }
-
-                        <li class="nav-item">
-                            <partial name="_LoginPartial" />
-                        </li>
+                        @await Component.InvokeAsync("UserMenu")
                     </ul>
                 </div>
             </div>

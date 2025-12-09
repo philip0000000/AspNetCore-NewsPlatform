@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Stripe.Climate;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -39,12 +42,22 @@ namespace AFHP_NewsSite.Controllers
             
             return View();
         }
-
       
         [HttpGet]
-        public async Task<IActionResult> Users(string? search, string? role, bool? isActive, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> Users(
+            string? search, string? role, bool? isActive,
+            int sortColumn = 0, bool sortOrder = false, // Default Email column, Ascending
+            int pageNumber = 1, int pageSize = 10)
         {
-            var users = await _adminService.GetFilteredUsersAsync(search, role, isActive, pageNumber, pageSize);
+            var users = await _adminService.GetFilteredUsersAsync(
+                search, role, isActive,
+                sortColumn, sortOrder, SortColumnFunc,
+                pageNumber, pageSize);
+
+            ViewBag.SortedColumn = sortColumn;
+            ViewBag.SortOrder = new bool[3] { true, true, true };
+            if (sortColumn >= 0 && sortColumn < 3)
+                ViewBag.SortOrder[sortColumn] = !sortOrder;
 
             ViewBag.Filter = new UserListFilterVM
             {
@@ -59,6 +72,30 @@ namespace AFHP_NewsSite.Controllers
                 .Select(r => new SelectListItem(r, r, role == r)).ToList();
 
             return View(users);
+        }
+
+        // Delegate
+        private IQueryable<ApplicationUser> SortColumnFunc(IQueryable<ApplicationUser> users, int column, bool order)
+        {
+            if (column < 0 || column > 2)
+                return users;
+
+            var columnName = new[] {
+                "Email", "Full Name", "RegistrationDate"
+            }[column];
+
+            users = column switch
+            {
+                1 => order ?
+                  users.OrderByDescending(u => u.LastName).ThenByDescending(u => u.FirstName) :
+                  users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName),
+
+                0 or 2 => order ?
+                  users.OrderByDescending(u => EF.Property<object>(u, columnName)) :
+                  users.OrderBy(u => EF.Property<object>(u, columnName))
+            };
+
+            return users;
         }
 
         [HttpGet]
