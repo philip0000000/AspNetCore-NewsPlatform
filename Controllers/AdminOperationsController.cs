@@ -86,8 +86,8 @@ namespace AFHP_NewsSite.Controllers
             users = column switch
             {
                 1 => order ?
-                  users.OrderByDescending(u => u.LastName).ThenByDescending(u => u.FirstName) :
-                  users.OrderBy(u => u.LastName).ThenBy(u => u.FirstName),
+                  users.OrderByDescending(u => u.FirstName).ThenByDescending(u => u.LastName) :
+                  users.OrderBy(u => u.FirstName).ThenBy(u => u.LastName),
 
                 0 or 2 => order ?
                   users.OrderByDescending(u => EF.Property<object>(u, columnName)) :
@@ -188,8 +188,8 @@ namespace AFHP_NewsSite.Controllers
                   usersDTO.OrderBy(dto => dto.User.Email),
 
                 1 => order ?
-                  usersDTO.OrderByDescending(dto => dto.User.LastName).ThenByDescending(dto => dto.User.FirstName) :
-                  usersDTO.OrderBy(dto => dto.User.LastName).ThenBy(dto => dto.User.FirstName),
+                  usersDTO.OrderByDescending(dto => dto.User.FirstName).ThenByDescending(dto => dto.User.LastName) :
+                  usersDTO.OrderBy(dto => dto.User.FirstName).ThenBy(dto => dto.User.LastName),
 
                 3 => order ?
                   usersDTO.OrderByDescending(dto => dto.LatestSub.SubscriptionType.TypeName) :

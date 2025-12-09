@@ -227,8 +227,8 @@ namespace AFHP_NewsSite.Controllers
             articles = column switch
             {
                 1 => order ?
-                  articles.OrderBy(a => a.Author.LastName).ThenBy(a => a.Author.FirstName) :
-                  articles.OrderByDescending(a => a.Author.LastName).ThenByDescending(a => a.Author.FirstName),
+                  articles.OrderBy(a => a.Author.FirstName).ThenBy(a => a.Author.LastName) :
+                  articles.OrderByDescending(a => a.Author.FirstName).ThenByDescending(a => a.Author.LastName),
 
                 2 => order ?
                   articles.OrderBy(a => a.Category.Name) :
