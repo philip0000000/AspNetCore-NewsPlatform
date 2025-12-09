@@ -11,7 +11,7 @@ _Last updated: 2025-12-09_
 ## Overview
 AFHP News Site is a web application built with **ASP.NET Core 8 MVC**, **Entity Framework Core**, and multiple **Azure services**.  
 The goal is to create a complete news platform with user accounts, subscriptions, article management, external API data, and automated background tasks.  
-This project follows the requirements from the Lexicon course assignment, including Azure deployment, Blob Storage, Functions, and role-based access control.
+This project is the second group assignment in the Lexicon .NET training program. It follows the course requirements, including Azure deployment, Blob Storage, Functions, and role-based access control.
 
 ---
 
@@ -186,4 +186,5 @@ This helped divide work into clear goals across the 8–9 week project period.
 ## License
 This project is created for educational purposes as part of the **Lexicon .NET Training Program (2025)**.  
 Not intended for commercial use.
+
 
