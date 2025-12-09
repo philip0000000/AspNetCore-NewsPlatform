@@ -1,0 +1,167 @@
+﻿@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AFHP News</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #fafafa;
+            color: #2c3e50;
+            margin: 0;
+            padding: 0;
+        }
+
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .contact-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .contact-header h1 {
+                font-family: 'Lora', serif;
+                color: #006994; /* Marine blue headline */
+            }
+
+        .contact-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .contact-info {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+            .contact-info h2 {
+                color: #18bc9c; /* Flatly accent teal */
+                margin-bottom: 15px;
+            }
+
+            .contact-info p {
+                margin: 8px 0;
+            }
+
+        .contact-form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+            .contact-form h2 {
+                color: #18bc9c;
+                margin-bottom: 15px;
+            }
+
+            .contact-form label {
+                display: block;
+                margin: 10px 0 5px;
+                font-weight: bold;
+            }
+
+            .contact-form input,
+            .contact-form textarea {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 6px;
+                margin-bottom: 15px;
+                font-size: 14px;
+            }
+
+            .contact-form button {
+                background: #006994; /* Marine blue button */
+                color: #fff;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 6px;
+                cursor: pointer;
+                transition: background 0.3s ease;
+            }
+
+                .contact-form button:hover {
+                    background: #18bc9c; /* Teal hover */
+                }
+
+        .map-placeholder,
+        .image-placeholder {
+            width: 100%;
+            height: 250px;
+            background: #ddd;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="contact-container">
+        <div class="mb-3 float-end">
+            <a href="javascript:history.back()" class="btn btn-primary btn-sm ">
+                ← Back to Previous Page
+            </a>
+        </div>
+        <br>
+        <!-- Header -->
+        <div class="contact-header">
+            <h1>Contact Us</h1>
+            <p>We’d love to hear from you. Reach out with questions, feedback, or collaboration ideas.</p>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="contact-section">
+
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <h2>Our Office</h2>
+                <p>📍 Address: Placeholder Street 123, Linköping, Sweden</p>
+                <p>📞 Phone: +46 (0)123 456 789</p>
+                <p>✉️ Email: info@afhpnews.com</p>
+
+                <div class="map-placeholder">
+                    Map Placeholder
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <h2>Send Us a Message</h2>
+                <form asp-action="SendMessage" method="post">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="Name" required />
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="Email" required />
+
+                    <label for="message">Message</label>
+                    <textarea id="message" name="Message" rows="5" required></textarea>
+
+                    <button type="submit">Submit</button>
+                </form>
+
+               
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

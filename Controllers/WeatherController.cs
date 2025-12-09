@@ -42,9 +42,5 @@ namespace AFHP_NewsSite.Controllers
             return Json(weatherData);
         }
 
-
-
-
-
     }
 }

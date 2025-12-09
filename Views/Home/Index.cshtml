@@ -1,4 +1,4 @@
-﻿@using AFHP_NewsSite.Models
+﻿@* @using AFHP_NewsSite.Models
 @model AFHP_NewsSite.ViewModels.NewsletterViewModel
 @{
     ViewData["Title"] = "Home Page";
@@ -206,4 +206,363 @@
 
 </script>
  
+
+ *@
+
+@using AFHP_NewsSite.Models
+@model AFHP_NewsSite.ViewModels.NewsletterViewModel
+
+@{
+    ViewData["Title"] = "Home Page";
+    bool isSubscribed = ViewBag.IsSubscribed ?? false;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AFHP News - Home</title>
+
+    <style>
+        /* Typography */
+        h1, h2, h3 {
+            font-family: 'Lora', serif;
+            color: #006994;
+
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            padding: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-box {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+            .sidebar-box:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            }
+
+            .sidebar-box h3 {
+                color: #37a196;
+                margin-bottom: 10px;
+            }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+            .tabs button {
+                background: none;
+                border: none;
+                font-weight: bold;
+                padding-bottom: 8px;
+                cursor: pointer;
+                transition: color 0.3s ease;
+            }
+
+                .tabs button:hover {
+                    color: #4a9187;
+                }
+
+                .tabs button.active {
+                    border-bottom: 3px solid #e53935;
+                    color: #e53935;
+                }
+
+        /* Tab content animation */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+            .tab-content.active {
+                display: block;
+                opacity: 1;
+            }
+
+        /* Images */
+        .resizable-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 12px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+            .resizable-image:hover {
+                transform: scale(1.05);
+                box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            }
+
+        /* Lists */
+        .sidebar-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .sidebar-box li {
+            margin: 5px 0;
+        }
+
+        .sidebar-box a {
+            color: #4a9187;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+            .sidebar-box a:hover {
+                color: #e53935;
+            }
+
+            .sidebar-box a::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                bottom: -2px;
+                width: 0;
+                height: 2px;
+                background: #e53935;
+                transition: width 0.3s ease;
+            }
+
+            .sidebar-box a:hover::after {
+                width: 100%;
+            }
+
+        /* Poll */
+        .poll-box label {
+            display: block;
+            margin: 5px 0;
+        }
+
+        .poll-box button {
+            margin-top: 10px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            background: #4a9187;
+            color: #fff;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+
+        
+        /* Sidebar gradient variants */
+        .quick-links {
+            background: linear-gradient(135deg, #e0f7fa, #ffffff);
+        }
+
+        .trending-box {
+            background: linear-gradient(135deg, #fff3e0, #ffffff);
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, #f3e5f5, #ffffff);
+        }
+
+        .events-box {
+            background: linear-gradient(135deg, #e8f5e9, #ffffff);
+        }
+
+        .poll-box {
+            background: linear-gradient(135deg, #fce4ec, #ffffff);
+        }
+
+        .weather-widget {
+            background: linear-gradient(135deg, #e3f2fd, #ffffff);
+        }
+
+        .social-box {
+            background: linear-gradient(135deg, #f9fbe7, #ffffff);
+        }
+
+    </style>
+</head>
+<body>
+    <main class="main-container">
+
+        <!-- Main Content -->
+        <section>
+            <h2>Editor's Choice</h2>
+            <vc:editors-choice></vc:editors-choice>
+
+            <div class="tabs">
+                <button class="active tab-links" onclick="showTab('latest', this)">Latest</button>
+                <button class="tab-links" onclick="showTab('mostPopular', this)">Most Popular</button>
+            </div>
+
+            <div id="latest" class="tab-content active">
+                <vc:latest-news></vc:latest-news>
+            </div>
+            <div id="mostPopular" class="tab-content">
+                <vc:most-popular></vc:most-popular>
+            </div>
+        </section>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            @* Role-based welcome *@
+            @if (User.HasClaim("Subscription", "Premium") || User.HasClaim("Subscription", "Premium Plus"))
+            {
+                <div class="sidebar-box">
+                    <h3>🎉 Welcome!</h3>
+                    <p>We’re glad to have you here. Enjoy your premium experience 🚀</p>
+                </div>
+            }
+            else if (User.IsInRole("Admin") || User.IsInRole("Writer") || User.IsInRole("Editor"))
+            {
+                <div class="sidebar-box">
+                    <h3>👋 Welcome!</h3>
+                    <p>We’re happy to have you here. Have a wonderful day 😊</p>
+                </div>
+            }
+            else
+            {
+                <div class="sidebar-box ad-banner">
+                    <a href="https://lexiconyrkeshogskola.se/" target="_blank">
+                        <img src="~/context/images/lexicon.png"
+                             alt="AFHP News Logo"
+                             class="resizable-image" />
+                    </a>
+                </div>
+            }
+
+            @* Quick Links *@
+            <div class="sidebar-box quick-links">
+                <h3>🔗 Quick Links</h3>
+                <ul>
+                    <li><a href="/Home/About">About Us</a></li>
+                    <li><a href="/Home/Contact">Contact</a></li>
+                    <li><a href="/Home/Privacy">Privacy Policy</a></li>
+                    <li><a href="Subscription/Terms">Terms of Service</a></li>
+                </ul>
+            </div>
+
+            @* Trending Topics *@
+            <div class="sidebar-box trending-box">
+                <h3>🔥 Trending Topics</h3>
+                <ul>
+                    <li><a href="/Topics/Ai">🤖 Artificial Intelligence</a></li>
+                    <li><a href="/Topics/Climate">🌍 Climate Change</a></li>
+                    <li><a href="/Topics/Finance">💹 Global Finance</a></li>
+                    <li><a href="/Topics/Tech">💡 Tech Innovations</a></li>
+                </ul>
+            </div>
+
+            @* Quote of the Day *@
+            <div class="sidebar-box quote-box">
+                <h3>💬 Quote of the Day</h3>
+                <blockquote>
+                    "The best way to predict the future is to invent it." – Alan Kay
+                </blockquote>
+            </div>
+
+            @* Upcoming Events *@
+            <div class="sidebar-box events-box">
+                <h3>📅 Upcoming Events</h3>
+                <ul>
+                    <li>Tech Conference – Dec 15</li>
+                    <li>Webinar: AI in Finance – Dec 20</li>
+                    <li>Holiday Break – Dec 24–26</li>
+                </ul>
+            </div>
+            @* Poll *@
+
+            <div class="sidebar-box poll-box">
+                <h3>🗳 Quick Poll</h3>
+                <p>Which topic interests you most?</p>
+                <form asp-controller="Poll" asp-action="Vote" method="post">
+
+                    <label><input type="radio" name="topic" value="AI" required /> Artificial Intelligence</label>
+                    <label><input type="radio" name="topic" value="Climate" /> Climate Change</label>
+                    <label><input type="radio" name="topic" value="Finance" /> Global Finance</label>
+                    <label><input type="radio" name="topic" value="Tech" /> Tech Innovations</label>
+
+
+                    <button type="submit">Vote</button>
+                    <a href="/Poll/Results">View</a>
+
+                </form>
+            </div>
+
+
+            @* Weather Widget *@
+            @await Component.InvokeAsync("Weather")
+
+
+            @* Social Media *@
+            <div class="sidebar-box social-box">
+                <h3>📢 Follow Us</h3>
+                <p>
+                    <a href="https://twitter.com/afhpnews" target="_blank">🐦 Twitter</a><br />
+                    <a href="https://facebook.com/afhpnews" target="_blank">📘 Facebook</a><br />
+                    <a href="https://instagram.com/afhpnews" target="_blank">📸 Instagram</a><br />
+                    <a href="https://linkedin.com/company/afhpnews" target="_blank">💼 LinkedIn</a>
+                </p>
+            </div>
+
+        </aside>
+    </main>
+
+    @await Html.PartialAsync("_NewsletterPopup", Model)
+
+    <script>
+        function showTab(tabName, button) {
+            var tabs = document.getElementsByClassName('tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].style.display = "none";
+                tabs[i].classList.remove("active");
+            }
+
+            var tablinks = document.getElementsByClassName('tab-links');
+            for (var i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+
+            var tab = document.getElementById(tabName);
+            tab.style.display = "block";
+            tab.classList.add("active");
+
+            button.classList.add("active");
+        }
+    </script>
+</body>
+</html>
 

@@ -1,0 +1,169 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AFHP News</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #fafafa;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .about-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .about-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+            .about-header h1 {
+                font-family: 'Lora', serif;
+                color: #006994; /* Marine blue */
+            }
+
+        .about-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+            align-items: center;
+        }
+
+            .about-section img {
+                width: 100%;
+                height: 300px;
+                object-fit: cover;
+                border-radius: 12px;
+                background: #ddd; /* Placeholder background */
+            }
+
+            .about-section h2 {
+                color: #37a196;
+                margin-bottom: 15px;
+            }
+
+        .team-section {
+            text-align: center;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .team-member {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+            .team-member:hover {
+                transform: translateY(-5px);
+            }
+
+            .team-member img {
+                width: 100%;
+                height: 200px;
+                object-fit: cover;
+                border-radius: 8px;
+                background: #ccc; /* Placeholder background */
+                margin-bottom: 15px;
+            }
+
+            .team-member h3 {
+                margin: 10px 0 5px;
+                color: #006994;
+            }
+
+            .team-member p {
+                font-size: 14px;
+                color: #666;
+            }
+    </style>
+</head>
+<body>
+    <div class="about-container">
+        <div class="mb-3 float-end">
+            <a href="javascript:history.back()" class="btn btn-primary btn-sm ">
+                ← Back to Previous Page
+            </a>
+        </div>
+        <br>
+        <!-- Header -->
+        <div class="about-header">
+            <h1>About Us</h1>
+            <p>Learn more about AFHP News, our mission, and the people behind the stories.</p>
+        </div>
+
+        <!-- Mission Section -->
+        <div class="about-section">
+            <div>
+                <h2>Our Mission</h2>
+                <p>
+                    At AFHP News, we strive to deliver accurate, engaging, and timely news to our readers.
+                    Our mission is to empower communities with knowledge and inspire meaningful conversations.
+                </p>
+            </div>
+            <img src="https://picsum.photos/id/60/1200/600" alt="Mission Image Placeholder" />
+        </div>
+
+        <!-- History Section -->
+        <div class="about-section">
+            <img src="https://picsum.photos/id/24/1200/600" alt="History Image Placeholder" />
+            <div>
+                <h2>Our Story</h2>
+                <p>
+                    Founded in 2025, AFHP News has grown from a small local initiative into a trusted
+                    source of information for thousands of readers worldwide. We continue to evolve
+                    with technology and the needs of our audience.
+                </p>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div class="team-section">
+            <h2>Meet the Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <img src="~/context/images/student3.png" alt="Team Member Placeholder" />
+                    <h3>Azadeh</h3>
+                    <p>Student</p>
+                </div>
+                <div class="team-member">
+                    <img src="~/context/images/student4.png" alt="Team Member Placeholder" />
+                    <h3>Filip</h3>
+                    <p>Student</p>
+                </div>
+                <div class="team-member">
+                    <img src="~/context/images/student1.png" alt="Team Member Placeholder" />
+                    <h3>Hans</h3>
+                    <p>Student</p>
+                </div>
+                <div class="team-member">
+                   <img src="~/context/images/student2.png" alt="Team Member Placeholder" />
+                    <h3>Polina</h3>
+                    <p>Student</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
