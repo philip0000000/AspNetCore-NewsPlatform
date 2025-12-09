@@ -7,6 +7,8 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     var filter = (UserListFilterVM)ViewBag.Filter;
     var rolesList = (List<SelectListItem>)ViewBag.RolesList;
+    var sortOrder = (bool[])ViewBag.SortOrder;
+    var sortedColumn = (int)ViewBag.SortedColumn;
 }
 
 <div class="container mt-4">
@@ -52,6 +54,9 @@
                 }
             </select>
         </div>
+
+        <input type="hidden" name="sortColumn" value="@sortedColumn"/>
+
         <div class="col-md-2 d-grid d-sm-flex gap-2">
             <button class="btn btn-primary" type="submit">
                 <i class="bi bi-funnel me-1"></i> Apply
@@ -72,10 +77,49 @@
                         <thead class="table-primary text-center">
                             <tr>
                                 <th style="width: 5%;">#</th>
-                                <!--<th style="width: 8%;">User ID</th>-->
-                                <th style="width: 15%;">Email</th>
-                                <th style="width: 15%;">Full Name</th>
-                                <th>Registered</th>
+
+                                <th style="width: 15%;">
+                                    <a asp-action="Users"
+                                       asp-route-sortColumn="0"
+                                       asp-route-sortOrder="@sortOrder[0]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-role="@filter.Role"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 0 ? "<strong>Email</strong>" : "Email")
+                                    </a>
+                                </th>
+
+                                 <th style="width: 15%;">
+                                    <a asp-action="Users"
+                                       asp-route-sortColumn="1"
+                                       asp-route-sortOrder="@sortOrder[1]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-role="@filter.Role"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 1 ? "<strong>Full Name</strong>" : "Full Name")
+                                    </a>
+                                </th>
+
+                                 <th>
+                                    <a asp-action="Users"
+                                       asp-route-sortColumn="2"
+                                       asp-route-sortOrder="@sortOrder[2]"
+                                       asp-route-search="@filter.Search"
+                                       asp-route-role="@filter.Role"
+                                       asp-route-isActive="@filter.IsActive"
+                                       asp-route-pageSize="@filter.PageSize"
+
+                                       class="text-decoration-none">
+                                        @Html.Raw(sortedColumn == 2 ? "<strong>Registered</strong>" : "Registered")
+                                    </a>
+                                </th>
+
                                 <th style="width: 10%;">Roles</th>
                                 <th style="width: 7%;">Status</th>
                                 <th style="width: 40%;">Actions</th>
