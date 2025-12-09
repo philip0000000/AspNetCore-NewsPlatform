@@ -116,7 +116,7 @@ public class AdminOperationsService : IAdminOperationsService
     }
 
     public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(
-        string? search, bool? hasActiveSub,
+        string? search, string? type, bool? hasActiveSub,
         int sortColumn, bool sortOrder, Func<IQueryable<UserSubscriptionsDto>, int, bool, IQueryable<UserSubscriptionsDto>> sortFunc,
         int pageNumber, int pageSize)
     {
@@ -140,6 +140,9 @@ public class AdminOperationsService : IAdminOperationsService
                 User = u,
                 LatestSub = u.Subscriptions.OrderByDescending(s => s.Created).First(),
             });
+
+        if (!type.IsNullOrEmpty())
+            queryDTO = queryDTO.Where(dto => dto.LatestSub.SubscriptionType.TypeName == type);
 
         queryDTO = sortFunc(queryDTO, sortColumn, sortOrder);
 
@@ -306,6 +309,12 @@ public class AdminOperationsService : IAdminOperationsService
             Active = active,
             Expired = expired
         };
+    }
+
+    public async Task<List<SubscriptionType>> GetSubscriptionTypesAsync()
+    {
+        return await _context.SubscriptionTypes
+            .ToListAsync();
     }
 
     //TO DO: Revisit this method later

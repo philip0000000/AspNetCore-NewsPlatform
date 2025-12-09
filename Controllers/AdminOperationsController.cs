@@ -4,7 +4,6 @@ using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
-using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -146,12 +145,12 @@ namespace AFHP_NewsSite.Controllers
 
         [HttpGet]
         public async Task<IActionResult> Subscriptions(
-            string? search, string? role, bool? isActive,
+            string? search, string? type, bool? isActive,
             int sortColumn = 0, bool sortOrder = false, // Default Email column, Ascending
             int pageNumber = 1, int pageSize = 10)
         {
             var users = await _adminService.GetFilteredUsersWithSubscriptionsAsync(
-                search, isActive,
+                search, type, isActive,
                 sortColumn, sortOrder, SortSubscriptionsColumnFunc,
                 pageNumber, pageSize);
 
@@ -163,10 +162,15 @@ namespace AFHP_NewsSite.Controllers
             ViewBag.Filter = new UserSubscriptionsFilterVM
             {
                 Search = search,
+                Type = type,
                 IsActive = isActive,
                 PageNumber = pageNumber,
                 PageSize = pageSize
             };
+
+            var allTypes = await _adminService.GetSubscriptionTypesAsync();
+            ViewBag.TypesList = allTypes
+                .Select(t => new SelectListItem(t.TypeName, t.TypeName, type == t.TypeName)).ToList();
 
             return View(users);
         }

@@ -7,6 +7,7 @@
     ViewData["Title"] = "User Subscriptions Management";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     UserSubscriptionsFilterVM? filter = (UserSubscriptionsFilterVM)ViewBag.Filter;
+    var typesList = (List<SelectListItem>)ViewBag.TypesList;
     var sortOrder = (bool[])ViewBag.SortOrder;
     var sortedColumn = (int)ViewBag.SortedColumn;
     var now = DateTime.UtcNow;
@@ -32,7 +33,13 @@
             <label class="form-label">Search</label>
             <input name="search" value="@filter?.Search" class="form-control" placeholder="Search by email or name..." />
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
+            <label class="form-label">Type</label>
+             <select class="form-select" id="type" name="type" asp-items="@typesList">
+                <option value="">All Types</option>
+            </select>
+        </div>
+        <div class="col-md-2">
             <label class="form-label">Status</label>
             <select name="isActive" class="form-select">
                 <option value="">All</option>
@@ -40,7 +47,7 @@
                 <option value="false" selected="@(filter?.IsActive == false)">Inactive</option>
             </select>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-2">
             <label class="form-label">Page Size</label>
             <select name="pageSize" class="form-select">
                 @foreach (var size in new[] { 5, 10, 20, 50 })
@@ -78,6 +85,7 @@
                                        asp-route-sortColumn="0"
                                        asp-route-sortOrder="@sortOrder[0]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -91,6 +99,7 @@
                                        asp-route-sortColumn="1"
                                        asp-route-sortOrder="@sortOrder[1]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -104,6 +113,7 @@
                                        asp-route-sortColumn="2"
                                        asp-route-sortOrder="@sortOrder[2]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -117,6 +127,7 @@
                                        asp-route-sortColumn="3"
                                        asp-route-sortOrder="@sortOrder[3]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -130,6 +141,7 @@
                                        asp-route-sortColumn="4"
                                        asp-route-sortOrder="@sortOrder[4]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -143,6 +155,7 @@
                                        asp-route-sortColumn="5"
                                        asp-route-sortOrder="@sortOrder[5]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -156,6 +169,7 @@
                                        asp-route-sortColumn="6"
                                        asp-route-sortOrder="@sortOrder[6]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -169,6 +183,7 @@
                                        asp-route-sortColumn="7"
                                        asp-route-sortOrder="@sortOrder[7]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -182,6 +197,7 @@
                                        asp-route-sortColumn="8"
                                        asp-route-sortOrder="@sortOrder[8]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
@@ -195,6 +211,7 @@
                                        asp-route-sortColumn="9"
                                        asp-route-sortOrder="@sortOrder[9]"
                                        asp-route-search="@filter.Search"
+                                       asp-route-type="@filter.Type"
                                        asp-route-isActive="@filter.IsActive"
                                        asp-route-pageSize="@filter.PageSize"
 
