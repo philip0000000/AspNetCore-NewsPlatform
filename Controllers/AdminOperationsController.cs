@@ -4,13 +4,12 @@ using AFHP_NewsSite.Services.Claims_Roles;
 using AFHP_NewsSite.Services.Interfaces;
 using AFHP_NewsSite.ViewModels;
 using AFHP_NewsSite.ViewModels.Employee;
+using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Stripe.Climate;
 
 namespace AFHP_NewsSite.Controllers
 {
@@ -51,7 +50,7 @@ namespace AFHP_NewsSite.Controllers
         {
             var users = await _adminService.GetFilteredUsersAsync(
                 search, role, isActive,
-                sortColumn, sortOrder, SortColumnFunc,
+                sortColumn, sortOrder, SortUsersColumnFunc,
                 pageNumber, pageSize);
 
             ViewBag.SortedColumn = sortColumn;
@@ -75,7 +74,7 @@ namespace AFHP_NewsSite.Controllers
         }
 
         // Delegate
-        private IQueryable<ApplicationUser> SortColumnFunc(IQueryable<ApplicationUser> users, int column, bool order)
+        private IQueryable<ApplicationUser> SortUsersColumnFunc(IQueryable<ApplicationUser> users, int column, bool order)
         {
             if (column < 0 || column > 2)
                 return users;
@@ -146,9 +145,20 @@ namespace AFHP_NewsSite.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Subscriptions(string? search, string? role, bool? isActive, int pageNumber = 1, int pageSize = 10)
+        public async Task<IActionResult> Subscriptions(
+            string? search, string? role, bool? isActive,
+            int sortColumn = 0, bool sortOrder = false, // Default Email column, Ascending
+            int pageNumber = 1, int pageSize = 10)
         {
-            var users = await _adminService.GetFilteredUsersWithSubscriptionsAsync(search, isActive, pageNumber, pageSize);
+            var users = await _adminService.GetFilteredUsersWithSubscriptionsAsync(
+                search, isActive,
+                sortColumn, sortOrder, SortSubscriptionsColumnFunc,
+                pageNumber, pageSize);
+
+            ViewBag.SortedColumn = sortColumn;
+            ViewBag.SortOrder = new bool[10] { true, true, true, true, true, true, true, true, true, true };
+            if (sortColumn >= 0 && sortColumn < 10)
+                ViewBag.SortOrder[sortColumn] = !sortOrder;
 
             ViewBag.Filter = new UserSubscriptionsFilterVM
             {
@@ -159,6 +169,46 @@ namespace AFHP_NewsSite.Controllers
             };
 
             return View(users);
+        }
+
+        // Delegate
+        private IQueryable<UserSubscriptionsDto> SortSubscriptionsColumnFunc(IQueryable<UserSubscriptionsDto> usersDTO, int column, bool order)
+        {
+            if (column < 0 || column > 9)
+                return usersDTO;
+
+            var columnName = new[] {
+                "Email", "Full Name", "Created", "Type", "Price", "PaymentProcessor", "IsPaid", "NextBillingUtc", "Expires", "IsActive"
+            }[column];
+
+            usersDTO = column switch
+            {
+                0 => order ?
+                  usersDTO.OrderByDescending(dto => dto.User.Email) :
+                  usersDTO.OrderBy(dto => dto.User.Email),
+
+                1 => order ?
+                  usersDTO.OrderByDescending(dto => dto.User.LastName).ThenByDescending(dto => dto.User.FirstName) :
+                  usersDTO.OrderBy(dto => dto.User.LastName).ThenBy(dto => dto.User.FirstName),
+
+                3 => order ?
+                  usersDTO.OrderByDescending(dto => dto.LatestSub.SubscriptionType.TypeName) :
+                  usersDTO.OrderBy(dto => dto.LatestSub.SubscriptionType.TypeName),
+
+                5 or 7 => order ?
+                  usersDTO.OrderBy(dto => EF.Property<object>(dto.LatestSub.Payment, columnName)) :
+                  usersDTO.OrderByDescending(dto => EF.Property<object>(dto.LatestSub.Payment, columnName)),
+
+                2 or 4 or 8 => order ?
+                  usersDTO.OrderByDescending(dto => EF.Property<object>(dto.LatestSub, columnName)) :
+                  usersDTO.OrderBy(dto => EF.Property<object>(dto.LatestSub, columnName)),
+
+                6 or 9 => order ?
+                  usersDTO.OrderBy(dto => (bool) EF.Property<object>(dto.LatestSub, columnName) ? "Yes" : "No") :
+                  usersDTO.OrderByDescending(dto => (bool) EF.Property<object>(dto.LatestSub, columnName) ? "Yes" : "No"),
+            };
+
+            return usersDTO;
         }
     }
 }

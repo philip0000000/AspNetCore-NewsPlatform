@@ -115,13 +115,17 @@ public class AdminOperationsService : IAdminOperationsService
         };
     }
 
-    public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(string? search, bool? hasActiveSub, int pageNumber, int pageSize)
+    public async Task<PagedResultVM<UserSubscriptionsDto>> GetFilteredUsersWithSubscriptionsAsync(
+        string? search, bool? hasActiveSub,
+        int sortColumn, bool sortOrder, Func<IQueryable<UserSubscriptionsDto>, int, bool, IQueryable<UserSubscriptionsDto>> sortFunc,
+        int pageNumber, int pageSize)
     {
-        var query = _context.Users.AsNoTracking() // _userManager.Users
+        var query = _context.Users.AsNoTracking()
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.Payment)
             .Include(u => u.Subscriptions)
             .ThenInclude(s => s.SubscriptionType)
+            .Where(u => u.Subscriptions.Any()) // Only include users with subscriptions
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -130,17 +134,19 @@ public class AdminOperationsService : IAdminOperationsService
         if (hasActiveSub.HasValue)
             query = query.Where(u => u.Subscriptions.Any(s => s.IsActive) == hasActiveSub.Value);
 
-        var totalCount = await query.CountAsync();
-
-        var result = await query
-            .OrderBy(u => u.Email)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+        var queryDTO = query
             .Select(u => new UserSubscriptionsDto
             {
                 User = u,
-                LatestSub = u.Subscriptions.OrderByDescending(s => s.Created).FirstOrDefault(),
-            })
+                LatestSub = u.Subscriptions.OrderByDescending(s => s.Created).First(),
+            });
+
+        queryDTO = sortFunc(queryDTO, sortColumn, sortOrder);
+
+        var totalCount = await queryDTO.CountAsync();
+        var result = await queryDTO
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
 
         return new PagedResultVM<UserSubscriptionsDto>
