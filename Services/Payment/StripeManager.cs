@@ -84,11 +84,12 @@ namespace AFHP_NewsSite.Services.Payment
         /////////////////////////////////////////////
 
         public string GetPriceId(string plan)
-        {
+        { // price_1SKelnHkcUBqNoASr1MRLXlB
             return plan switch
             {
-                "Basic FirstMonth" => "price_1SKelnHkcUBqNoASr1MRLXlB",
-                "Basic" => "price_1SKeTiHkcUBqNoASBc2lZC6w",
+                "Basic FirstMonth" => "price_1SKelnHkcUBqNoASr1MRLXlB", // 1kr / month
+                // "Basic" => "price_1SKeTiHkcUBqNoASBc2lZC6w", // 79 kr / month
+                "Basic" => "price_1ScklQHkcUBqNoASMkNeEM7c", // 49 kr / month
                 "Premium FirstMonth" => "price_1SKembHkcUBqNoASR3IRGTDW",
                 "Premium" => "price_1SKecWHkcUBqNoASMayKP40O",
                 "Premium Plus FirstMonth" => "price_1SKenXHkcUBqNoAS73pZoPA9",

@@ -417,7 +417,10 @@ namespace AFHP_NewsSite.Controllers
                     stripeCustomerId = await paymentManager.CreateCustomerAsync(customerOptions);
                 }
 
-                var stripePriceId = paymentManager.GetPriceId(paymentInfo.plan);
+                var plan = paymentInfo.plan;
+                if (plan == "Basic")
+                    plan = "Basic FirstMonth"; // Simulate first month discount
+                var stripePriceId = paymentManager.GetPriceId(plan);
 
                 // Create Stripe Subscription
 
