@@ -6,10 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace AFHP_NewsSite.Controllers
 {
-    public class analyticsController : Controller
+    public class AnalyticsController : Controller
     {
         private readonly IAnalyticsService _analyticsService;
-        public analyticsController(IAnalyticsService analyticsService)
+        public AnalyticsController(IAnalyticsService analyticsService)
         {
             _analyticsService = analyticsService;
         }
