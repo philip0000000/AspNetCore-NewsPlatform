@@ -40,7 +40,7 @@
 <div class="container py-5">
     <h1 class="text-center">Subscribe to AFHP News</h1>
     <div class="text-center mt-4 text-muted small">
-        <p>You're logged in. Here's your Premium plan offer. <strong>No commitment period.</strong></p>
+        <p>You're logged in. Here's your Premium plan offer. <strong>Ongoing subscription. No commitment period.</strong></p>
     </div>
 
     <div class="row justify-content-center g-4 mt-4 align-items-start text-center">
@@ -51,19 +51,9 @@
                     <h4 class="my-0">Premium</h4>
                 </div>
                 <div class="card-body">
-                    <h3 class="card-title pricing-card-title fs-4 mb-3">
-                        99 SEK <small class="text-muted">/ month</small>
-                    </h3>
-                    <p class="text-muted small mb-3">
-                        Ongoing subscription. No commitment period.
-                    </p>
-                    <ul class="list-unstyled mb-4 small">
-                        <li>✔ Unlimited article access</li>
-                        <li>✔ Ad-free experience</li>
-                        <li>✔ Exclusive premium content</li>
-                        <li>✔ Personalized newsletter</li>
-                        <li>✔ Priority breaking news</li>
-                    </ul>
+                    
+                    @await Html.PartialAsync("_SubscriptionPremiumPartial")
+
                     @if (hasSubscription && !(User?.HasClaim("Subscription", "Premium") ?? false))
                     {
                         <!--<div class="text-center mt-4">

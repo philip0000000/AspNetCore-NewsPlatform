@@ -123,8 +123,22 @@ namespace AFHP_NewsSite.Controllers
                 // Basic Subscription
                 var languages = new List<(string Name, string Code)>() { ("Swedish", "sv") };
 
-                // Premium + Premium Plus
-                if (hasPrivilegedRole || User.HasClaim("Subscription", "Premium") || User.HasClaim("Subscription", "Premium Plus"))
+                // Premium
+                if (User.HasClaim("Subscription", "Premium"))
+                    languages = new List<(string Name, string Code)>()
+                    {
+                        ("Danish", "da"),
+                        ("Finnish", "fi"),
+                        ("French", "fr"),
+                        ("German", "de"),
+                        ("Italian", "it"),
+                        ("Norwegian", "nb"),
+                        ("Spanish", "es"),
+                        ("Swedish", "sv"),
+                    };
+
+                // Premium Plus
+                if (hasPrivilegedRole || User.HasClaim("Subscription", "Premium Plus"))
                     languages = _translationService.Languages; // Get all languages
 
                 // Get selected language from Session
