@@ -45,15 +45,26 @@
 
         @foreach (var newsItem in Model)
         {
+            // Build thumbnail and fallback URLs
+            var originalUrl = newsItem.ImageUrl;
+            var noQuery = (originalUrl ?? "").Split('?')[0];
+            var resizedUrl = noQuery.Replace("/article-images/", "/article-images-resized/");
+
             <div class="article-card">
-                    <img src="@newsItem.ImageUrl" alt="">
+
+                <img src="@resizedUrl"
+                     onerror="this.onerror=null;this.src='@originalUrl';"
+                     alt="@newsItem.Headline" />
+                <!-- old -->
+                <!-- <img src="@newsItem.ImageUrl" alt=""> -->
+
                 <div class="article-content">
-                        <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@newsItem.Slug" asp-route-id="@newsItem.Id" style="text-decoration: none;">@newsItem.Headline</a>
+                    <a asp-controller="Article" asp-action="ArticleDetails" asp-route-slug="@newsItem.Slug" asp-route-id="@newsItem.Id" style="text-decoration: none;">@newsItem.Headline</a>
                     <p class="article-meta">
                         @newsItem.Category?.Name | @newsItem.CreatedTime.ToString("g") | @newsItem.Views views
                     </p>
-                  </div>
-                
+                </div>
+
             </div>
         }
 
