@@ -68,7 +68,8 @@ It handles all background automation required by the course:
  - **Article Archiving** - flags old articles as archived automatically
  - **API History Storage** - saves external API data (weather, currency, electricity, etc.) to Table Storage
 
-The Function App runs independently from the main site and has its own configuration (```local.settings.json```). It is deployed separately to Azure Function App.
+These functions run independently from the main site and are deployed separately to Azure Function Apps.
+When running locally, each function app uses its own configuration provided by Visual Studio or Azure Functions Core Tools.
 
 ---
 
@@ -199,6 +200,7 @@ This helped divide work into clear goals across the 8–9 week project period.
 ## License
 This project is created for educational purposes as part of the **Lexicon .NET Training Program (2025)**.  
 Not intended for commercial use.
+
 
 
 
