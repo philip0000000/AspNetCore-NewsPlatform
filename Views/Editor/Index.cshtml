@@ -213,7 +213,7 @@
                         <th>Title</th>
                         <th>Author Name</th>
                         <th>Status</th>
-                        <th>Created</th>
+                        <th>Published</th>
                         <th>Editor's choice</th>
                         <th class="text-end">Actions</th>
                     </tr>
@@ -232,7 +232,7 @@
                                 </td>
                                 <td><span class="badge bg-secondary text-capitalize">@a.Author.FirstName @a.Author.LastName</span></td>
                                 <td><span class="badge bg-info text-uppercase">@a.ArticleStatus.StatusName</span></td>
-                                <td>@a.CreatedTime.ToLocalTime().ToShortDateString()</td>
+                                <td>@(a.PublishedTime.HasValue ? a.PublishedTime.Value.ToLocalTime().ToShortDateString() : "N/A")</td>
                                 <td>
                                     @if (a.IsEditorChoice)
                                     {
