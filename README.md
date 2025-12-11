@@ -59,6 +59,19 @@ Key folders in the solution:
 
 ---
 
+## Azure Functions Project
+This solution also includes a second project: AFHP_NewsSite_Functions.
+It handles all background automation required by the course:
+
+ - **Image Resize (Blob Trigger)** - creates thumbnails when images are uploaded
+ - **Newsletter Sender (Timer Trigger)** - sends scheduled personalized newsletters
+ - **Article Archiving** - flags old articles as archived automatically
+ - **API History Storage** - saves external API data (weather, currency, electricity, etc.) to Table Storage
+
+The Function App runs independently from the main site and has its own configuration (```local.settings.json```). It is deployed separately to Azure Function App.
+
+---
+
 ## Setup Instructions
 
 ### 1. Clone repository
@@ -186,5 +199,6 @@ This helped divide work into clear goals across the 8–9 week project period.
 ## License
 This project is created for educational purposes as part of the **Lexicon .NET Training Program (2025)**.  
 Not intended for commercial use.
+
 
 
