@@ -1,5 +1,16 @@
 ﻿
 @model AFHP_NewsSite.Models.Article
+@{
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}
+
 
 <div class="card shadow-sm p-4 mt-3">
     <h5 class="mb-3">Reviewing: <span class="text-primary">@Model.Headline</span></h5>
@@ -17,4 +28,10 @@
             </button>
         </div>
     </form>
+</div>
+
+<div class="mt-4 float-start">
+    <a href="javascript:history.back()" class="btn btn-primary btn-sm ">
+        ← Back to Previous Page
+    </a>
 </div>

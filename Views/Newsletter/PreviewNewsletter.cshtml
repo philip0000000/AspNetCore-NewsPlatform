@@ -4,7 +4,18 @@
 
 @{
     ViewData["Title"] = "Newsletter Template Preview";
+    
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
 }
+
+
 
 <div class="container mt-5">
     <h2>Newsletter Template Preview</h2>
@@ -50,4 +61,10 @@
             </div>
         </div>
     }
+
+    <div class="mt-4 float-start">
+        <a href="javascript:history.back()" class="btn btn-primary btn-sm ">
+            ← Back to Previous Page
+        </a>
+    </div>
 </div>
