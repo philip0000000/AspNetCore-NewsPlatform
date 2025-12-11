@@ -1,8 +1,41 @@
 @using AFHP_NewsSite.Models
 @model Article
 
+@{
+    // Image URL handling:
+    // -------------------
+    // We always attempt to load a resized version of the article image first.
+    // The Azure Function "ResizeArticleImage" automatically processes newly uploaded
+    // images and stores the resized output in the container:
+    //      article-images-resized
+    //
+    // The original full-size images remain in:
+    //      article-images
+    //
+    // Logic:
+    // 1. Strip any SAS token from the URL (query string not needed for resized images).
+    // 2. Replace the original container path with the resized container path.
+    // 3. The <img> tag uses `onerror` to fall back to the original image if the resized
+    //    version does not yet exist (for example, right after upload or if processing fails).
+    //
+    // This allows pages to automatically benefit from optimized images without
+    // requiring database changes or controller modifications.
+
+    // Build thumbnail URL and fallback
+    var originalUrl = Model.ImageUrl;
+    var noQuery = (originalUrl ?? "").Split('?')[0];
+    var resizedUrl = noQuery.Replace("/article-images/", "/article-images-resized/");
+}
+
 <div class="card h-100">
-    <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" />
+
+    <img src="@resizedUrl"
+         onerror="this.onerror=null;this.src='@originalUrl';"
+         class="card-img-top"
+         alt="@Model.Headline" />
+    <!-- old -->
+    <!-- <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Headline" /> -->
+
     <div class="card-body">
         <h5 class="card-title">@Model.Headline</h5>
         <p class="card-text">@Model.ContentSummary</p>
