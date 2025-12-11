@@ -121,7 +121,10 @@ namespace AFHP_NewsSite.Services
         {
             var article = await GetArticleByIdAsync(id);
             if (article != null)
+            {
+                article.PublishedTime = DateTime.UtcNow;
                 await UpdateArticleStatusAsync(article, 4);
+            }
         }
 
         public async Task ArchiveArticleAsync(int id)
