@@ -348,7 +348,7 @@ namespace AFHP_NewsSite.Controllers
             }
             return View(userClaimsEditVM);
         }
-        
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ManageClaims(UserClaimsEditVM model)
@@ -399,6 +399,7 @@ namespace AFHP_NewsSite.Controllers
             var reload = await _userService.GetUserClaimsForEditAsync(model.UserId);
             return View(reload ?? model);
         }
+
 
 
         // Helper methods for setting TempData messages and adding Identity errors
