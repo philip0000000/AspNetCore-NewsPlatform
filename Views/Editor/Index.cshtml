@@ -1,4 +1,14 @@
 ﻿@model IEnumerable<AFHP_NewsSite.Models.Article>
+@{
+    if (User.IsInRole("Admin"))
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}
 
 <style>
     .dashboard-table {
