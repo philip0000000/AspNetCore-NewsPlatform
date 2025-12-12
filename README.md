@@ -7,6 +7,7 @@ _A school project for the **Lexicon .NET Training Program (2025)**_
 _Last updated: 2025-12-12_
 
 **This repository is a sanitized personal copy maintained for portfolio purposes.**
+(See https://github.com/philip0000000/AspNetCore-NewsPlatform-Functions/tree/main for the project this project is assosiated with)
 
 ---
 
@@ -202,6 +203,7 @@ This helped divide work into clear goals across the 8–9 week project period.
 ## License
 This project is created for educational purposes as part of the **Lexicon .NET Training Program (2025)**.  
 Not intended for commercial use.
+
 
 
 
