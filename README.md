@@ -4,7 +4,9 @@ _A school project for the **Lexicon .NET Training Program (2025)**_
 ![Homepage Screenshot](docs/homepage.png)  
 ![Admin Screenshot](docs/admin.png)
 
-_Last updated: 2025-12-11_
+_Last updated: 2025-12-12_
+
+**This repository is a sanitized personal copy maintained for portfolio purposes.**
 
 ---
 
@@ -200,6 +202,7 @@ This helped divide work into clear goals across the 8–9 week project period.
 ## License
 This project is created for educational purposes as part of the **Lexicon .NET Training Program (2025)**.  
 Not intended for commercial use.
+
 
 
 
