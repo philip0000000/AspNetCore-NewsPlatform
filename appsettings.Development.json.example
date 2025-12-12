@@ -1,0 +1,20 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "Email": {
+    "SmtpServer": "",
+    "SmtpPort": "",
+    "SmtpUsername": "",
+    "SmtpPassword": "",
+    "SenderEmail": "",
+    "SenderName": ""
+  },
+  "Stripe": {
+    "SecretKey": "",
+    "PublishableKey": ""
+  }
+}
